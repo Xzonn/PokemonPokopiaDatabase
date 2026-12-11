@@ -28,6 +28,10 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
         ],
       },
       {
+        title: "制作与交易",
+        contents: [{ path: "/recipe-list", label: "材料单一览", icon: "工匠" }],
+      },
+      {
         title: "任务与收集",
         contents: [{ path: "/event-list", label: "活动一览", icon: "request" }],
       },

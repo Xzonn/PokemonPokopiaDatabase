@@ -2,6 +2,7 @@ import { Fragment } from "react";
 
 import { ItemDataById } from "@/data/item";
 import { ItemRecipes as recipes } from "@/data/item-recipe";
+import { RecipeBooks } from "@/data/recipe-book";
 
 import { ItemLink } from "./ItemLink";
 
@@ -10,9 +11,41 @@ const methods = ["制作", "料理", "3D打印"];
 export function ItemRecipes({ id }: { id: number }) {
   const sources = recipes.filter((recipe) => recipe.item === id);
   const uses = recipes.filter((recipe) => recipe.materials.some((part) => part.id === id));
+  const book = RecipeBooks.find((entry) => entry.id === id);
+  const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === id));
 
   return (
     <>
+      {book && (
+        <section>
+          <h2>可学会的配方</h2>
+          <ul>
+            {book.products.map((product) => (
+              <li key={product.recipe}>
+                <ItemLink
+                  id={product.item}
+                  name={ItemDataById[product.item].name}
+                  count={product.quantity}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {books.length > 0 && (
+        <section>
+          <h2>材料单</h2>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            {books.map((entry) => (
+              <ItemLink
+                key={entry.id}
+                id={entry.id}
+                name={ItemDataById[entry.id].name}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {sources.length > 0 && (
         <section>
           <h2>制作材料</h2>

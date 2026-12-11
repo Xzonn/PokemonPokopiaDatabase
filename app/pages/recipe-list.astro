@@ -1,0 +1,34 @@
+---
+import { ItemLink } from "@/components/item";
+import { ItemDataById } from "@/data/item";
+import { RecipeBooks } from "@/data/recipe-book";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+
+const groups = Map.groupBy(RecipeBooks, (book) =>
+  book.products.length > 1 ? "材料单套组" : ItemDataById[book.products[0].item].category || "其他",
+);
+---
+
+<Layout
+  pathname="/recipe-list"
+  title={`材料单一览 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>材料单一览</h1>
+  </section>
+  {Array.from(groups, ([name, books]) => (
+    <section>
+      <h2>{name}</h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        {books.map(({ id }) => (
+          <ItemLink
+            id={id}
+            name={ItemDataById[id].name}
+          />
+        ))}
+      </div>
+    </section>
+  ))}
+</Layout>
