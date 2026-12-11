@@ -5,15 +5,14 @@ import { useDebounceFn } from "ahooks";
 import { Input } from "antd";
 import React, { FC, useState } from "react";
 
-import { HabitatData, ItemData, NAVIGATION_ITEMS as NAVIGATION_ITEMS_UNFILTERED, PokemonData } from "@/data";
+import { HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
 import { SearchResult } from "@/types";
 import { getPokemonFullId } from "@/utils";
 
 import { SearchHabitat } from "./SearchHabitat";
 import { SearchItem } from "./SearchItem";
+import { SearchNavigation } from "./SearchNavigation";
 import { SearchPokemon } from "./SearchPokemon";
-
-const NAV_ITEMS = [...NAVIGATION_ITEMS_UNFILTERED.filter((item) => item && !item.path.slice(1).includes("/"))];
 
 const parseKeywordNumber = (keyword: string) => {
   const number = parseInt(keyword, 10);
@@ -28,7 +27,9 @@ const searchAll = (keyword: string): SearchResult[] => {
   const keywordParsed = keyword.trim().toLowerCase();
   const keywordNumber = parseKeywordNumber(keyword);
 
-  const results: SearchResult[] = [];
+  const results: SearchResult[] = NAVIGATION_ITEMS.filter((item) => item.label.includes(keywordParsed))
+    .slice(0, 10)
+    .map((data) => ({ type: "navigation", data }));
 
   PokemonData.filter(
     (pokemon) =>
@@ -37,7 +38,7 @@ const searchAll = (keyword: string): SearchResult[] => {
       pokemon.formName.toLowerCase().includes(keywordParsed) ||
       pokemon.index % 10000 === keywordNumber,
   )
-    .slice(0, 10)
+    .slice(0, 10 - results.length)
     .forEach((pokemon) =>
       results.push({
         type: "pokemon",
@@ -69,17 +70,6 @@ const searchAll = (keyword: string): SearchResult[] => {
       );
   }
 
-  if (results.length < 10) {
-    NAV_ITEMS.filter((item) => item.label.includes(keywordParsed))
-      .slice(0, 10 - results.length)
-      .forEach((item) =>
-        results.push({
-          type: "navigation",
-          data: item,
-        }),
-      );
-  }
-
   return results;
 };
 
@@ -103,6 +93,14 @@ const renderSearchResult = (result: SearchResult[], onClick: () => void) => {
         const { type, data } = result;
 
         switch (type) {
+          case "navigation":
+            return (
+              <SearchNavigation
+                key={data.path}
+                result={data}
+                onClick={onClick}
+              />
+            );
           case "pokemon":
             return (
               <SearchPokemon
