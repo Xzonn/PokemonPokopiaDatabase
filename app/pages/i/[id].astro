@@ -1,6 +1,7 @@
 ---
 import { ItemRecipes } from "@/components/item/ItemRecipes";
 import { ItemData } from "@/data";
+import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -12,6 +13,16 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
+const itemId = Number(id);
+const pools = new Set(
+  DreamTreasure.filter((reward) => reward.id === itemId && reward.type !== 2).map((reward) => reward.pool),
+);
+const islands = DreamIslands.flatMap((island) => {
+  const sources = island.materials.filter(({ items }) => items.includes(itemId)).map(({ label }) => label);
+  if (island.pools.some((pool) => pools.has(pool))) sources.push("宝物");
+  if (island.dolls.includes(itemId)) sources.push("前往梦岛的玩偶");
+  return sources.length ? [{ island, sources }] : [];
+});
 ---
 
 <Layout
@@ -24,6 +35,19 @@ const pathname = `/i/${id}`;
     {id}
     {pathname}
   >
-    <ItemRecipes id={Number(id)} />
+    <ItemRecipes id={itemId} />
+    {islands.length > 0 && (
+      <section>
+        <h2>梦岛</h2>
+        <ul>
+          {islands.map(({ island, sources }) => (
+            <li>
+              <a href={island.id ? `/dream-islands/${island.id}` : "/dream-islands"}>{island.name}</a>（
+              {sources.join("、")}）
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </ItemPage>
 </Layout>

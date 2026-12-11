@@ -1,6 +1,7 @@
 import { SitemapStream, streamToPromise } from "sitemap";
 
 import { HabitatCategoryData, HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
+import { DreamIslands } from "@/data/dream-island";
 import { SITE_URL, getPokemonFullId } from "@/utils";
 
 export async function GET() {
@@ -11,6 +12,11 @@ export async function GET() {
       priority: path === "/" ? 1 : 0.8,
     })),
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.3 },
+    ...DreamIslands.filter((island) => island.id).map((island) => ({
+      url: `${SITE_URL}/dream-islands/${island.id}`,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    })),
   ];
 
   const pokemonRoutes = PokemonData.map((p) => ({

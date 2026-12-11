@@ -1,0 +1,34 @@
+---
+import { ItemLink } from "@/components/item";
+import { DreamIslands } from "@/data/dream-island";
+import { ItemDataById } from "@/data/item";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../../Layout.astro";
+---
+
+<Layout
+  pathname="/dream-islands"
+  title={`梦岛一览 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>梦岛一览</h1>
+  </section>
+  <section>
+    <dl>
+      {DreamIslands.map((island) => (
+        <div class="my-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <dt>{island.id ? <a href={`/dream-islands/${island.id}`}>{island.name}</a> : island.name}</dt>
+          <dd class="flex flex-wrap gap-3">
+            {island.dolls.map((id) => (
+              <ItemLink
+                id={id}
+                name={ItemDataById[id].name}
+              />
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Layout>

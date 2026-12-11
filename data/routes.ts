@@ -22,7 +22,10 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
       },
       {
         title: "地点",
-        contents: [{ path: "/location-list", label: "城镇与云岛", icon: "town-1" }],
+        contents: [
+          { path: "/location-list", label: "城镇与云岛", icon: "town-1" },
+          { path: "/dream-islands", label: "梦岛一览", icon: "梦岛" },
+        ],
       },
       {
         title: "任务与收集",
