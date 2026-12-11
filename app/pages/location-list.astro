@@ -1,11 +1,14 @@
 ---
 import { HabitatLink, PokemonLink } from "@/components";
-import { HabitatData, LocationData } from "@/data";
+import { HabitatData, LocationData, LocationDataByName } from "@/data";
+import wishText from "@/data/wish.txt?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
+import { parseTSV } from "@/utils/parser";
 
 import Layout from "../Layout.astro";
 
 const locations = [...LocationData.map((location) => location.name), "云岛", "全部"];
+const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
 ---
 
 <Layout
@@ -18,6 +21,11 @@ const locations = [...LocationData.map((location) => location.name), "云岛", "
   {locations.map((location) => (
     <section>
       <h2 id={location}>{location === "全部" ? "各地共有" : location}</h2>
+      {wishTowns.has(LocationDataByName[location]?.id) && (
+        <p>
+          <a href={`/wishes#town-${LocationDataByName[location].id}`}>城镇心愿</a>
+        </p>
+      )}
       <dl>
         {HabitatData.map((habitat) => {
           const encounters = habitat.pokemon.filter((pokemon) => pokemon.location.split("、").includes(location));
