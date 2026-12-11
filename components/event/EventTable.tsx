@@ -84,6 +84,7 @@ export const EventTable = ({ data }: IEventTableProps) => (
   <Table<Event>
     {...TableCommonProps}
     rowKey={(row) => row.id}
+    onRow={(event) => ({ id: `event-${event.id}` })}
     columns={EventTableColumns}
     expandable={{
       columnTitle: "兑换",

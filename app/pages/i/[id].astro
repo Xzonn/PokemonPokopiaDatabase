@@ -1,10 +1,12 @@
 ---
 import { ItemRecipes } from "@/components/item/ItemRecipes";
 import { PokemonLink } from "@/components/pokemon";
-import { ItemData, PokemonDataById } from "@/data";
+import { EventData, ItemData, ItemDataById, PokemonDataById } from "@/data";
+import { ItemLink } from "@/components/item";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
+import { PokemonGifts } from "@/data/pokemon-gift";
 import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -20,6 +22,10 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const donors = PokemonGifts.filter((entry) => entry.item === itemId);
+const exchanges = EventData.flatMap((event) =>
+  event.exchanges.filter((row) => row.item === itemId || row.material === itemId).map((row) => ({ event, ...row })),
+);
 const record = HumanRecords.find((entry) => entry.item === itemId);
 const trades = TradeItems.filter((entry) => entry.item === itemId);
 const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
@@ -48,6 +54,37 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
   >
     <ItemRecipes id={itemId} />
+    {donors.length > 0 && (
+      <section>
+        <h2>宝可梦赠礼</h2>
+        {donors.map((entry) => (
+          <PokemonLink name={getPokemonFullName(PokemonDataById[entry.pokemon])} />
+        ))}
+      </section>
+    )}
+    {exchanges.length > 0 && (
+      <section>
+        <h2>活动兑换</h2>
+        <ul>
+          {exchanges.map((exchange) => (
+            <li>
+              <a href={`/event-list#event-${exchange.event.id}`}>{exchange.event.name}</a>：
+              <ItemLink
+                id={exchange.material}
+                name={ItemDataById[exchange.material].name}
+                count={exchange.cost}
+              />{" "}
+              可兑换
+              <ItemLink
+                id={exchange.item}
+                name={ItemDataById[exchange.item].name}
+                count={exchange.quantity}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     {record && (
       <section>
         <h2>记录正文</h2>

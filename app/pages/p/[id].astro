@@ -4,6 +4,7 @@ import { ItemLink } from "@/components/item";
 import { HabitatDataById, ItemDataById, PokemonData } from "@/data";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import criesText from "@/data/pokemon-cry.txt?raw";
+import { PokemonGifts } from "@/data/pokemon-gift";
 import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
 import Layout from "../../Layout.astro";
@@ -22,6 +23,7 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const { pokemon, cries } = Astro.props;
 const pathname = `/p/${id}`;
+const gift = PokemonGifts.find((entry) => entry.pokemon === id);
 const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
 const description = `“${pokemon.name}”是《宝可梦 Pokopia》中登场的宝可梦之一，它的栖息地${pokemon.habitats.length === 0 ? "不明" : `包括${pokemon.habitats.map((h) => HabitatDataById[h]?.name || h).join("、")}`}。`;
 const Commentary = POKEMON_COMMENTARY[id];
@@ -72,6 +74,15 @@ const Commentary = POKEMON_COMMENTARY[id];
       </section>
     )}
     {Commentary && <Commentary />}
+    {gift && (
+      <section>
+        <h2>赠送的道具</h2>
+        <ItemLink
+          id={gift.item}
+          name={ItemDataById[gift.item].name}
+        />
+      </section>
+    )}
     {(id === "30019-1" || id === "205" || id === "206") && (
       <section>
         <h2>交换</h2>
