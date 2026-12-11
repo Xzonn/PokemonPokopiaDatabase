@@ -1,0 +1,16 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import ShopList from "../shop-list/page";
+---
+
+<Layout
+  pathname="/shop-list"
+  title={`商店商品 - ${DEFAULT_TITLE}`}
+>
+  <ShopList
+    pathname="/shop-list"
+    client:load
+  />
+</Layout>

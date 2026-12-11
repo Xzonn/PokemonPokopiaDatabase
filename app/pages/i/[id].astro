@@ -2,6 +2,7 @@
 import { ItemRecipes } from "@/components/item/ItemRecipes";
 import { ItemData } from "@/data";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
+import { ShopStock } from "@/data/shop";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -14,6 +15,7 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const stock = ShopStock.filter((entry) => entry.id === itemId);
 const pools = new Set(
   DreamTreasure.filter((reward) => reward.id === itemId && reward.type !== 2).map((reward) => reward.pool),
 );
@@ -36,6 +38,21 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
   >
     <ItemRecipes id={itemId} />
+    {stock.length > 0 && (
+      <section>
+        <h2>商店</h2>
+        <ul>
+          {stock.map((entry) => (
+            <li>
+              {entry.shop}（{entry.random ? "每日随机商品" : "常驻商品"}）：每份 {entry.count} 个，售价 {entry.price}{" "}
+              生活币
+              {entry.condition && `，${entry.condition}`}
+            </li>
+          ))}
+        </ul>
+        <a href={`/shop-list?item=${id}`}>查看商品</a>
+      </section>
+    )}
     {islands.length > 0 && (
       <section>
         <h2>梦岛</h2>
