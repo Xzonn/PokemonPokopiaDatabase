@@ -1,9 +1,12 @@
 ---
 import { ItemRecipes } from "@/components/item/ItemRecipes";
-import { ItemData } from "@/data";
+import { PokemonLink } from "@/components/pokemon";
+import { ItemData, PokemonDataById } from "@/data";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
+import { FriendshipGifts } from "@/data/friendship-gift";
 import { ShopStock } from "@/data/shop";
 import { DEFAULT_TITLE } from "@/utils/consts";
+import { getPokemonFullName } from "@/utils/pokemon";
 
 import Layout from "../../Layout.astro";
 import ItemPage from "../../i/[id]/page";
@@ -15,6 +18,9 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
+  rewards.filter((reward) => reward.item === itemId).map((reward) => ({ pokemon, ...reward })),
+);
 const stock = ShopStock.filter((entry) => entry.id === itemId);
 const pools = new Set(
   DreamTreasure.filter((reward) => reward.id === itemId && reward.type !== 2).map((reward) => reward.pool),
@@ -38,6 +44,19 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
   >
     <ItemRecipes id={itemId} />
+    {gifts.length > 0 && (
+      <section>
+        <h2 id="friendship">友好度礼物</h2>
+        <ul>
+          {gifts.map((gift) => (
+            <li>
+              <PokemonLink name={getPokemonFullName(PokemonDataById[gift.pokemon])} />
+              ：等级 {gift.level}（{gift.points} 点），{gift.count} 个
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     {stock.length > 0 && (
       <section>
         <h2>商店</h2>

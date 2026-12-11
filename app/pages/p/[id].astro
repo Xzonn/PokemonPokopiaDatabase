@@ -1,6 +1,8 @@
 ---
 import { POKEMON_COMMENTARY } from "@/components/commentary";
-import { HabitatDataById, PokemonData } from "@/data";
+import { ItemLink } from "@/components/item";
+import { HabitatDataById, ItemDataById, PokemonData } from "@/data";
+import { FriendshipGifts } from "@/data/friendship-gift";
 import criesText from "@/data/pokemon-cry.txt?raw";
 import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
@@ -20,6 +22,7 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const { pokemon, cries } = Astro.props;
 const pathname = `/p/${id}`;
+const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
 const description = `“${pokemon.name}”是《宝可梦 Pokopia》中登场的宝可梦之一，它的栖息地${pokemon.habitats.length === 0 ? "不明" : `包括${pokemon.habitats.map((h) => HabitatDataById[h]?.name || h).join("、")}`}。`;
 const Commentary = POKEMON_COMMENTARY[id];
 ---
@@ -45,6 +48,27 @@ const Commentary = POKEMON_COMMENTARY[id];
             </div>
           ))}
         </dl>
+      </section>
+    )}
+    {gifts && (
+      <section>
+        <h2 id="friendship">友好度礼物</h2>
+        <ul>
+          {gifts.rewards.map((reward) => (
+            <li>
+              等级 {reward.level}（{reward.points} 点）：
+              {reward.item !== undefined ? (
+                <ItemLink
+                  id={reward.item}
+                  name={ItemDataById[reward.item].name}
+                  count={reward.count}
+                />
+              ) : (
+                `姿势“${reward.pose}”`
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
     )}
     {Commentary && <Commentary />}

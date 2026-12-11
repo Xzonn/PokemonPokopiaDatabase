@@ -37,7 +37,10 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
       },
       {
         title: "宝可梦生活",
-        contents: [{ path: "/specialties", label: "特长一览", icon: "pokemon" }],
+        contents: [
+          { path: "/specialties", label: "特长一览", icon: "pokemon" },
+          { path: "/friendship-gifts", label: "友好度礼物", icon: "collection" },
+        ],
       },
       {
         title: "任务与收集",
