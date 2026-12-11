@@ -5,7 +5,7 @@ import { FC, Fragment, ReactNode, useMemo } from "react";
 
 import { HabitatDataById, PokemonDataByName } from "@/data";
 import { Habitat, Pokemon } from "@/types";
-import { DescriptionsCommonProps2, TableCommonProps, renderId } from "@/utils";
+import { DescriptionsCommonProps2, Link, TableCommonProps, renderId } from "@/utils";
 
 import { HabitatCell } from "./HabitatCell";
 import { HabitatLink } from "./HabitatLink";
@@ -51,6 +51,14 @@ const getColumns = (habitat: Habitat): TableColumnsType<MixedPokemon> => [
   {
     title: "位置",
     dataIndex: "location",
+    render: (location: string) =>
+      location &&
+      location.split("、").map((name, index) => (
+        <Fragment key={name}>
+          {index > 0 && "、"}
+          <Link href={`/location-list#${name}`}>{name}</Link>
+        </Fragment>
+      )),
   },
   {
     title: "其他栖息地",

@@ -30,48 +30,34 @@ function Home() {
 
       <section>
         <div className="home-navigation">
-          <h2>站内导航</h2>
-          <div className="home-links">
-            {HOME_NAVIGATIONS[0].contents[0].contents.map((item) => (
-              <Card key={item.path}>
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className="home-link-item"
-                >
-                  <Icon
-                    name={item.icon}
-                    className="home-link-icon"
-                  />
-                  <div className="home-link-label">{item.label}</div>
-                </Link>
-              </Card>
-            ))}
-          </div>
-          <h2>站外导航</h2>
-          <div className="home-links">
-            {HOME_NAVIGATIONS[1].contents.map((section) => (
-              <Card
-                key={section.title}
-                title={section.title}
-                className="home-link-card"
-              >
-                {section.contents.map((item) => (
-                  <Link
-                    key={item.path}
-                    href={item.path}
-                    className="home-link-item"
+          {HOME_NAVIGATIONS.map((group) => (
+            <Fragment key={group.title}>
+              <h2>{group.title}</h2>
+              <div className="home-links">
+                {group.contents.map((section) => (
+                  <Card
+                    key={section.title}
+                    title={section.title}
+                    className="home-link-card"
                   >
-                    <Icon
-                      name={item.icon}
-                      className="home-link-icon"
-                    />
-                    <div className="home-link-label">{item.label}</div>
-                  </Link>
+                    {section.contents.map((item) => (
+                      <Link
+                        key={item.path}
+                        href={item.path}
+                        className="home-link-item"
+                      >
+                        <Icon
+                          name={item.icon}
+                          className="home-link-icon"
+                        />
+                        <div className="home-link-label">{item.label}</div>
+                      </Link>
+                    ))}
+                  </Card>
                 ))}
-              </Card>
-            ))}
-          </div>
+              </div>
+            </Fragment>
+          ))}
         </div>
       </section>
     </Fragment>

@@ -1,0 +1,45 @@
+---
+import { HabitatLink, PokemonLink } from "@/components";
+import { HabitatData, LocationData } from "@/data";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+
+const locations = [...LocationData.map((location) => location.name), "云岛", "全部"];
+---
+
+<Layout
+  pathname="/location-list"
+  title={`城镇与云岛 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>城镇与云岛</h1>
+  </section>
+  {locations.map((location) => (
+    <section>
+      <h2 id={location}>{location === "全部" ? "各地共有" : location}</h2>
+      <dl>
+        {HabitatData.map((habitat) => {
+          const encounters = habitat.pokemon.filter((pokemon) => pokemon.location.split("、").includes(location));
+          return (
+            encounters.length > 0 && (
+              <div class="my-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <dt>
+                  <HabitatLink
+                    id={habitat.index}
+                    showDetail={false}
+                  />
+                </dt>
+                <dd class="flex flex-wrap gap-x-3">
+                  {encounters.map(({ form }) => (
+                    <PokemonLink name={form} />
+                  ))}
+                </dd>
+              </div>
+            )
+          );
+        })}
+      </dl>
+    </section>
+  ))}
+</Layout>

@@ -1,7 +1,7 @@
-import { FC, Fragment } from "react";
+import { FC } from "react";
 
 import { LocationDataById } from "@/data";
-import { Icon } from "@/utils";
+import { Icon, Link } from "@/utils";
 
 interface IProps {
   id: number;
@@ -16,7 +16,7 @@ export const LocationLink: FC<IProps> = ({ id }) => {
           name={location?.icon}
           size={24}
         />
-        {location ? <span>{location.name}</span> : <span>不明</span>}
+        {location ? <Link href={`/location-list#${location.name}`}>{location.name}</Link> : <span>不明</span>}
       </span>
     </>
   );

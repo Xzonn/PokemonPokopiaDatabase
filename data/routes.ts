@@ -13,13 +13,20 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
     title: "站内导航",
     contents: [
       {
-        title: "常用列表",
+        title: "图鉴",
         contents: [
           { path: "/pokemon-list", label: "宝可梦一览", icon: "pokemon" },
           { path: "/habitat-list", label: "栖息地一览", icon: "habitat" },
           { path: "/item-list", label: "道具一览", icon: "collection" },
-          { path: "/event-list", label: "活动一览", icon: "request" },
         ],
+      },
+      {
+        title: "地点",
+        contents: [{ path: "/location-list", label: "城镇与云岛", icon: "town-1" }],
+      },
+      {
+        title: "任务与收集",
+        contents: [{ path: "/event-list", label: "活动一览", icon: "request" }],
       },
     ],
   },
