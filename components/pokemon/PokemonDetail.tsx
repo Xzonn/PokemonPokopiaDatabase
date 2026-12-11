@@ -142,21 +142,20 @@ export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
       <section>
         <p>
           <strong>{pokemon.name}</strong>
-          {pokemon.formName ? `（${pokemon.formName}）` : null}是《宝可梦 Pokopia》中登场的宝可梦之一。它的特长
-          {pokemon.specialties[0] === "不明" ? (
-            "不明"
-          ) : (
+          {pokemon.formName ? `（${pokemon.formName}）` : null}是《宝可梦 Pokopia》中登场的宝可梦之一。
+          {pokemon.specialties.length > 0 && (
             <>
-              是<SpecialityLink name={pokemon.specialties[0]} />
-              {pokemon.specialties.length === 2 ? (
-                <>
-                  和
-                  <SpecialityLink name={pokemon.specialties[1]} />
-                </>
-              ) : null}
+              它的特长{pokemon.specialties[0] !== "不明" && "是"}
+              {pokemon.specialties.map((name, index) => (
+                <Fragment key={name}>
+                  {index > 0 && "和"}
+                  <SpecialityLink name={name} />
+                </Fragment>
+              ))}
+              。
             </>
           )}
-          。它的栖息地
+          它的栖息地
           {knownHabitats.length === 0 ? (
             "不明"
           ) : (
