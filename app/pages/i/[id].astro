@@ -1,4 +1,5 @@
 ---
+import { ItemRecipes } from "@/components/item/ItemRecipes";
 import { ItemData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
@@ -22,5 +23,7 @@ const pathname = `/i/${id}`;
     client:load
     {id}
     {pathname}
-  />
+  >
+    <ItemRecipes id={Number(id)} />
+  </ItemPage>
 </Layout>
