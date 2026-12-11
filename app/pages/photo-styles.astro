@@ -1,0 +1,16 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import PhotoStyles from "../photo-styles/page";
+---
+
+<Layout
+  pathname="/photo-styles"
+  title={`拍照风格 - ${DEFAULT_TITLE}`}
+>
+  <PhotoStyles
+    pathname="/photo-styles"
+    client:load
+  />
+</Layout>

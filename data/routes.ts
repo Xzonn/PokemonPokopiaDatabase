@@ -51,6 +51,7 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
           { path: "/human-records", label: "人类的记录", icon: "tutorial" },
           { path: "/challenges", label: "挑战一览", icon: "request" },
           { path: "/wishes", label: "愿望一览", icon: "request" },
+          { path: "/photo-styles", label: "拍照风格", icon: "photo" },
         ],
       },
     ],
