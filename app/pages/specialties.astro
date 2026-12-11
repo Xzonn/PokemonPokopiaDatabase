@@ -1,0 +1,29 @@
+---
+import { PokemonLink } from "@/components/pokemon";
+import { PokemonData } from "@/data/pokemon";
+import { ESpecialities } from "@/types";
+import { DEFAULT_TITLE, Icon, getPokemonFullName } from "@/utils";
+
+import Layout from "../Layout.astro";
+---
+
+<Layout
+  pathname="/specialties"
+  title={`特长一览 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>特长一览</h1>
+  </section>
+  {ESpecialities.map((name) => (
+    <section>
+      <h2 id={name}>
+        <Icon name={name} /> {name}
+      </h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        {PokemonData.filter((pokemon) => pokemon.specialties.includes(name)).map((pokemon) => (
+          <PokemonLink name={getPokemonFullName(pokemon)} />
+        ))}
+      </div>
+    </section>
+  ))}
+</Layout>
