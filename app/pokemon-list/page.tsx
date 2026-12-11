@@ -1,9 +1,10 @@
-import Head from "next/head";
 import { FC, Fragment } from "react";
 
 import { PokemonTable } from "@/components";
 import { PokemonData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils";
+
+import { withPageTheme } from "../layout";
 
 export const metadata = {
   title: `宝可梦一览 - ${DEFAULT_TITLE}`,
@@ -12,10 +13,6 @@ export const metadata = {
 
 const PokemonListPage: FC = () => (
   <Fragment key="pokemon-list">
-    <Head>
-      <title>宝可梦一览</title>
-    </Head>
-
     <section>
       <h1>宝可梦一览</h1>
     </section>
@@ -26,4 +23,4 @@ const PokemonListPage: FC = () => (
   </Fragment>
 );
 
-export default PokemonListPage;
+export default withPageTheme(PokemonListPage);

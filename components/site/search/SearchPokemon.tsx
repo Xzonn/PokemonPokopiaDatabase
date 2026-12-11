@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FC } from "react";
 
 import { Pokemon } from "@/types";
@@ -12,7 +11,7 @@ interface IProps {
 }
 
 export const SearchPokemon: FC<IProps> = ({ result, onClick }) => (
-  <Link
+  <a
     href={`/p/${getPokemonFullId(result)}`}
     onClick={onClick}
     className="search-item"
@@ -28,5 +27,5 @@ export const SearchPokemon: FC<IProps> = ({ result, onClick }) => (
       </div>
       <div className="pokemon-form">{result.formName}</div>
     </div>
-  </Link>
+  </a>
 );

@@ -1,18 +1,17 @@
 "use client";
 
 import cn from "classnames";
-import { usePathname } from "next/navigation";
-import { FC } from "react";
+import { FC, useContext } from "react";
 
 import { NAVIGATION_ITEMS } from "@/data";
-import { Icon, Link } from "@/utils";
+import { Icon, Link, PathnameContext } from "@/utils";
 
 interface INavigationProps {
   onClick?: () => void;
 }
 
 export const Navigation: FC<INavigationProps> = ({ onClick }) => {
-  const pathname = usePathname();
+  const pathname = useContext(PathnameContext);
 
   const isActive = (path: string) => {
     if (path === "/") {

@@ -3,15 +3,7 @@ import { ColumnFilterItem } from "antd/es/table/interface";
 
 import { EPokemonType } from "@/types";
 
-export const BREAKPOINTS = {
-  xs: 480,
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-  xxl: 1536,
-  xxxl: 1920,
-};
+export { BREAKPOINTS } from "./theme.mts";
 
 export const DEFAULT_TITLE = "宝可梦 Pokopia 数据库";
 export const SITE_URL = "https://pokopia.xzonn.top";

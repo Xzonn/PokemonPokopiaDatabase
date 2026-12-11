@@ -1,33 +1,24 @@
 "use client";
 
 import { Card } from "antd";
-import Image from "next/image";
-import { Fragment, useEffect } from "react";
+import { Fragment } from "react";
 
 import logo from "@/assets/images/logo.png";
 import { HOME_NAVIGATIONS } from "@/data";
 import { Icon, Link } from "@/utils";
-import { DEFAULT_TITLE } from "@/utils";
 
-export default function Home() {
-  useEffect(() => {
-    document.title = DEFAULT_TITLE;
+import { withPageTheme } from "./layout";
 
-    document.querySelector("main")?.classList.add("main-home");
-
-    return () => {
-      document.querySelector("main")?.classList.remove("main-home");
-    };
-  }, []);
-
+function Home() {
   return (
     <Fragment key="home">
       <section>
         <div className="home-title-block">
           <div className="mb-4">
-            <Image
-              src={logo}
+            <img
+              src={logo.src}
               alt="Logo"
+              loading="lazy"
               width={64}
               height={64}
               className="mx-auto block"
@@ -86,3 +77,5 @@ export default function Home() {
     </Fragment>
   );
 }
+
+export default withPageTheme(Home);

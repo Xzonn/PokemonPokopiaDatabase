@@ -1,21 +1,21 @@
 "use client";
 
-import NextLink, { LinkProps } from "next/link";
-import { usePathname } from "next/navigation";
-import { FC, PropsWithChildren, forwardRef } from "react";
+import { AnchorHTMLAttributes, FC, createContext, forwardRef, useContext } from "react";
 
-type CustomLinkProps = LinkProps & PropsWithChildren & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">;
+export const PathnameContext = createContext("");
+
+type CustomLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
 export const Link: FC<CustomLinkProps> = forwardRef<HTMLAnchorElement, CustomLinkProps>(
   ({ href, children, ...rest }, ref) => {
-    const pathname = usePathname();
+    const pathname = useContext(PathnameContext);
 
-    if (href.toString().startsWith("https://")) {
+    if (href.startsWith("https://")) {
       return (
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href={href.toString()}
+          href={href}
           {...rest}
           ref={ref}
         >
@@ -26,7 +26,7 @@ export const Link: FC<CustomLinkProps> = forwardRef<HTMLAnchorElement, CustomLin
 
     const current = decodeURIComponent(pathname);
 
-    if (href === current || (typeof href === "string" && decodeURIComponent(href) === current)) {
+    if (decodeURIComponent(href) === current) {
       return (
         <span
           aria-current="page"
@@ -38,12 +38,13 @@ export const Link: FC<CustomLinkProps> = forwardRef<HTMLAnchorElement, CustomLin
     }
 
     return (
-      <NextLink
+      <a
+        ref={ref}
         href={href}
         {...rest}
       >
         {children}
-      </NextLink>
+      </a>
     );
   },
 );

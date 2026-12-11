@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FC } from "react";
 
 import { Item } from "@/types";
@@ -11,7 +10,7 @@ interface IProps {
 }
 
 export const SearchItem: FC<IProps> = ({ result, onClick }) => (
-  <Link
+  <a
     href={`/i/${result.id}`}
     onClick={onClick}
     className="search-item"
@@ -25,5 +24,5 @@ export const SearchItem: FC<IProps> = ({ result, onClick }) => (
         <div className="search-item-name">{result.name}</div>
       </div>
     </div>
-  </Link>
+  </a>
 );

@@ -1,0 +1,13 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import About from "../about/page";
+---
+
+<Layout
+  pathname="/about"
+  title={`关于网站 - ${DEFAULT_TITLE}`}
+>
+  <About />
+</Layout>

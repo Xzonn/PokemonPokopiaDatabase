@@ -13,8 +13,9 @@
 # testing
 /coverage
 
-# next.js
+# build output
 /.next/
+/.astro/
 /out/
 
 # production

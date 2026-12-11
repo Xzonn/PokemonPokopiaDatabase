@@ -1,9 +1,10 @@
-import Head from "next/head";
 import { FC, Fragment } from "react";
 
 import { HabitatTable } from "@/components";
 import { HabitatData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils";
+
+import { withPageTheme } from "../layout";
 
 export const metadata = {
   title: `栖息地一览 - ${DEFAULT_TITLE}`,
@@ -12,10 +13,6 @@ export const metadata = {
 
 const HabitatListPage: FC = () => (
   <Fragment key="habitat-list">
-    <Head>
-      <title>栖息地一览</title>
-    </Head>
-
     <section>
       <h1>栖息地一览</h1>
     </section>
@@ -26,4 +23,4 @@ const HabitatListPage: FC = () => (
   </Fragment>
 );
 
-export default HabitatListPage;
+export default withPageTheme(HabitatListPage);

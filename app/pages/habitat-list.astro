@@ -1,0 +1,14 @@
+---
+import Layout from "../Layout.astro";
+import HabitatList, { metadata } from "../habitat-list/page";
+---
+
+<Layout
+  pathname="/habitat-list"
+  {...metadata}
+>
+  <HabitatList
+    pathname="/habitat-list"
+    client:load
+  />
+</Layout>

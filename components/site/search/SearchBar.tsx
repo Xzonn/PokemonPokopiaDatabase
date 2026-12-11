@@ -3,8 +3,7 @@
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import { useDebounceFn } from "ahooks";
 import { Input } from "antd";
-import { usePathname } from "next/navigation";
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useState } from "react";
 
 import { HabitatData, ItemData, NAVIGATION_ITEMS as NAVIGATION_ITEMS_UNFILTERED, PokemonData } from "@/data";
 import { SearchResult } from "@/types";
@@ -141,7 +140,6 @@ interface IProps {
 }
 
 export const SearchBar: FC<IProps> = ({ onClick }) => {
-  const pathname = usePathname();
   const [searchKeyword, setSearchKeyword] = useState("");
   const [searchResult, setSearchResult] = useState<SearchResult[]>([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
@@ -170,8 +168,6 @@ export const SearchBar: FC<IProps> = ({ onClick }) => {
     setSearchKeyword("");
     setShowSearchResults(false);
   };
-
-  useEffect(handleClearSearch, [pathname]);
 
   return (
     <div className="relative">

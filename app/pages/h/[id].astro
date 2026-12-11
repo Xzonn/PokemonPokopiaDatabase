@@ -1,0 +1,30 @@
+---
+import { HabitatData } from "@/data";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../../Layout.astro";
+import HabitatPage from "../../h/[id]/page";
+
+export function getStaticPaths() {
+  return HabitatData.map((habitat) => ({
+    params: { id: habitat.index.toString().padStart(3, "0") },
+    props: { habitat },
+  }));
+}
+const { id } = Astro.params;
+const { habitat } = Astro.props;
+const pathname = `/h/${id}`;
+const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息地之一，它由${habitat.detail.map((d) => `${d.name} × ${d.count}`).join("、")} 组成。${habitat.pokemon.map((p) => p.form.split("-")[0]).join("、")}可能会在这里出现。`;
+---
+
+<Layout
+  pathname={pathname}
+  title={`${habitat.name} - ${DEFAULT_TITLE}`}
+  description={description}
+>
+  <HabitatPage
+    client:load
+    {id}
+    {pathname}
+  />
+</Layout>

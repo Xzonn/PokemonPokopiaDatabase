@@ -5,17 +5,8 @@ import { FC, Fragment } from "react";
 
 import { EventData, HabitatDataById } from "@/data";
 import { Pokemon } from "@/types";
-import {
-  DescriptionsCommonProps2,
-  TimeIcons,
-  TypeIcons,
-  WeatherIcons,
-  getPokemonFullId,
-  getPokemonFullName,
-  renderId,
-} from "@/utils";
+import { DescriptionsCommonProps2, TimeIcons, TypeIcons, WeatherIcons, getPokemonFullName, renderId } from "@/utils";
 
-import { POKEMON_COMMENTARY } from "../commentary";
 import { EventTable } from "../event/EventTable";
 import { HabitatCell, HabitatLink } from "../habitat";
 import { ItemLink } from "../item/ItemLink";
@@ -120,7 +111,6 @@ interface IProps {
 
 export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
   const knownHabitats = pokemon.habitats;
-  const fullId = getPokemonFullId(pokemon);
   const fullName = getPokemonFullName(pokemon);
   const locations = [
     ...new Set(
@@ -130,8 +120,6 @@ export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
     ),
   ];
   const relatedEvents = pokemon.isEvent ? EventData.filter((e) => e.pokemon.includes(fullName)) : [];
-
-  const Commentary = POKEMON_COMMENTARY[fullId];
 
   return (
     <>
@@ -218,8 +206,6 @@ export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
           <EventTable data={relatedEvents} />
         </section>
       )}
-
-      {Commentary ? <Commentary /> : null}
     </>
   );
 };

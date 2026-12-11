@@ -1,9 +1,9 @@
-@import "@fontsource/nunito/index.css";
-@import "./icon.css";
-
 @layer theme, base, antd, components, utilities;
 
 @import "tailwindcss";
+@import "../../.astro/antd.css" layer(antd);
+@import "@fontsource/nunito/index.css";
+@import "./icon.css";
 
 @theme {
   --color-primary: #c28cd9;
@@ -13,10 +13,12 @@
 }
 
 /** 通用 */
-* {
-  font-family:
-    Nunito, MiSans, "HarmonyOS Sans", "Source Han Sans CN", "Source Han Sans SC", "Noto Sans SC", system-ui, sans-serif,
-    serif;
+@layer base {
+  * {
+    font-family:
+      Nunito, MiSans, "HarmonyOS Sans", "Source Han Sans CN", "Source Han Sans SC", "Noto Sans SC", system-ui, sans-serif,
+      serif;
+  }
 }
 
 #root {
@@ -136,6 +138,10 @@ main ol {
   @apply my-4;
 }
 
+.ant-table-sticky-holder > table:not(:has(> colgroup > col)) .ant-table-filter-trigger {
+  visibility: hidden;
+}
+
 .table-fit {
   .ant-table-content > table {
     margin-left: auto !important;
@@ -158,15 +164,18 @@ section {
     @apply text-sm;
   }
 
-  &:first-child {
+  &:first-child:has(h1) {
     @apply text-center;
   }
 
-  &:nth-child(odd):not(:first-child) {
+  &:nth-child(odd):not(:first-child, .giscus),
+  astro-slot:nth-child(odd):not(:first-child) > &:only-child,
+  :is(astro-island:has(> :last-child:nth-child(even)), :not(astro-island):nth-child(even)) + astro-island > &.giscus {
     @apply bg-gray-50;
   }
 
-  &:last-child {
+  &.giscus,
+  .main-home &:last-child {
     @apply sm:rounded-b-2xl;
   }
 
@@ -445,7 +454,7 @@ a.badge {
 
 /** 搜索框 */
 .search-input {
-  @apply w-full border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent;
+  @apply w-full focus:ring-2 focus:ring-primary focus:border-transparent;
   border-radius: 72px !important;
   --ant-border-radius: 72px !important;
 }
@@ -625,7 +634,7 @@ footer {
   background-image: url("https://www.pocoapokemon.jp/assets/img/toppage/kv_bg@pc.webp");
   background-size: 100% auto;
 
-  & > section {
+  section {
     @apply bg-transparent;
   }
 

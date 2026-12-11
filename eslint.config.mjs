@@ -1,22 +1,20 @@
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import astro from "eslint-plugin-astro";
+import imports from "eslint-plugin-import";
 import prettier from "eslint-plugin-prettier";
+import react from "eslint-plugin-react";
+import hooks from "eslint-plugin-react-hooks";
 import unusedImports from "eslint-plugin-unused-imports";
+import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".astro/**", ".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
     plugins: {
+      import: imports,
       prettier: prettier,
       "unused-imports": unusedImports,
     },
@@ -59,6 +57,29 @@ const eslintConfig = defineConfig([
         },
       ],
 
+      "no-unused-vars": "off",
+      "unused-imports/no-unused-imports": "error",
+
+      "unused-imports/no-unused-vars": [
+        "warn",
+        {
+          vars: "all",
+          varsIgnorePattern: "^_",
+          args: "after-used",
+          argsIgnorePattern: "^_",
+        },
+      ],
+
+      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/prefer-nullish-coalescing": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
+    ignores: ["**/*.astro", "**/*.astro/**"],
+    plugins: { react, "react-hooks": hooks },
+    rules: {
+      ...hooks.configs.recommended.rules,
       "react/jsx-curly-brace-presence": [
         "error",
         {
@@ -81,22 +102,16 @@ const eslintConfig = defineConfig([
       ],
 
       "react-hooks/set-state-in-effect": "off",
-      "no-unused-vars": "off",
-      "unused-imports/no-unused-imports": "error",
-
-      "unused-imports/no-unused-vars": [
-        "warn",
-        {
-          vars: "all",
-          varsIgnorePattern: "^_",
-          args: "after-used",
-          argsIgnorePattern: "^_",
-        },
-      ],
-
-      "@typescript-eslint/no-unused-vars": "off",
-      "@typescript-eslint/prefer-nullish-coalescing": "off",
-      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
+    files: ["**/*.astro", "**/*.astro/*.{js,ts}"],
+    extends: [astro.configs.recommended],
+  },
+  {
+    files: ["**/*.astro"],
+    languageOptions: {
+      parserOptions: { parser: tseslint.parser },
     },
   },
 ]);

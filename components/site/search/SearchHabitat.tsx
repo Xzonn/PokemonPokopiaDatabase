@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FC } from "react";
 
 import { Habitat } from "@/types";
@@ -11,7 +10,7 @@ interface IProps {
 }
 
 export const SearchHabitat: FC<IProps> = ({ result, onClick }) => (
-  <Link
+  <a
     href={`/h/${result.index.toString().padStart(3, "0")}`}
     onClick={onClick}
     className="search-item"
@@ -25,5 +24,5 @@ export const SearchHabitat: FC<IProps> = ({ result, onClick }) => (
         <div className="search-item-name">{result.name}</div>
       </div>
     </div>
-  </Link>
+  </a>
 );

@@ -1,11 +1,11 @@
 import { Card } from "antd";
-import Head from "next/head";
-import Image from "next/image";
 import { FC, Fragment } from "react";
 
 import { EventTable, ItemLink } from "@/components";
 import { EventData } from "@/data";
 import { DEFAULT_TITLE, Link } from "@/utils";
+
+import { withPageTheme } from "../layout";
 
 export const metadata = {
   title: `活动一览 - ${DEFAULT_TITLE}`,
@@ -14,10 +14,6 @@ export const metadata = {
 
 const HabitatListPage: FC = () => (
   <Fragment key="habitat-list">
-    <Head>
-      <title>活动一览</title>
-    </Head>
-
     <section>
       <h1>活动一览</h1>
     </section>
@@ -67,24 +63,28 @@ const HabitatListPage: FC = () => (
       </p>
       <div className="activity-card-container">
         <Card title="宝可梦情报局小镇">
-          <Image
+          <img
+            loading="lazy"
             src="https://i.imgur.com/d5cPVn2.jpg"
+            referrerPolicy="no-referrer"
             alt="宝可梦情报局小镇"
             width={160}
             height={120}
-            className="image-x aspect-4/3 w-full"
+            className="image-x aspect-4/3 w-full text-transparent"
           />
           <div>
             <b>密语</b>：PXQC G03S
           </div>
         </Card>
         <Card title="狩野英孝的 EIKO 市">
-          <Image
+          <img
+            loading="lazy"
             src="https://i.imgur.com/YbYmJB2.jpg"
+            referrerPolicy="no-referrer"
             alt="狩野英孝的 EIKO 市"
             width={160}
             height={120}
-            className="image-x aspect-4/3 w-full"
+            className="image-x aspect-4/3 w-full text-transparent"
           />
           <div>
             <b>密语</b>：QBRK 7FVM
@@ -94,12 +94,14 @@ const HabitatListPage: FC = () => (
           </div>
         </Card>
         <Card title="指原莉乃的指原岛">
-          <Image
+          <img
+            loading="lazy"
             src="https://i.imgur.com/OPxq9lN.jpg"
+            referrerPolicy="no-referrer"
             alt="指原莉乃的指原岛"
             width={160}
             height={120}
-            className="image-x aspect-4/3 w-full"
+            className="image-x aspect-4/3 w-full text-transparent"
           />
           <div>
             <b>密语</b>：MGL4 83P4
@@ -116,4 +118,4 @@ const HabitatListPage: FC = () => (
   </Fragment>
 );
 
-export default HabitatListPage;
+export default withPageTheme(HabitatListPage);

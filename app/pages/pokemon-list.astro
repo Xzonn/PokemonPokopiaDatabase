@@ -1,0 +1,14 @@
+---
+import Layout from "../Layout.astro";
+import PokemonList, { metadata } from "../pokemon-list/page";
+---
+
+<Layout
+  pathname="/pokemon-list"
+  {...metadata}
+>
+  <PokemonList
+    pathname="/pokemon-list"
+    client:load
+  />
+</Layout>

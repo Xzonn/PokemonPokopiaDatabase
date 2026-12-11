@@ -1,0 +1,27 @@
+---
+import { HabitatCategoryData } from "@/data";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../../Layout.astro";
+import CategoryPage from "../../hc/[id]/page";
+
+export function getStaticPaths() {
+  return HabitatCategoryData.map((category) => ({
+    params: { id: category.id.toString() },
+    props: { name: category.name },
+  }));
+}
+const { id } = Astro.params;
+const pathname = `/hc/${id}`;
+---
+
+<Layout
+  pathname={pathname}
+  title={`${Astro.props.name} - ${DEFAULT_TITLE}`}
+>
+  <CategoryPage
+    client:load
+    {id}
+    {pathname}
+  />
+</Layout>

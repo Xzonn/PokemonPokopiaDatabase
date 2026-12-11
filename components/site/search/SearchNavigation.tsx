@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FC } from "react";
 
 import { NavigationItem } from "@/types";
@@ -10,7 +9,7 @@ interface IProps {
 }
 
 export const SearchNavigation: FC<IProps> = ({ result, onClick }) => (
-  <Link
+  <a
     href={result.path}
     onClick={onClick}
     className="search-item"
@@ -20,5 +19,5 @@ export const SearchNavigation: FC<IProps> = ({ result, onClick }) => (
       size={40}
     />
     <div className="search-item-name">{result.label}</div>
-  </Link>
+  </a>
 );

@@ -1,42 +1,12 @@
-import Head from "next/head";
-import { notFound } from "next/navigation";
 import { Fragment } from "react";
 
 import { ItemDetail, ItemIcon, PrevNext } from "@/components";
 import { ItemData, ItemDataById } from "@/data";
-import { DEFAULT_TITLE } from "@/utils";
 
-interface IProps {
-  params: Promise<{ id: string }>;
-}
+import { withPageTheme } from "../../layout";
 
-export const generateMetadata = async ({ params }: IProps) => {
-  const { id } = await params;
-
+const ItemDetailPage = ({ id }: { id: string }) => {
   const item = ItemDataById[+id];
-
-  if (!item) {
-    return {
-      title: `道具不存在 - ${DEFAULT_TITLE}`,
-    };
-  }
-
-  return {
-    title: `${item.name} - ${DEFAULT_TITLE}`,
-    description: `道具“${item.name}”在《宝可梦 Pokopia》中的详细信息。`,
-  };
-};
-
-export async function generateStaticParams() {
-  return ItemData.map((h) => ({ id: h.id.toString() }));
-}
-
-const ItemDetailPage = async ({ params }: IProps) => {
-  const { id } = await params;
-
-  const item = ItemDataById[+id];
-
-  if (!item) notFound();
 
   const index = ItemData.indexOf(item);
   const prevItem = ItemData[(index + ItemData.length - 1) % ItemData.length];
@@ -44,12 +14,6 @@ const ItemDetailPage = async ({ params }: IProps) => {
 
   return (
     <Fragment key="item">
-      <Head>
-        <title>
-          {item.name} - {DEFAULT_TITLE}
-        </title>
-      </Head>
-
       <section>
         <div className="header-icon">
           <ItemIcon
@@ -102,4 +66,4 @@ const ItemDetailPage = async ({ params }: IProps) => {
   );
 };
 
-export default ItemDetailPage;
+export default withPageTheme(ItemDetailPage);

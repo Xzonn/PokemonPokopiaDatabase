@@ -1,0 +1,26 @@
+---
+import { ItemData } from "@/data";
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../../Layout.astro";
+import ItemPage from "../../i/[id]/page";
+
+export function getStaticPaths() {
+  return ItemData.map((item) => ({ params: { id: item.id.toString() }, props: { name: item.name } }));
+}
+const { id } = Astro.params;
+const { name } = Astro.props;
+const pathname = `/i/${id}`;
+---
+
+<Layout
+  pathname={pathname}
+  title={`${name} - ${DEFAULT_TITLE}`}
+  description={`道具“${name}”在《宝可梦 Pokopia》中的详细信息。`}
+>
+  <ItemPage
+    client:load
+    {id}
+    {pathname}
+  />
+</Layout>

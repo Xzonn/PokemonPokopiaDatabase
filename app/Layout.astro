@@ -1,0 +1,91 @@
+---
+import "@/assets/css/styles.css";
+import Analytics from "@vercel/analytics/astro";
+import { ClientRouter } from "astro:transitions";
+
+import logo from "@/assets/images/logo.png";
+import { DEFAULT_TITLE, SITE_URL } from "@/utils/consts";
+
+import RootLayout from "./layout";
+
+interface Props {
+  pathname: string;
+  title?: string;
+  description?: string;
+}
+const { pathname, title = DEFAULT_TITLE, description = DEFAULT_TITLE } = Astro.props;
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  transition:animate="none"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>{title}</title>
+    <meta
+      name="description"
+      content={description}
+    />
+    <meta
+      name="keywords"
+      content="宝可梦,Pokopia,攻略,图鉴,通关指南"
+    />
+    <meta
+      property="og:type"
+      content="website"
+    />
+    <meta
+      property="og:title"
+      content={title}
+    />
+    <meta
+      property="og:description"
+      content={description}
+    />
+    <meta
+      property="og:url"
+      content={new URL(pathname, SITE_URL).href}
+    />
+    <link
+      rel="icon"
+      href={logo.src}
+      type="image/png"
+      transition:persist="favicon"
+    />
+    <ClientRouter fallback="swap" />
+    <script is:inline>
+      window._hmt = window._hmt || [];
+      window._hmt.push([
+        "_requirePlugin",
+        "UrlChangeTracker",
+        {
+          shouldTrackUrlChange: (current, previous) =>
+            current && previous && current.split("#")[0] !== previous.split("#")[0],
+        },
+      ]);
+    </script>
+    <script
+      is:inline
+      src="https://hm.baidu.com/hm.js?3ba4ff308bcec03a61b76097f5b792d8"
+      referrerpolicy="no-referrer-when-downgrade"
+      async
+    ></script>
+  </head>
+  <body>
+    {process.env.VERCEL === "1" && <Analytics />}
+    <RootLayout
+      client:load
+      pathname={pathname}
+      home={pathname === "/"}
+    >
+      <slot />
+      <!-- {pathname !== "/" && pathname !== "/404" && <Giscus client:visible />} -->
+    </RootLayout>
+  </body>
+</html>

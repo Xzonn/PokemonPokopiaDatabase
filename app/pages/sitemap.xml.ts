@@ -1,12 +1,10 @@
-import { MetadataRoute } from "next";
+import { SitemapStream, streamToPromise } from "sitemap";
 
 import { HabitatCategoryData, HabitatData, ItemData, PokemonData } from "@/data";
 import { SITE_URL, getPokemonFullId } from "@/utils";
 
-export const dynamic = "force-static";
-
-const sitemap = (): MetadataRoute.Sitemap => {
-  const staticRoutes: MetadataRoute.Sitemap = [
+export async function GET() {
+  const staticRoutes = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/pokemon-list`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/habitat-list`, changeFrequency: "weekly", priority: 0.8 },
@@ -14,31 +12,41 @@ const sitemap = (): MetadataRoute.Sitemap => {
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const pokemonRoutes: MetadataRoute.Sitemap = PokemonData.map((p) => ({
+  const pokemonRoutes = PokemonData.map((p) => ({
     url: `${SITE_URL}/p/${getPokemonFullId(p)}`,
     changeFrequency: "weekly",
     priority: 0.6,
   }));
 
-  const habitatRoutes: MetadataRoute.Sitemap = HabitatData.map((h) => ({
+  const habitatRoutes = HabitatData.map((h) => ({
     url: `${SITE_URL}/h/${h.index.toString().padStart(3, "0")}`,
     changeFrequency: "weekly",
     priority: 0.6,
   }));
 
-  const itemRoutes: MetadataRoute.Sitemap = ItemData.map((i) => ({
+  const itemRoutes = ItemData.map((i) => ({
     url: `${SITE_URL}/i/${i.id}`,
     changeFrequency: "weekly",
     priority: 0.6,
   }));
 
-  const habitatCategoryRoutes: MetadataRoute.Sitemap = HabitatCategoryData.map((category) => ({
+  const habitatCategoryRoutes = HabitatCategoryData.map((category) => ({
     url: `${SITE_URL}/hc/${category.id}`,
     changeFrequency: "weekly",
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...pokemonRoutes, ...habitatRoutes, ...itemRoutes, ...habitatCategoryRoutes];
-};
-
-export default sitemap;
+  const stream = new SitemapStream({ hostname: SITE_URL });
+  const xml = streamToPromise(stream);
+  for (const { url, changeFrequency, priority } of [
+    ...staticRoutes,
+    ...pokemonRoutes,
+    ...habitatRoutes,
+    ...itemRoutes,
+    ...habitatCategoryRoutes,
+  ]) {
+    stream.write({ url, changefreq: changeFrequency, priority });
+  }
+  stream.end();
+  return new Response((await xml).toString(), { headers: { "Content-Type": "application/xml" } });
+}

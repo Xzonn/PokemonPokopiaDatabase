@@ -1,0 +1,14 @@
+---
+import Layout from "../Layout.astro";
+import Events, { metadata } from "../event-list/page";
+---
+
+<Layout
+  pathname="/event-list"
+  {...metadata}
+>
+  <Events
+    pathname="/event-list"
+    client:load
+  />
+</Layout>

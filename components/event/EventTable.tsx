@@ -1,7 +1,6 @@
 "use client";
 
 import { Table, TableColumnsType } from "antd";
-import Image from "next/image";
 
 import { PokemonDataByName } from "@/data";
 import { Event } from "@/types";
@@ -36,9 +35,11 @@ export const EventTableColumns: TableColumnsType<Event> = [
     dataIndex: "imageUrl",
     render: (imageUrl: string, row) =>
       imageUrl ? (
-        <Image
+        <img
+          loading="lazy"
           src={imageUrl}
           alt={row.name}
+          className="text-transparent"
           width={160}
           height={90}
         />

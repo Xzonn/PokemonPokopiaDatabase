@@ -1,0 +1,13 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import NotFound from "../not-found";
+---
+
+<Layout
+  pathname="/404"
+  title={`页面未找到 - ${DEFAULT_TITLE}`}
+>
+  <NotFound client:load />
+</Layout>
