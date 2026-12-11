@@ -1,16 +1,24 @@
 ---
 import { POKEMON_COMMENTARY } from "@/components/commentary";
 import { HabitatDataById, PokemonData } from "@/data";
-import { DEFAULT_TITLE, getPokemonFullId } from "@/utils";
+import criesText from "@/data/pokemon-cry.txt?raw";
+import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
 import Layout from "../../Layout.astro";
 import PokemonPage from "../../p/[id]/page";
 
 export function getStaticPaths() {
-  return PokemonData.map((pokemon) => ({ params: { id: getPokemonFullId(pokemon) }, props: { pokemon } }));
+  const criesById = Object.fromEntries(parseTSV(criesText, ({ 图鉴编号, ...cries }) => [图鉴编号, cries]));
+  return PokemonData.map((pokemon) => {
+    const id = getPokemonFullId(pokemon);
+    return {
+      params: { id },
+      props: { pokemon, cries: Object.entries(criesById[id] || {}).filter(([, value]) => value) },
+    };
+  });
 }
 const { id } = Astro.params;
-const { pokemon } = Astro.props;
+const { pokemon, cries } = Astro.props;
 const pathname = `/p/${id}`;
 const description = `“${pokemon.name}”是《宝可梦 Pokopia》中登场的宝可梦之一，它的栖息地${pokemon.habitats.length === 0 ? "不明" : `包括${pokemon.habitats.map((h) => HabitatDataById[h]?.name || h).join("、")}`}。`;
 const Commentary = POKEMON_COMMENTARY[id];
@@ -26,6 +34,19 @@ const Commentary = POKEMON_COMMENTARY[id];
     {id}
     {pathname}
   >
+    {cries.length > 0 && (
+      <section>
+        <h2>叫声</h2>
+        <dl class="flex flex-wrap gap-x-8 gap-y-2">
+          {cries.map(([label, value]) => (
+            <div>
+              <dt class="font-semibold">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
     {Commentary && <Commentary />}
   </PokemonPage>
 </Layout>
