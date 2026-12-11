@@ -4,6 +4,7 @@ import { PokemonLink } from "@/components/pokemon";
 import { ItemData, PokemonDataById } from "@/data";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
+import { HumanRecords } from "@/data/human-record";
 import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -19,6 +20,7 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const record = HumanRecords.find((entry) => entry.item === itemId);
 const trades = TradeItems.filter((entry) => entry.item === itemId);
 const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
   rewards.filter((reward) => reward.item === itemId).map((reward) => ({ pokemon, ...reward })),
@@ -46,6 +48,13 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
   >
     <ItemRecipes id={itemId} />
+    {record && (
+      <section>
+        <h2>记录正文</h2>
+        <div class="whitespace-pre-line">{record.text}</div>
+        {record.unlock && <p>解锁：{record.unlock}</p>}
+      </section>
+    )}
     {trades.length > 0 && (
       <section>
         <h2>交换</h2>

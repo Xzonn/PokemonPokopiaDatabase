@@ -45,7 +45,10 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
       },
       {
         title: "任务与收集",
-        contents: [{ path: "/event-list", label: "活动一览", icon: "request" }],
+        contents: [
+          { path: "/event-list", label: "活动一览", icon: "request" },
+          { path: "/human-records", label: "人类的记录", icon: "tutorial" },
+        ],
       },
     ],
   },
