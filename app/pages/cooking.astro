@@ -1,0 +1,56 @@
+---
+import { ItemLink } from "@/components/item";
+import { RecipeMaterials } from "@/components/item/ItemRecipes";
+import raw from "@/data/cooking.txt?raw";
+import { ItemDataById } from "@/data/item";
+import { ItemRecipes } from "@/data/item-recipe";
+import { DEFAULT_TITLE, parseTSV } from "@/utils";
+
+import Layout from "../Layout.astro";
+
+const dishes = parseTSV(raw, (row) => ({
+  id: Number(row["道具编号"]),
+  tool: Number(row["厨具"]),
+  flavor: row["口味"],
+}));
+const kitchens = Map.groupBy(dishes, (dish) => dish.tool);
+---
+
+<Layout
+  pathname="/cooking"
+  title={`料理一览 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>料理一览</h1>
+  </section>
+  {Array.from(kitchens, ([tool, menu]) => (
+    <section>
+      <h2>
+        <ItemLink
+          id={tool}
+          name={ItemDataById[tool].name}
+        />
+      </h2>
+      {menu.map((dish) => (
+        <div class="my-4">
+          <h3 id={`dish-${dish.id}`}>
+            <ItemLink
+              id={dish.id}
+              name={ItemDataById[dish.id].name}
+            />
+          </h3>
+          <p>
+            {dish.flavor}。{ItemDataById[dish.id].description}
+          </p>
+          <ul>
+            {ItemRecipes.filter((recipe) => recipe.method === 1 && recipe.item === dish.id).map((recipe) => (
+              <li>
+                <RecipeMaterials materials={recipe.materials} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  ))}
+</Layout>

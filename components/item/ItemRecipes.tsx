@@ -8,6 +8,23 @@ import { ItemLink } from "./ItemLink";
 
 const methods = ["制作", "料理", "3D打印"];
 
+export function RecipeMaterials({ materials }: { materials: (typeof recipes)[number]["materials"] }) {
+  return materials.map(({ id, count }, index) => (
+    <Fragment key={id}>
+      {index > 0 && "、"}
+      {id ? (
+        <ItemLink
+          id={id}
+          name={ItemDataById[id].name}
+          count={count}
+        />
+      ) : (
+        `任意追加食材 × ${count}`
+      )}
+    </Fragment>
+  ));
+}
+
 export function ItemRecipes({ id }: { id: number }) {
   const sources = recipes.filter((recipe) => recipe.item === id);
   const uses = recipes.filter((recipe) => recipe.materials.some((part) => part.id === id));
@@ -16,7 +33,7 @@ export function ItemRecipes({ id }: { id: number }) {
 
   return (
     <>
-      {book && (
+      {book !== undefined && (
         <section>
           <h2>可学会的配方</h2>
           <ul>
@@ -53,20 +70,7 @@ export function ItemRecipes({ id }: { id: number }) {
             {sources.map((recipe) => (
               <li key={`${recipe.method}-${recipe.recipe}`}>
                 {methods[recipe.method]}（产出 × {recipe.quantity}）：
-                {recipe.materials.map(({ id, count }, index) => (
-                  <Fragment key={id}>
-                    {index > 0 && "、"}
-                    {id ? (
-                      <ItemLink
-                        id={id}
-                        name={ItemDataById[id].name}
-                        count={count}
-                      />
-                    ) : (
-                      `任意追加食材 × ${count}`
-                    )}
-                  </Fragment>
-                ))}
+                <RecipeMaterials materials={recipe.materials} />
               </li>
             ))}
           </ul>
