@@ -59,6 +59,15 @@ const { pathname, title = DEFAULT_TITLE, description = DEFAULT_TITLE } = Astro.p
       transition:persist="favicon"
     />
     <ClientRouter fallback="swap" />
+    {pathname !== "/404" && (
+      <script
+        is:inline
+        async
+        transition:persist="adsense"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8317643192080236"
+        crossorigin="anonymous"
+      ></script>
+    )}
     <script is:inline>
       window._hmt = window._hmt || [];
       window._hmt.push([
@@ -82,7 +91,6 @@ const { pathname, title = DEFAULT_TITLE, description = DEFAULT_TITLE } = Astro.p
     <RootLayout
       client:load
       pathname={pathname}
-      home={pathname === "/"}
     >
       <slot />
       <!-- {pathname !== "/" && pathname !== "/404" && <Giscus client:visible />} -->
