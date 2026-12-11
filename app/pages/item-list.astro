@@ -1,0 +1,16 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import ItemList from "../item-list/page";
+---
+
+<Layout
+  pathname="/item-list"
+  title={`道具一览 - ${DEFAULT_TITLE}`}
+>
+  <ItemList
+    pathname="/item-list"
+    client:load
+  />
+</Layout>

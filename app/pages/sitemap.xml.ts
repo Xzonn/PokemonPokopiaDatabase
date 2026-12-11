@@ -1,14 +1,15 @@
 import { SitemapStream, streamToPromise } from "sitemap";
 
-import { HabitatCategoryData, HabitatData, ItemData, PokemonData } from "@/data";
+import { HabitatCategoryData, HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
 import { SITE_URL, getPokemonFullId } from "@/utils";
 
 export async function GET() {
   const staticRoutes = [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/pokemon-list`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/habitat-list`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/event-list`, changeFrequency: "weekly", priority: 0.8 },
+    ...NAVIGATION_ITEMS.map(({ path }) => ({
+      url: `${SITE_URL}${path}`,
+      changeFrequency: "weekly",
+      priority: path === "/" ? 1 : 0.8,
+    })),
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
