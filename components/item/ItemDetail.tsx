@@ -5,7 +5,7 @@ import { FC } from "react";
 
 import { HabitatData } from "@/data";
 import { Item } from "@/types";
-import { DescriptionsCommonProps2 } from "@/utils";
+import { DescriptionsCommonProps2, Link } from "@/utils";
 
 import { HabitatTable } from "../habitat/HabitatTable";
 
@@ -40,7 +40,13 @@ const getDescriptions = (item: Item): DescriptionsProps["items"] => [
   {
     key: "favorites",
     label: "喜欢的类别",
-    children: item.favorites?.length ? item.favorites.map((f, i) => <div key={i}>{f}</div>) : "—",
+    children: item.favorites?.length
+      ? item.favorites.map((name, i) => (
+          <div key={i}>
+            <Link href={`/preferences/${name}`}>{name}</Link>
+          </div>
+        ))
+      : "—",
   },
   // {
   //   key: "obtains",

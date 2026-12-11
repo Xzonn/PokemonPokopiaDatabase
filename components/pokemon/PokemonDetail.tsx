@@ -5,7 +5,15 @@ import { FC, Fragment } from "react";
 
 import { EventData, HabitatDataById } from "@/data";
 import { Pokemon } from "@/types";
-import { DescriptionsCommonProps2, TimeIcons, TypeIcons, WeatherIcons, getPokemonFullName, renderId } from "@/utils";
+import {
+  DescriptionsCommonProps2,
+  Link,
+  TimeIcons,
+  TypeIcons,
+  WeatherIcons,
+  getPokemonFullName,
+  renderId,
+} from "@/utils";
 
 import { EventTable } from "../event/EventTable";
 import { HabitatCell, HabitatLink } from "../habitat";
@@ -65,12 +73,20 @@ const getDescriptions = (pokemon: Pokemon): DescriptionsProps["items"] => [
   {
     key: "favorites",
     label: "喜欢的东西",
-    children: pokemon.favorites.length > 0 ? pokemon.favorites.join(" / ") : "无",
+    children:
+      pokemon.favorites.length > 0
+        ? pokemon.favorites.map((name, index) => (
+            <Fragment key={name}>
+              {index > 0 && " / "}
+              <Link href={`/preferences/${name}`}>{name}</Link>
+            </Fragment>
+          ))
+        : "无",
   },
   {
     key: "environment",
     label: "喜欢的环境",
-    children: pokemon.environment,
+    children: pokemon.environment && <Link href={`/preferences/${pokemon.environment}`}>{pokemon.environment}</Link>,
   },
   {
     key: "habitats",

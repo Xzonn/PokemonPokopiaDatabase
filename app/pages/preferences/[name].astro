@@ -1,0 +1,49 @@
+---
+import { ItemLink, PokemonLink } from "@/components";
+import { ItemData } from "@/data/item";
+import { PokemonData } from "@/data/pokemon";
+import { PreferenceGroups } from "@/data/preference";
+import { DEFAULT_TITLE, getPokemonFullName } from "@/utils";
+
+import Layout from "../../Layout.astro";
+
+export function getStaticPaths() {
+  return PreferenceGroups.flatMap((group) => group.values.map((name) => ({ params: { name } })));
+}
+const { name } = Astro.params;
+const pokemon = PokemonData.filter((entry) => entry.environment === name || entry.favorites.includes(name));
+const items = ItemData.filter((item) => item.favorites.includes(name));
+---
+
+<Layout
+  pathname={`/preferences/${name}`}
+  title={`${name} - 喜好 - ${DEFAULT_TITLE}`}
+>
+  <section>
+    <h1>{name}</h1>
+    <a href="/preferences">喜好一览</a>
+  </section>
+  {pokemon.length > 0 && (
+    <section>
+      <h2>宝可梦</h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        {pokemon.map((entry) => (
+          <PokemonLink name={getPokemonFullName(entry)} />
+        ))}
+      </div>
+    </section>
+  )}
+  {items.length > 0 && (
+    <section>
+      <h2>道具</h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        {items.map((item) => (
+          <ItemLink
+            id={item.id}
+            name={item.name}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+</Layout>
