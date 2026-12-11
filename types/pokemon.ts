@@ -54,6 +54,7 @@ export const ESpecialities = [
   "工匠",
   "变身",
   "擦亮",
+  "潮流",
 ] as const;
 
 export type Speciality = (typeof ESpecialities)[number] | "不明";

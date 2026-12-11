@@ -2,10 +2,11 @@
 
 import { Table, TableColumnsType } from "antd";
 
-import { PokemonDataByName } from "@/data";
+import { ItemDataById, PokemonDataByName } from "@/data";
 import { Event } from "@/types";
 import { Link, TableCommonProps } from "@/utils";
 
+import { ItemLink } from "../item/ItemLink";
 import { PokemonIconWithName } from "../pokemon";
 
 const parseDate = (dateStr: string) => {
@@ -84,6 +85,28 @@ export const EventTable = ({ data }: IEventTableProps) => (
     {...TableCommonProps}
     rowKey={(row) => row.id}
     columns={EventTableColumns}
+    expandable={{
+      columnTitle: "兑换",
+      expandedRowRender: (event) => (
+        <ul>
+          {event.exchanges.map(({ material, cost, item, quantity }) => (
+            <li key={`${material}-${item}`}>
+              <ItemLink
+                id={material}
+                name={ItemDataById[material].name}
+                count={cost}
+              />
+              {" → "}
+              <ItemLink
+                id={item}
+                name={ItemDataById[item].name}
+                count={quantity}
+              />
+            </li>
+          ))}
+        </ul>
+      ),
+    }}
     dataSource={data}
     pagination={false}
   />
