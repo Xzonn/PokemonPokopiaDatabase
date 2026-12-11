@@ -5,6 +5,7 @@ import { ItemData, PokemonDataById } from "@/data";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { ShopStock } from "@/data/shop";
+import { TradeItems } from "@/data/trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
 import { getPokemonFullName } from "@/utils/pokemon";
 
@@ -18,6 +19,7 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const trades = TradeItems.filter((entry) => entry.item === itemId);
 const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
   rewards.filter((reward) => reward.item === itemId).map((reward) => ({ pokemon, ...reward })),
 );
@@ -44,6 +46,21 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
   >
     <ItemRecipes id={itemId} />
+    {trades.length > 0 && (
+      <section>
+        <h2>交换</h2>
+        <ul>
+          {trades.map((entry) => (
+            <li>
+              <a href={entry.type === 0 ? "/trades#alcremie" : "/trades#gimmighoul"}>
+                {entry.type === 0 ? "奶仙啵啵" : "索财灵与赛富豪"}
+              </a>
+              ：{["可换得", "可交付", "随机获得"][entry.type]} {entry.count} 个
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     {gifts.length > 0 && (
       <section>
         <h2 id="friendship">友好度礼物</h2>

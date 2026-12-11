@@ -72,5 +72,11 @@ const Commentary = POKEMON_COMMENTARY[id];
       </section>
     )}
     {Commentary && <Commentary />}
+    {(id === "30019-1" || id === "205" || id === "206") && (
+      <section>
+        <h2>交换</h2>
+        <a href={id === "30019-1" ? "/trades#alcremie" : "/trades#gimmighoul"}>查看可交换的道具</a>
+      </section>
+    )}
   </PokemonPage>
 </Layout>

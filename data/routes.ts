@@ -33,6 +33,7 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
           { path: "/recipe-list", label: "材料单一览", icon: "工匠" },
           { path: "/cooking", label: "料理一览", icon: "贪吃鬼" },
           { path: "/shop-list", label: "商店商品", icon: "交易" },
+          { path: "/trades", label: "宝可梦交换", icon: "收藏家" },
         ],
       },
       {
