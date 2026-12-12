@@ -75,7 +75,7 @@ function TradesPage() {
       title: "商品组合",
       render: (_, entry) => (
         <div className="flex flex-wrap gap-1">
-          {entry.groups.map(([id]) => (
+          {entry.groups.map(([id, , condition]) => (
             <Tag
               color={id === group ? "purple" : undefined}
               className="hover:border-primary m-0 cursor-pointer p-0"
@@ -88,6 +88,7 @@ function TradesPage() {
                 onClick={() => setGroup(id === group ? undefined : id)}
               >
                 {groupNames.get(id)}
+                {!!condition && ` · ${condition}`}
               </button>
             </Tag>
           ))}
@@ -207,7 +208,7 @@ function TradesPage() {
             {deposits.map((entry) => (
               <div
                 key={entry.item}
-                className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                className="guide-tile flex items-center px-2 py-1.5"
               >
                 <ItemLink
                   id={entry.item}

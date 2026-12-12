@@ -2,6 +2,7 @@ import { Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
+import { RecordUnlocks } from "@/components/item/RecordUnlocks";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { HumanRecordBooks, HumanRecordCategories, HumanRecordLocations, HumanRecords } from "@/data/human-record";
 import { ItemDataById } from "@/data/item";
@@ -107,7 +108,9 @@ function HumanRecordsPage() {
       (unlock === undefined || (unlock === "with" ? Boolean(record.unlock) : record.unlock === unlock)) &&
       (location === undefined ||
         record.locations.some(({ value, random }) => value === location || (location === "dream" && random))) &&
-      [record.name, record.text, record.unlock].some((text) => text.toLowerCase().includes(keyword)),
+      [record.name, record.text, record.unlock, ...record.icons.map((icon) => icon.name)].some((text) =>
+        text.toLowerCase().includes(keyword),
+      ),
   );
 
   return (
@@ -194,14 +197,7 @@ function HumanRecordsPage() {
                       ))}
                     </div>
                   )}
-                  {record.unlock ? (
-                    <Tag
-                      color="purple"
-                      className="whitespace-normal sm:hidden"
-                    >
-                      解锁内容：{record.unlock}
-                    </Tag>
-                  ) : null}
+                  {!!record.unlock && <RecordUnlocks record={record} />}
                   <div>{record.text}</div>
                 </div>
               ),

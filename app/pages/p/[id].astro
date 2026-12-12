@@ -1,26 +1,60 @@
 ---
 import { POKEMON_COMMENTARY } from "@/components/commentary";
 import { HabitatDataById, PokemonData } from "@/data";
+import { BestMoments } from "@/data/best-moment";
+import dailyText from "@/data/daily-wish.txt?raw";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import criesText from "@/data/pokemon-cry.txt?raw";
 import { PokemonGifts } from "@/data/pokemon-gift";
+import meetingText from "@/data/pokemon-meeting.txt?raw";
+import speechText from "@/data/pokemon-speech.txt?raw";
 import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
 import Layout from "../../Layout.astro";
 import PokemonPage from "../../p/[id]/page";
 
 export function getStaticPaths() {
+  const meetings = Map.groupBy(
+    parseTSV(meetingText, (row) => ({
+      id: row["图鉴编号"],
+      scene: row["场合"],
+      speaker: row["说话人"],
+      text: row["台词"].replaceAll("\\n", "\n"),
+    })),
+    (row) => row.id,
+  );
+  const dailyWishes = parseTSV(dailyText, (row) => ({ name: row["名称"], lines: row["台词"].split("|") }));
+  const speech = new Map(
+    parseTSV(speechText, (row) => {
+      const self = row["自称"];
+      const other = row["称呼"];
+      const group = Number(row["台词组"]) - 1;
+      const wishes = dailyWishes.map(({ name, lines }) => ({
+        name,
+        text: lines[group].replaceAll("{自称}", self).replaceAll("{称呼}", other),
+      }));
+      return [row["图鉴编号"], { self, other, wishes }] as const;
+    }),
+  );
   const criesById = Object.fromEntries(parseTSV(criesText, ({ 图鉴编号, ...cries }) => [图鉴编号, cries]));
   return PokemonData.map((pokemon) => {
     const id = getPokemonFullId(pokemon);
     return {
       params: { id },
-      props: { pokemon, cries: Object.entries(criesById[id] || {}).filter(([, value]) => value) },
+      props: {
+        pokemon,
+        cries: Object.entries(criesById[id] || {}).filter(([, value]) => value),
+        meetings: meetings.get(id),
+        speech: speech.get(id),
+        moments: BestMoments.filter((moment) => moment.groups.some((members) => members.includes(id))).map(
+          ({ id, name }) => ({ id, name }),
+        ),
+      },
     };
   });
 }
 const { id } = Astro.params;
-const { pokemon, cries } = Astro.props;
+const { pokemon, cries, meetings, speech, moments } = Astro.props;
 const pathname = `/p/${id}`;
 const gift = PokemonGifts.find((entry) => entry.pokemon === id);
 const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
@@ -38,6 +72,9 @@ const Commentary = POKEMON_COMMENTARY[id];
     {id}
     {pathname}
     {cries}
+    {meetings}
+    {speech}
+    {moments}
     gift={gift?.item}
     rewards={gifts?.rewards}
   >

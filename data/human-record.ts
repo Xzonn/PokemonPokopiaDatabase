@@ -53,6 +53,12 @@ export const HumanRecords = parseTSV(raw, (row) => {
     locations,
     method: row["获取方式"] || (locations.some(({ random }) => random) ? "随机宝物" : "地图拾取"),
     unlock: row["解锁"],
+    icons: row["图标"]
+      ? row["图标"].split("|").map((entry) => {
+          const [icon, name] = entry.split(",");
+          return { icon: Number(icon), name };
+        })
+      : [],
     text: row["正文"].replaceAll("\\n", "\n"),
   };
 }).sort((a, b) => a.book - b.book || a.category - b.category || a.order - b.order);

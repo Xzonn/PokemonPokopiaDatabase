@@ -21,6 +21,16 @@ interface ITypeIconProps {
   className?: string;
 }
 
+export function PhotoIcon({ icon, size = 40 }: { icon: number; size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="photo-icon icon-inline rounded-md bg-gray-50"
+      style={{ fontSize: size, backgroundPosition: `-${icon % 20}em -${Math.floor(icon / 20)}em` }}
+    />
+  );
+}
+
 export const TypeIcon: React.FC<ITypeIconProps> = ({ type, className }) => (
   <div className={cn(`badge bg-${type}`, className)}>
     <div className={`badge-icon icon icon-${type}`} />

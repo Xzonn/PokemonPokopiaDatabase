@@ -2,10 +2,10 @@ import { Card, Descriptions, Empty, Input, Select, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideIntro, PhotoGuideLinks, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import raw from "@/data/photo-style.txt?raw";
-import { Link, parseTSV } from "@/utils";
+import { Link, PhotoIcon, parseTSV } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
@@ -90,6 +90,7 @@ function PhotoStyles() {
         <div className="mt-2">
           <Link href="/trends">查看潮流道具、模特和奖励 →</Link>
         </div>
+        <PhotoGuideLinks />
       </GuideIntro>
       <section>
         <h2
@@ -191,10 +192,9 @@ function PhotoStyles() {
               >
                 <div className="flex items-start gap-3">
                   {entry.icon > 0 && (
-                    <span
-                      className="photo-icon rounded-md bg-gray-50 text-[64px]"
-                      aria-hidden="true"
-                      style={{ backgroundPosition: `-${entry.icon % 20}em -${Math.floor(entry.icon / 20)}em` }}
+                    <PhotoIcon
+                      icon={entry.icon}
+                      size={64}
                     />
                   )}
                   <div className="min-w-0">
@@ -252,7 +252,7 @@ function PhotoStyles() {
           </div>
         </div>
       </section>
-      <RelatedGuides paths={["/trends", "/trades", "/friendship-gifts", "/shop-list"]} />
+      <RelatedGuides paths={["/trends", "/best-moments", "/friendship-gifts", "/human-records"]} />
     </>
   );
 }

@@ -339,24 +339,22 @@ figure {
 .icon-wrapper-inline {
   @apply inline whitespace-nowrap;
 
-  > :is(.icon, .pokemon-icon, .habitat-icon, .item-icon) {
-    @apply inline-block align-middle -mt-[0.15em];
-  }
+  &:not(:is(.guide-data-table, .guide-tile) *) {
+    > :is(.icon, .pokemon-icon, .habitat-icon, .item-icon) {
+      @apply inline-block align-middle -mt-[0.15em];
+    }
 
-  h2 & > .item-icon {
-    @apply -mt-[0.3em];
-  }
+    h2 & > .item-icon {
+      @apply -mt-[0.3em];
+    }
 
-  > .pokemon-icon {
-    translate: 0 -25%;
+    > .pokemon-icon {
+      translate: 0 -25%;
+    }
   }
 
   :is(.guide-data-table, .guide-tile) & {
-    @apply inline-flex items-center;
-
-    > :last-child {
-      @apply self-baseline;
-    }
+    @apply inline-flex items-center align-middle;
   }
 }
 
@@ -736,6 +734,10 @@ a.nav-item-active {
   @apply text-[32px] leading-[0];
 }
 
+.nav-item-label {
+  @apply whitespace-nowrap;
+}
+
 .nav-toc {
   @apply sticky top-24;
 }
@@ -814,6 +816,10 @@ footer {
 
     .home-link-label {
       @apply text-lg font-semibold text-center;
+    }
+
+    .home-link-item[href^="/"] .home-link-label {
+      @apply whitespace-nowrap;
     }
   }
 

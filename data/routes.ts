@@ -44,12 +44,17 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
         title: "道具与制作",
         contents: [
           { path: "/item-list", label: "道具一览", icon: "collection" },
-          { path: "/item-search", label: "物品搜索", icon: "稀有物", searchTerms: ["道具搜索", "物品搜索补丁"] },
           { path: "/recipe-list", label: "材料单一览", icon: "工匠" },
           { path: "/cooking", label: "料理一览", icon: "贪吃鬼" },
           { path: "/shop-list", label: "商店商品", icon: "交易" },
           { path: "/trades", label: "宝可梦交换", icon: "收藏家" },
           { path: "/appraisals", label: "遗失物鉴定", icon: "鉴定", searchTerms: ["遗失物鉴定与化石"] },
+          {
+            path: "/water-rewards",
+            label: "水域奖励",
+            icon: "滋润",
+            searchTerms: ["水面闪光", "海中漩涡", "水面闪光与海中漩涡", "随机收藏物品"],
+          },
           {
             path: "/collectibles",
             label: "CD 与玩偶",
@@ -146,4 +151,6 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   { path: "/", label: "首页", icon: "home" },
   ...HOME_NAVIGATIONS[0].contents.flatMap((group) => group.contents),
+  { path: "/item-search", label: "物品搜索", icon: "稀有物", searchTerms: ["道具搜索", "物品搜索补丁"] },
+  { path: "/best-moments", label: "最佳瞬间", icon: "彩绘", searchTerms: ["相框", "拍照条件"] },
 ];

@@ -17,6 +17,7 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
 <Layout
   pathname="/location-list"
   title={`城镇与云岛 - ${DEFAULT_TITLE}`}
+  description="按城镇和云岛查询《宝可梦 Pokopia》中的栖息地、布置材料和可能出现的宝可梦，并查看对应的城镇心愿。"
 >
   <GuideIntro title="城镇与云岛">按地点查看栖息地与可能出现的宝可梦，也可以从城镇跳转到对应的心愿。</GuideIntro>
   {locations.map((location) => {

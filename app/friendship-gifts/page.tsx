@@ -1,7 +1,7 @@
 import { Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useState } from "react";
 
-import { ItemLink } from "@/components/item/ItemLink";
+import { FriendshipReward } from "@/components/pokemon/FriendshipReward";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { FriendshipGifts } from "@/data/friendship-gift";
@@ -25,18 +25,9 @@ const columns: TableColumnsType<(typeof rewards)[number]> = [
   { title: "等级", width: 52, render: (_, row) => <Tag color="purple">{row.level}</Tag> },
   { title: "所需点数", width: 88, dataIndex: "points", align: "right", sorter: (a, b) => a.points - b.points },
   {
-    title: "赠送礼物",
+    title: "奖励与对话",
     onHeaderCell: () => ({ id: "礼物", className: "scroll-mt-24" }),
-    render: (_, row) =>
-      row.item === undefined ? (
-        <Tag color="geekblue">姿势：{row.pose}</Tag>
-      ) : (
-        <ItemLink
-          id={row.item}
-          name={ItemDataById[row.item].name}
-          count={row.count}
-        />
-      ),
+    render: (_, row) => <FriendshipReward reward={row} />,
   },
 ];
 
@@ -50,14 +41,16 @@ function FriendshipGiftPage() {
       [
         row.pokemon.name,
         row.pokemon.formName,
-        row.pose,
+        row.name,
         row.item === undefined ? "" : ItemDataById[row.item].name,
       ].some((name) => name?.toLowerCase().includes(keyword)),
   );
 
   return (
     <>
-      <GuideIntro title="友好度礼物">宝可梦达到指定的友好度等级后会赠送礼物。有些等级会解锁拍照姿势。</GuideIntro>
+      <GuideIntro title="友好度礼物">
+        宝可梦达到指定的友好度等级后会赠送礼物或解锁拍照姿势。达到 170 点（10 级）时可触发“心意相通”特殊对话。
+      </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">

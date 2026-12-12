@@ -2,7 +2,7 @@ import { DreamIslands, DreamTreasure } from "./dream-island";
 import { ItemData, ItemDataById } from "./item";
 import { ItemRecipes } from "./item-recipe";
 import { LocationDataById } from "./location";
-import { ShopStock, formatShopCondition } from "./shop";
+import { ShopStock } from "./shop";
 
 export const CollectiblePacks = ["本体", "冒泡泡", "乐陶陶"];
 
@@ -105,7 +105,7 @@ export const DreamDolls = DreamIslands.flatMap((island) =>
     }
     for (const stock of ShopStock.filter((stock) => stock.id === id)) {
       const isCloud = stock.shop === "云岛商店";
-      const condition = formatShopCondition(stock.condition);
+      const condition = stock.condition;
       sources.push({
         kind: "商店",
         label: isCloud ? "云岛商店" : "空空镇商店",

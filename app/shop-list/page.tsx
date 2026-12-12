@@ -5,10 +5,12 @@ import { ItemLink } from "@/components/item";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { LocationData } from "@/data/location";
-import { ShopStock, formatShopCondition } from "@/data/shop";
+import { ShopStock } from "@/data/shop";
 import { TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
+
+const entries = ShopStock.map((entry, key) => ({ ...entry, key }));
 
 function ShopList() {
   const [shop, setShop] = useState("全部地点");
@@ -18,7 +20,7 @@ function ShopList() {
     setQuery(new URLSearchParams(window.location.search).get("item") ?? "");
   }, []);
   const keyword = query.trim().toLowerCase();
-  const stock = ShopStock.filter(
+  const stock = entries.filter(
     (entry) =>
       (shop === "全部地点" || entry.shop === shop || (entry.shop === "普通区域商店" && shop !== "云岛商店")) &&
       (!keyword ||
@@ -60,13 +62,11 @@ function ShopList() {
               }}
             />
           </div>
-          <Table<(typeof ShopStock)[number]>
+          <Table<(typeof entries)[number]>
             {...TableCommonProps}
             className="guide-data-table"
             scroll={{ ...TableCommonProps.scroll, x: 740 }}
-            rowKey={(entry) =>
-              [entry.id, entry.shop, entry.random, entry.condition, entry.count, entry.price].join("|")
-            }
+            rowKey="key"
             dataSource={stock}
             columns={[
               {
@@ -101,7 +101,7 @@ function ShopList() {
                 onFilter: (value, entry) => Number(entry.random) === value,
               },
               { title: "商店", dataIndex: "shop", width: "16%" },
-              { title: "出现条件", dataIndex: "condition", render: formatShopCondition },
+              { title: "出现条件", dataIndex: "condition" },
             ]}
             pagination={{ ...GuidePagination, current: page, onChange: setPage }}
           />

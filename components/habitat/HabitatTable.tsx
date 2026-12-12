@@ -42,6 +42,7 @@ export const HabitatTableColumns: TableColumnsType<Habitat> = [
     render: (detail: Habitat["detail"]) =>
       detail.map((d, i) => (
         <div key={i}>
+          {!!d.alternative && "或 "}
           <ItemLink
             name={d.name}
             count={d.count}

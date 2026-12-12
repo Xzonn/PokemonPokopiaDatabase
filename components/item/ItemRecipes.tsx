@@ -1,4 +1,4 @@
-import { Table } from "antd";
+import { Table, Tag } from "antd";
 import { Fragment } from "react";
 
 import { ItemDataById } from "@/data/item";
@@ -7,11 +7,39 @@ import { RecipeBooks } from "@/data/recipe-book";
 import { TableCommonProps } from "@/utils/consts";
 
 import { ItemLink } from "./ItemLink";
+import { SpecialityLink } from "../speciality/SpecialityLink";
 
 const methods = ["制作", "料理", "3D打印"];
 
-export function RecipeMaterials({ materials }: { materials: (typeof recipes)[number]["materials"] }) {
-  return materials.map(({ id, count }, index) => (
+const sourceColors: Record<string, string> = {
+  常驻商品: "green",
+  每日随机商品: "gold",
+  随机收藏物品: "cyan",
+  物品掉落: "orange",
+  图鉴奖励: "blue",
+  材料单套组: "purple",
+  取得物品后灵光一闪: "geekblue",
+  剧情: "purple",
+  城镇心愿: "magenta",
+  遗失物鉴定: "volcano",
+  活动: "red",
+  购买特典: "gold",
+  梦岛宝物: "blue",
+};
+
+export function RecipeMethod({ method }: { method: string }) {
+  return (
+    <Tag
+      className="m-0 shrink-0 whitespace-normal"
+      color={sourceColors[method]}
+    >
+      {method}
+    </Tag>
+  );
+}
+
+export function RecipeMaterials({ materials, cooking }: Pick<(typeof recipes)[number], "materials" | "cooking">) {
+  const ingredients = materials.map(({ id, count }, index) => (
     <Fragment key={id}>
       {index > 0 && "、"}
       {id ? (
@@ -25,6 +53,21 @@ export function RecipeMaterials({ materials }: { materials: (typeof recipes)[num
       )}
     </Fragment>
   ));
+  return (
+    <>
+      {ingredients}
+      {!!cooking && (
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+          {!!cooking.skill && (
+            <span>
+              需要 <SpecialityLink name={cooking.skill} />
+            </span>
+          )}
+          <span>优先级 {cooking.priority}</span>
+        </div>
+      )}
+    </>
+  );
 }
 
 export function ItemRecipes({ id }: { id: number }) {
@@ -88,7 +131,15 @@ export function ItemRecipes({ id }: { id: number }) {
             columns={[
               { title: "制作方式", dataIndex: "method", width: 76, render: (method: number) => methods[method] },
               { title: "产出数量", dataIndex: "quantity", align: "right", width: 76 },
-              { title: "所需材料", render: (_, { materials }) => <RecipeMaterials materials={materials} /> },
+              {
+                title: "所需材料",
+                render: (_, { materials, cooking }) => (
+                  <RecipeMaterials
+                    materials={materials}
+                    cooking={cooking}
+                  />
+                ),
+              },
             ]}
           />
         </section>

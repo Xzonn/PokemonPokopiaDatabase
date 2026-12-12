@@ -1,6 +1,7 @@
 import { Habitat } from "@/types";
 import { parseTSV } from "@/utils";
 
+import { HabitatCategoryDataById } from "./habitat-category";
 import raw from "./habitat.txt?raw";
 
 export const HabitatData = parseTSV<Habitat>(raw, (dict, i) => {
@@ -15,11 +16,22 @@ export const HabitatData = parseTSV<Habitat>(raw, (dict, i) => {
     english: dict["英文名"],
     description: dict["图鉴说明"],
     detail: dict["详情"]
-      ? dict["详情"].split("|").map((s, index) => {
+      ? dict["详情"].split("|").flatMap((s, index) => {
           const [name, count] = s.split("×");
           const itemId = parseInt(dict["材料道具编号"].split("|")[index], 10);
-          const categoryId = dict["材料类别编号"].split("|")[index];
-          return { name, count: parseInt(count), itemId: itemId || undefined, categoryId: categoryId || undefined };
+          const [categoryId, ...alternatives] = dict["材料类别编号"].split("|")[index].split(",");
+          return [
+            { name, count: parseInt(count), itemId: itemId || undefined, categoryId: categoryId || undefined },
+            ...alternatives.map((entry) => {
+              const [id, quantity] = entry.split(":");
+              return {
+                name: HabitatCategoryDataById[id].name,
+                count: Number(quantity),
+                categoryId: id,
+                alternative: true,
+              };
+            }),
+          ];
         })
       : [],
     pokemon: dict["宝可梦"]

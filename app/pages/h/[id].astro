@@ -14,7 +14,10 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const { habitat } = Astro.props;
 const pathname = `/h/${id}`;
-const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息地之一，它由${habitat.detail.map((d) => `${d.name} × ${d.count}`).join("、")} 组成。${habitat.pokemon.map((p) => p.form.split("-")[0]).join("、")}可能会在这里出现。`;
+const materials = habitat.detail
+  .map((d, i) => `${d.alternative ? "或" : i ? "、" : ""}${d.name} × ${d.count}`)
+  .join("");
+const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息地之一，它由${materials} 组成。${habitat.pokemon.map((p) => p.form.split("-")[0]).join("、")}可能会在这里出现。`;
 ---
 
 <Layout

@@ -90,6 +90,7 @@ export const EventTable = ({ data }: IEventTableProps) => (
       columnTitle: "奖励",
       expandedRowRender: (event) => (
         <div className="grid gap-2">
+          {!!event.acquisition && <div className="rounded-lg bg-purple-50 p-3">{event.acquisition}</div>}
           {event.party ? (
             <div className="rounded-lg border border-purple-100 bg-purple-50 p-3">
               <strong>派对奖励</strong>

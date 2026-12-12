@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import BestMomentsPage from "../best-moments/page";
+---
+
+<Layout
+  pathname="/best-moments"
+  title={`最佳瞬间 - ${DEFAULT_TITLE}`}
+  description="查询最佳瞬间的拍摄条件、宝可梦组合、所需道具和相框奖励。"
+>
+  <BestMomentsPage
+    pathname="/best-moments"
+    client:load
+  />
+</Layout>

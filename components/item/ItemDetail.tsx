@@ -7,7 +7,9 @@ import { HabitatData, ItemDataById, PokemonDataById } from "@/data";
 import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
+import type { ItemPlacements } from "@/data/item-placement";
 import { RecipeBooks } from "@/data/recipe-book";
+import type { RecipeSources } from "@/data/recipe-source";
 import type { ShopStock } from "@/data/shop";
 import type { TradeItems } from "@/data/trade";
 import type { TrendItems } from "@/data/trend";
@@ -15,7 +17,8 @@ import { Event, Item } from "@/types";
 import { DescriptionsCommonProps2, Link, TableCommonProps, getPokemonFullName } from "@/utils";
 
 import { ItemLink } from "./ItemLink";
-import { ItemRecipes } from "./ItemRecipes";
+import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
+import { RecordUnlocks } from "./RecordUnlocks";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { percent } from "../site/GuideTable";
@@ -59,11 +62,6 @@ const getDescriptions = (item: Item): NonNullable<DescriptionsProps["items"]> =>
         ))
       : "—",
   },
-  // {
-  //   key: "obtains",
-  //   label: "获取方式",
-  //   children: item.obtains.map((o, i) => <div key={i}>{o}</div>),
-  // },
 ];
 
 type AppraisalEntry = {
@@ -136,7 +134,11 @@ interface IProps {
     donors: string[];
     exchanges: (Event["exchanges"][number] & { eventId: number; eventName: string })[];
     record?: (typeof HumanRecords)[number];
-    trades: Pick<(typeof TradeItems)[number], "type" | "count">[];
+    trades: (Pick<(typeof TradeItems)[number], "type" | "count"> & { conditions: string[] })[];
+    moments: { id: number; name: string }[];
+    placement?: ReturnType<typeof ItemPlacements.get>;
+    sources?: ReturnType<typeof RecipeSources.get>;
+    water: string[];
     gifts: (Pick<(typeof FriendshipGifts)[number]["rewards"][number], "level" | "points" | "count"> & {
       pokemon: string;
     })[];
@@ -149,6 +151,26 @@ interface IProps {
     itemSearch?: boolean;
   };
 }
+
+export const ItemDescription: FC<IProps> = ({ item, related }) => {
+  if (item.description) return <div className="description">{item.description}</div>;
+  if (related.record?.text) {
+    return (
+      <div className="description">
+        <Link href="#记录正文">查看记录正文 ↓</Link>
+      </div>
+    );
+  }
+
+  const book = RecipeBooks.find((entry) => entry.id === item.id);
+  if (!book) return null;
+  const product = ItemDataById[book.products[0].item];
+  return (
+    <div className="description">
+      成品“<Link href={`/i/${product.id}`}>{product.name}</Link>”的说明：{product.description}
+    </div>
+  );
+};
 
 export const ItemDetail: FC<IProps> = ({ item, related }) => {
   const availableHabitats = HabitatData.filter((h) => h.detail.some((d) => d.itemId === item.id));
@@ -169,6 +191,55 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
   } = related;
   const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === item.id));
   const descriptions = getDescriptions(item);
+  const { placement, moments, sources, water } = related;
+  if (placement) {
+    descriptions.push({
+      key: "placement",
+      label: "摆放",
+      children: (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            尺寸 {placement.size}，占地 {placement.space} 格
+          </span>
+          {!!placement.colors && <span>可上色部位：{placement.colors}</span>}
+          {!!placement.patterns && <span>可彩绘部位：{placement.patterns}</span>}
+          {!!placement.linking && <Tag color="purple">可调整拼接方式</Tag>}
+        </div>
+      ),
+    });
+  }
+  if (moments.length) {
+    descriptions.push({
+      key: "moments",
+      label: "最佳瞬间",
+      children: (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          {moments.map((moment) => (
+            <Link
+              key={moment.id}
+              href={`/best-moments#moment-${moment.id}`}
+            >
+              {moment.name}
+            </Link>
+          ))}
+        </div>
+      ),
+    });
+  }
+  if (water.length) {
+    descriptions.push({
+      key: "water",
+      label: "水域奖励",
+      children: (
+        <div className="space-y-1">
+          {water.map((text) => (
+            <div key={text}>{text}</div>
+          ))}
+          <Link href="/water-rewards">查看出现条件与概率 →</Link>
+        </div>
+      ),
+    });
+  }
 
   if (itemSearch !== undefined) {
     descriptions.push({
@@ -268,6 +339,32 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         />
       </section>
 
+      {!!sources && (
+        <section>
+          <h2
+            id="配方解锁方式"
+            className="scroll-mt-24"
+          >
+            配方解锁方式
+          </h2>
+          <Table
+            {...TableCommonProps}
+            className="guide-data-table"
+            sticky={false}
+            pagination={false}
+            scroll={{ x: "100%" }}
+            rowKey={({ method, detail }) => `${method}-${detail}`}
+            dataSource={sources}
+            columns={[
+              { title: "解锁方式", width: "32%", render: (_, row) => <RecipeMethod method={row.method} /> },
+              {
+                title: "详细说明",
+                render: (_, { href, detail }) => (href ? <Link href={href}>{detail}</Link> : detail || "—"),
+              },
+            ]}
+          />
+        </section>
+      )}
       {appraisalRewards.length > 0 && (
         <ItemAppraisalTable
           entries={appraisalRewards}
@@ -385,16 +482,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               <span className="text-gray-600">{record.locations.length ? record.method : "—"}</span>
             </div>
             <div>{record.text}</div>
-            {record.unlock ? (
-              <div className="mt-3 border-t border-purple-100 pt-2">
-                <Tag
-                  color="purple"
-                  className="whitespace-normal"
-                >
-                  解锁内容：{record.unlock}
-                </Tag>
-              </div>
-            ) : null}
+            {!!record.unlock && <RecordUnlocks record={record} />}
           </div>
         </section>
       ) : null}
@@ -427,7 +515,19 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                 title: "方式",
                 dataIndex: "type",
                 width: "30%",
-                render: (type: number) => ["可换得", "可交付", "随机获得"][type],
+                render: (type: number, row) => (
+                  <div>
+                    {["可换得", "可交付", "随机获得"][type]}
+                    {row.conditions.map((text) => (
+                      <div
+                        key={text}
+                        className="text-sm text-gray-600"
+                      >
+                        {text}
+                      </div>
+                    ))}
+                  </div>
+                ),
               },
               { title: "数量", dataIndex: "count", align: "right", width: 64 },
             ]}

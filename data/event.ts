@@ -12,6 +12,7 @@ export const EventData = parseTSV<Event>(raw, (dict) => {
     pokemon: dict["相关宝可梦"] ? dict["相关宝可梦"].split("|") : [],
     imageUrl: dict["图片"],
     newsUrl: dict["官网"],
+    acquisition: dict["获取方式"],
     exchanges: dict["兑换道具"].split("|").map((exchange) => {
       const [material, cost, item, quantity] = exchange.split(",").map(Number);
       return { material, cost, item, quantity };

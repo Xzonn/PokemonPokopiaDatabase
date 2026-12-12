@@ -1,14 +1,18 @@
 ---
 import { EventData, ItemData } from "@/data";
 import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
+import { BestMoments } from "@/data/best-moment";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
 import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection";
+import { ItemPlacements } from "@/data/item-placement";
 import { PokemonGifts } from "@/data/pokemon-gift";
-import { ShopStock, formatShopCondition } from "@/data/shop";
+import { RecipeSources } from "@/data/recipe-source";
+import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { TrendItemsById, TrendRewards } from "@/data/trend";
+import { WaterCollection, WaterRewards } from "@/data/water-reward";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -21,6 +25,19 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const moments = BestMoments.filter((moment) => moment.materials.some((group) => group.items.includes(itemId))).map(
+  ({ id, name }) => ({ id, name }),
+);
+const water = [
+  ...new Set([
+    ...WaterRewards.filter((row) => row.item === itemId).map((row) => `${row.place} · ${row.areas.join("、")}`),
+    ...WaterCollection.filter((row) => row.item === itemId).map((row) =>
+      row.probability
+        ? `随机收藏物品无候选时 · ${row.probability * 100}%`
+        : `${row.places.join("、")} · 开放${row.area}`,
+    ),
+  ]),
+];
 const trendItem = TrendItemsById[itemId];
 const trend = trendItem && { fixed: trendItem.fixed, appearance: trendItem.appearance };
 const trendReward = TrendRewards.some(({ item }) => item === itemId);
@@ -48,7 +65,11 @@ const exchanges = EventData.flatMap((event) =>
     .map((row) => ({ eventId: event.id, eventName: event.name, ...row })),
 );
 const record = HumanRecords.find((entry) => entry.item === itemId);
-const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count }) => ({ type, count }));
+const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count, groups }) => ({
+  type,
+  count,
+  conditions: [...new Set(groups.map(([, , condition]) => condition).filter(Boolean))],
+}));
 const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
   rewards
     .filter((reward) => reward.item === itemId)
@@ -61,7 +82,7 @@ const stock = ShopStock.filter((entry) => entry.id === itemId).map(
     random,
     price,
     count,
-    condition: formatShopCondition(condition),
+    condition,
   }),
 );
 const pools = new Set(
@@ -85,6 +106,10 @@ const islands = DreamIslands.flatMap((island) => {
     {id}
     {pathname}
     related={{
+      moments,
+      placement: ItemPlacements.get(itemId),
+      sources: RecipeSources.get(itemId),
+      water,
       donors,
       exchanges,
       record,

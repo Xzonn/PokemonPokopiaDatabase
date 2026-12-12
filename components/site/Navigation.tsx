@@ -21,6 +21,8 @@ export const Navigation: FC<INavigationProps> = ({ onClick }) => {
     h: "habitat-list",
     hc: "habitat-list",
     i: "item-list",
+    "item-search": "item-list",
+    "best-moments": "photo-styles",
   };
   const active = `/${detailSections[section] ?? section}`;
   const menuId = useId();

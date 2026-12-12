@@ -4,11 +4,9 @@ import { useState } from "react";
 import { ItemLink } from "@/components/item/ItemLink";
 import { RecipeMaterials } from "@/components/item/ItemRecipes";
 import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
-import raw from "@/data/cooking.txt?raw";
 import { ItemDataById } from "@/data/item";
-import { ItemRecipes } from "@/data/item-recipe";
+import { Cooking, ItemRecipes } from "@/data/item-recipe";
 import { TableCommonProps } from "@/utils/consts";
-import { parseTSV } from "@/utils/parser";
 
 import { withPageTheme } from "../layout";
 
@@ -24,16 +22,15 @@ const flavorColors: Record<string, string> = {
   涩涩的: "purple",
   味道普通的: "default",
 };
-const dishes = parseTSV(raw, (row) => {
-  const id = Number(row["道具编号"]);
-  const tool = Number(row["厨具"]);
+const dishes = Cooking.map(({ id, tool, flavor }) => {
   const preparations = recipes.get(id)!;
   const ingredients = [
     ...new Set(
       preparations.flatMap(({ materials }) => materials.map(({ id }) => (id ? ItemDataById[id].name : "任意追加食材"))),
     ),
   ];
-  return { id, tool, flavor: row["口味"], dish: ItemDataById[id], preparations, ingredients };
+  const skills = preparations.map(({ cooking }) => cooking!.skill).filter(Boolean);
+  return { id, tool, flavor, dish: ItemDataById[id], preparations, ingredients, skills };
 });
 const tools = [...new Set(dishes.map(({ tool }) => tool))];
 const flavors = [...new Set(dishes.map(({ flavor }) => flavor))];
@@ -68,12 +65,12 @@ const columns: TableColumnsType<(typeof dishes)[number]> = [
     title: "制作材料",
     render: (_, row) => (
       <div className="grid gap-1">
-        {row.preparations.map(({ materials, recipe }, index) => (
+        {row.preparations.map((preparation) => (
           <div
-            key={recipe ?? index}
+            key={preparation.recipe}
             className="rounded-md bg-gray-50 px-2 py-1"
           >
-            <RecipeMaterials materials={materials} />
+            <RecipeMaterials {...preparation} />
           </div>
         ))}
       </div>
@@ -103,7 +100,7 @@ function CookingPage() {
     (row) =>
       (tool === undefined || tool === row.tool) &&
       (!flavor || flavor === row.flavor) &&
-      [row.dish.name, ...row.ingredients].some((name) => name.toLowerCase().includes(keyword)),
+      [row.dish.name, ...row.ingredients, ...row.skills].some((name) => name.toLowerCase().includes(keyword)),
   );
 
   return (
@@ -115,8 +112,8 @@ function CookingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
             <Input
-              aria-label="搜索料理或食材"
-              placeholder="搜索料理或食材"
+              aria-label="搜索料理、食材或特长"
+              placeholder="搜索料理、食材或特长"
               className="w-full sm:max-w-64"
               allowClear
               value={query}

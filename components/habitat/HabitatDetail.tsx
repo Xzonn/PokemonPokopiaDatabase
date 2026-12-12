@@ -24,6 +24,7 @@ const getDescriptions = (habitat: Habitat): DescriptionsProps["items"] => [
     label: "详情",
     children: habitat.detail.map((d, i) => (
       <div key={i}>
+        {!!d.alternative && "或 "}
         <ItemLink
           name={d.name}
           count={d.count}
@@ -158,7 +159,7 @@ export const HabitatDetail: FC<IProps> = ({ habitat }) => {
           <strong>{habitat.name}</strong>是《宝可梦 Pokopia》中的栖息地之一。它由
           {habitat.detail.map((d, i) => (
             <Fragment key={i}>
-              {i === 0 ? null : "、"}
+              {d.alternative ? " 或 " : i === 0 ? null : "、"}
               <ItemLink
                 name={d.name}
                 count={d.count}

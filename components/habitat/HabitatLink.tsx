@@ -27,7 +27,7 @@ export const HabitatLink: FC<IProps> = ({ id, showDetail = true }) => {
           （包括：
           {habitat.detail.map((d, i) => (
             <Fragment key={i}>
-              {i === 0 ? null : "、"}
+              {d.alternative ? " 或 " : i === 0 ? null : "、"}
               <ItemLink
                 name={d.name}
                 count={d.count}

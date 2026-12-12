@@ -1,49 +1,17 @@
 ---
-import { Tag } from "antd";
-
-import { ItemLink } from "@/components/item";
-import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
-import { ItemDataById } from "@/data/item";
-import { RecipeBooks } from "@/data/recipe-book";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
-
-const groups = Map.groupBy(RecipeBooks, (book) =>
-  book.products.length > 1 ? "材料单套组" : ItemDataById[book.products[0].item].category || "其他",
-);
+import RecipeListPage from "../recipe-list/page";
 ---
 
 <Layout
   pathname="/recipe-list"
   title={`材料单一览 - ${DEFAULT_TITLE}`}
+  description="按材料单名称、成品类别和解锁方式查询《宝可梦 Pokopia》的制作配方，查看每张材料单可制作的道具、商店售价、心愿奖励和水域获取条件。"
 >
-  <GuideIntro title="材料单一览">
-    按可制作道具的类别查找材料单，打开材料单即可查看能学会的配方。
-    <a
-      class="ml-2 font-semibold"
-      href="/item-list"
-    >
-      返回道具一览
-    </a>
-  </GuideIntro>
-  {Array.from(groups, ([name, books]) => (
-    <section>
-      <div class="guide-heading">
-        <h2 id={name}>{name}</h2>
-        <Tag color="purple">{books.length} 张</Tag>
-      </div>
-      <div class="guide-grid mx-auto max-w-6xl">
-        {books.map(({ id }) => (
-          <div class="guide-tile">
-            <ItemLink
-              id={id}
-              name={ItemDataById[id].name}
-            />
-          </div>
-        ))}
-      </div>
-    </section>
-  ))}
-  <RelatedGuides paths={["/item-list", "/shop-list", "/item-search", "/trades"]} />
+  <RecipeListPage
+    pathname="/recipe-list"
+    client:load
+  />
 </Layout>

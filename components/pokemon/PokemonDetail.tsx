@@ -19,6 +19,7 @@ import {
   renderId,
 } from "@/utils";
 
+import { FriendshipReward } from "./FriendshipReward";
 import { EventTable } from "../event/EventTable";
 import { HabitatCell, HabitatLink } from "../habitat";
 import { ItemLink } from "../item/ItemLink";
@@ -107,7 +108,7 @@ const getDescriptions = (pokemon: Pokemon): NonNullable<DescriptionsProps["items
                 （{HabitatDataById[l].pokemon.find((p) => p.form === getPokemonFullName(pokemon))?.rarity || "普通"}，
                 {HabitatDataById[l].detail.map((d, i) => (
                   <Fragment key={i}>
-                    {i === 0 ? null : "、"}
+                    {d.alternative ? " 或 " : i === 0 ? null : "、"}
                     <ItemLink
                       name={d.name}
                       count={d.count}
@@ -128,6 +129,9 @@ const getDescriptions = (pokemon: Pokemon): NonNullable<DescriptionsProps["items
 interface IProps {
   pokemon: Pokemon;
   cries: [string, string][];
+  meetings?: { scene: string; speaker: string; text: string }[];
+  speech?: { self: string; other: string; wishes: { name: string; text: string }[] };
+  moments: { id: number; name: string }[];
   gift?: number;
   rewards?: (typeof FriendshipGifts)[number]["rewards"];
 }
@@ -141,7 +145,7 @@ function scrollToDetailAnchor(anchor: HTMLElement | null) {
   });
 }
 
-export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards }) => {
+export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meetings, speech, moments }) => {
   const knownHabitats = pokemon.habitats;
   const fullName = getPokemonFullName(pokemon);
   const locations = [
@@ -156,6 +160,26 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards }) => 
   const taughtMoves = DittoMovesByTeacher.get(fullName);
   const id = getPokemonFullId(pokemon);
   const isAlcremie = id === "30019-1";
+
+  if (speech) {
+    descriptions.push({
+      key: "pronouns",
+      label: "人称",
+      children: `自称“${speech.self}”，称呼玩家为“${speech.other}”`,
+    });
+  }
+
+  if (moments.length) {
+    descriptions.push({
+      key: "moments",
+      label: "最佳瞬间",
+      children: moments.map((moment) => (
+        <div key={moment.id}>
+          <Link href={`/best-moments#moment-${moment.id}`}>{moment.name}</Link>
+        </div>
+      )),
+    });
+  }
 
   if (taughtMoves) {
     descriptions.push({
@@ -348,18 +372,53 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards }) => 
               { title: "等级", dataIndex: "level", width: 64 },
               { title: "所需点数", dataIndex: "points", align: "right", width: 88 },
               {
-                title: "礼物",
-                render: (_, reward) =>
-                  reward.item === undefined ? (
-                    `姿势：${reward.pose}`
-                  ) : (
-                    <ItemLink
-                      id={reward.item}
-                      name={ItemDataById[reward.item].name}
-                      count={reward.count}
-                    />
-                  ),
+                title: "奖励与对话",
+                render: (_, reward) => <FriendshipReward reward={reward} />,
               },
+            ]}
+          />
+        </section>
+      )}
+      {!!meetings && (
+        <section>
+          <h2 id="初次见面">初次见面</h2>
+          <Table
+            {...TableCommonProps}
+            className="guide-data-table"
+            sticky={false}
+            pagination={false}
+            scroll={{ x: "100%" }}
+            dataSource={meetings.map((meeting, key) => ({ ...meeting, key }))}
+            columns={[
+              {
+                title: "场景与说话者",
+                width: "32%",
+                render: (_, row) => (
+                  <div className="space-y-1">
+                    <div className="text-sm text-gray-600">{row.scene}</div>
+                    <strong>{row.speaker}</strong>
+                  </div>
+                ),
+              },
+              { title: "台词", dataIndex: "text", className: "whitespace-pre-line" },
+            ]}
+          />
+        </section>
+      )}
+      {!!speech && (
+        <section>
+          <h2 id="日常心愿台词">日常心愿台词</h2>
+          <Table
+            {...TableCommonProps}
+            className="guide-data-table"
+            sticky={false}
+            pagination={false}
+            scroll={{ x: "100%" }}
+            rowKey="name"
+            dataSource={speech.wishes}
+            columns={[
+              { title: "心愿类型", dataIndex: "name", width: "32%" },
+              { title: "台词", dataIndex: "text", className: "whitespace-pre-line" },
             ]}
           />
         </section>

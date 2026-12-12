@@ -12,6 +12,7 @@ export interface Habitat {
     count: number;
     itemId?: number;
     categoryId?: string;
+    alternative?: boolean;
   }[];
   pokemon: {
     form: string;

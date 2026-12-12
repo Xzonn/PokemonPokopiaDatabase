@@ -4,23 +4,24 @@ import { useState } from "react";
 import { ItemLink } from "@/components/item";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemData, ItemDataById } from "@/data/item";
-import { ItemCollectionBooks } from "@/data/item-collection";
-import { TableCommonProps } from "@/utils";
+import { ItemCollectionBooks, ItemSearchBlocks } from "@/data/item-collection";
+import { Link, TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
 const collection = ItemCollectionBooks.flatMap(({ name, ids }) =>
-  ids.map((id) => ({ ...ItemDataById[id], book: name })),
+  ids.map((id) => ({ ...ItemDataById[id], book: name, searchable: !ItemSearchBlocks.has(id) })),
 );
 const collected = new Set(collection.map((item) => item.id));
 const items = [
   ...collection,
-  ...ItemData.filter((item) => !collected.has(item.id)).map((item) => ({ ...item, book: "" })),
+  ...ItemData.filter((item) => !collected.has(item.id)).map((item) => ({ ...item, book: "", searchable: undefined })),
 ];
 
 function ItemList() {
   const [book, setBook] = useState("全部收藏");
   const [category, setCategory] = useState<string>();
+  const [status, setStatus] = useState<string>();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const entries =
@@ -30,6 +31,7 @@ function ItemList() {
   const matches = entries.filter(
     (item) =>
       (!category || category === item.category) &&
+      (!status || item.searchable === (status === "supported")) &&
       (!keyword ||
         [item.name, item.japanese, item.english, String(item.id)].some((name) => name.toLowerCase().includes(keyword))),
   );
@@ -38,6 +40,14 @@ function ItemList() {
     <>
       <GuideIntro title="道具一览">
         按收藏和分类筛选，支持中、日、英文名称和编号搜索。选择“全部道具”可查看收藏以外的道具。
+        <div className="mt-2">
+          <Link
+            href="/item-search"
+            className="inline-flex rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50"
+          >
+            物品搜索支持表 →
+          </Link>
+        </div>
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">
@@ -67,11 +77,26 @@ function ItemList() {
               }}
               options={categories.map((value) => ({ value }))}
             />
+            <Select
+              aria-label="物品搜索"
+              className="min-w-0 sm:w-40"
+              placeholder="物品搜索"
+              allowClear
+              value={status}
+              options={[
+                { value: "supported", label: "支持搜索" },
+                { value: "blocked", label: "不支持搜索" },
+              ]}
+              onChange={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
+            />
             <Input
               aria-label="搜索道具"
               placeholder="名称或编号"
               allowClear
-              className="col-span-2 w-full sm:max-w-72"
+              className="min-w-0 sm:max-w-72"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -97,7 +122,7 @@ function ItemList() {
               {
                 title: "分类",
                 dataIndex: "category",
-                width: "25%",
+                width: "19%",
                 render: (name: string) =>
                   name ? (
                     <Tag
@@ -113,7 +138,7 @@ function ItemList() {
               {
                 title: "收藏",
                 dataIndex: "book",
-                width: "34%",
+                width: "25%",
                 render: (name: string) =>
                   name ? (
                     <Tag
@@ -124,6 +149,22 @@ function ItemList() {
                     </Tag>
                   ) : (
                     "—"
+                  ),
+              },
+              {
+                title: "物品搜索",
+                width: 96,
+                align: "center",
+                render: (_, { searchable }) =>
+                  searchable === undefined ? (
+                    "—"
+                  ) : (
+                    <Tag
+                      className="m-0"
+                      color={searchable ? "green" : "default"}
+                    >
+                      {searchable ? "支持搜索" : "不支持搜索"}
+                    </Tag>
                   ),
               },
             ]}

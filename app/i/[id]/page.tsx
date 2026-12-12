@@ -1,6 +1,6 @@
 import { ComponentProps, Fragment } from "react";
 
-import { ItemDetail, ItemIcon, PrevNext } from "@/components";
+import { ItemDescription, ItemDetail, ItemIcon, PrevNext } from "@/components";
 import { ItemData, ItemDataById } from "@/data";
 
 import { withPageTheme } from "../../layout";
@@ -26,7 +26,10 @@ const ItemDetailPage = ({ id, related }: { id: string; related: ComponentProps<t
           <div lang="ja">{item.japanese}</div>
           <div>{item.english}</div>
         </div>
-        <div className="description">{item.description || "—"}</div>
+        <ItemDescription
+          item={item}
+          related={related}
+        />
       </section>
 
       <ItemDetail

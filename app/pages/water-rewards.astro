@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import WaterRewardsPage from "../water-rewards/page";
+---
+
+<Layout
+  pathname="/water-rewards"
+  title={`水面闪光与海中漩涡 - ${DEFAULT_TITLE}`}
+  description="按区域查询水面闪光和海中漩涡中的物品、数量、出现条件与材料单获得概率。"
+>
+  <WaterRewardsPage
+    pathname="/water-rewards"
+    client:load
+  />
+</Layout>

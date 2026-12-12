@@ -1,9 +1,9 @@
 import { TablePaginationConfig } from "antd";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useContext, useEffect, useEffectEvent, useState } from "react";
 
 import { NAVIGATION_ITEMS } from "@/data/routes";
 import { Icon } from "@/utils/components/Icon";
-import { Link } from "@/utils/components/Link";
+import { Link, PathnameContext } from "@/utils/components/Link";
 import { PaginationConfig } from "@/utils/consts";
 
 export const GuidePagination: TablePaginationConfig = {
@@ -19,6 +19,37 @@ export function GuideIntro({ title, children }: { title: string; children: React
       <h1>{title}</h1>
       <div className="mx-auto max-w-2xl text-sm leading-relaxed text-gray-600">{children}</div>
     </section>
+  );
+}
+
+export function PhotoGuideLinks() {
+  const pathname = useContext(PathnameContext);
+  const links = [
+    { path: "/photo-styles", text: "查看拍照风格与装扮 →" },
+    { path: "/best-moments", text: "最佳瞬间与相框奖励 →" },
+  ];
+  return (
+    <nav
+      aria-label="拍照攻略"
+      className="mt-3 flex flex-wrap justify-center gap-2"
+    >
+      {links.map(({ path, text }) => {
+        const { label, icon } = NAVIGATION_ITEMS.find((item) => item.path === path)!;
+        return (
+          <Link
+            key={path}
+            href={path}
+            className="aria-[current=page]:border-primary inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50 aria-[current=page]:bg-purple-100 aria-[current=page]:text-purple-900"
+          >
+            <Icon
+              name={icon}
+              size={22}
+            />
+            {pathname === path ? label : text}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

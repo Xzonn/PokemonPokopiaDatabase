@@ -13,24 +13,7 @@ import { parseTSV } from "@/utils/parser";
 
 import { withPageTheme } from "../layout";
 
-const conditions = new Map(
-  parseTSV(
-    conditionsText,
-    (row) =>
-      [
-        Number(row["编号"]),
-        row["说明"]
-          .replace(/挑战\d+(?=“)/g, "挑战")
-          .replace(/委托\d+：/g, "心愿")
-          .replace(/主线任务分组\d+（(.+?)）达到阶段\d+/g, "推进主线剧情“$1”")
-          .replace(/(心愿“[^”]+”)达到状态\d+/g, "推进$1")
-          .replace(/“(.+?)”的获得登记标志已设置/g, "曾获得“$1”")
-          .replace(/特殊开放状态\d+已开启/g, "特别谜题开放后")
-          .replace(/功能开放标志\d+已开启/g, "解锁相应功能后")
-          .replaceAll(" 并且 ", "，并且"),
-      ] as const,
-  ),
-);
+const conditions = new Map(parseTSV(conditionsText, (row) => [Number(row["编号"]), row["说明"]] as const));
 
 function readRule(value: string, label = "") {
   const [count, coins, item, ...requirements] = value.split(",").map(Number);

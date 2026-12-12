@@ -30,6 +30,9 @@ function ActivityPage() {
     <>
       <GuideIntro title="常驻玩法奖励">
         查看跳大绳与捉迷藏的道具奖励、每周集章可兑换的生活币，以及给苔卡比兽供奉食物的效果。
+        <div className="mt-2">
+          <Link href="/water-rewards">查看水面闪光与海中漩涡的奖励和概率 →</Link>
+        </div>
       </GuideIntro>
       <section>
         <h2 id="jump-rope">{ActivityNames["jump-rope"]}</h2>

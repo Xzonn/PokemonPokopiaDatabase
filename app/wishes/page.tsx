@@ -24,6 +24,7 @@ import { getPokemonFullName } from "@/utils/pokemon";
 import { withPageTheme } from "../layout";
 
 const roles: Record<string, string> = {
+  巨蔓藤: "041-1",
   浅浅丘: "079-1",
   苔卡比兽: "108-1",
   图图犬老师: "119-1",
@@ -56,7 +57,9 @@ const wishes = parseTSV(wishText, (row) => {
     id: row["编号"],
     town: Number(row["城镇"]),
     name: row["名称"],
+    main: row["编号"].startsWith("main-"),
     objective: row["达成条件"],
+    speech: row["台词"],
     names: row["宝可梦"].split("|").filter(Boolean),
     rewards: entries.filter((reward) => reward.weight === undefined),
     randomPools: Map.groupBy(
@@ -66,8 +69,8 @@ const wishes = parseTSV(wishText, (row) => {
   };
 });
 const towns = [...new Set(wishes.map((wish) => wish.town))];
-const firstByTown = new Map(towns.map((town) => [town, wishes.find((wish) => wish.town === town)!.id]));
-const daily = parseTSV(dailyText, (row) => ({ id: Number(row["编号"]), text: row["达成条件"] }));
+const firstByTown = new Map(towns.map((town) => [town, wishes.find((wish) => !wish.main && wish.town === town)!.id]));
+const daily = parseTSV(dailyText, (row) => ({ id: Number(row["编号"]), text: row["达成条件"], name: row["名称"] }));
 const giftPools = Map.groupBy(
   parseTSV(giftsText, (row, key) =>
     row["心愿奖励"].split("|").map((entry) => {
@@ -84,12 +87,13 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
     width: "42%",
     render: (_, wish) => (
       <div className="grid gap-1">
-        <span
+        <div
           id={firstByTown.get(wish.town) === wish.id ? `town-${wish.town}` : undefined}
-          className="scroll-mt-24"
+          className="flex scroll-mt-24 flex-wrap gap-1.5"
         >
           <Tag color="purple">{LocationDataById[wish.town].name}</Tag>
-        </span>
+          {!!wish.main && <Tag color="blue">主线</Tag>}
+        </div>
         <strong>{wish.name}</strong>
         <div className="flex flex-wrap gap-x-2 gap-y-1">
           {wish.names.map((name) => {
@@ -116,10 +120,14 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
     render: (_, wish) => (
       <div className="grid gap-2">
         <div>{wish.objective}</div>
+        {!!wish.speech && <div className="border-l-2 border-purple-200 pl-2 text-sm text-gray-600">{wish.speech}</div>}
         {wish.rewards.length > 0 && (
           <div className="grid gap-1 border-t border-gray-100 pt-2">
             {wish.rewards.map((reward) => (
-              <div key={reward.key}>
+              <div
+                key={reward.key}
+                className="flex flex-wrap items-center gap-x-1.5 gap-y-1"
+              >
                 <Tag color={reward.item > 0 ? "green" : "geekblue"}>{reward.type}</Tag>
                 {reward.item > 0 && (
                   <ItemLink
@@ -271,11 +279,14 @@ function DailyRewards({ id }: { id: number }) {
 
 function WishesPage() {
   const [town, setTown] = useState<number>();
+  const [kind, setKind] = useState("全部心愿");
   const [query, setQuery] = useState("");
   const { pagination, resetPage } = useAnchoredPagination(
-    (anchor) => wishes.findIndex((wish) => `wish-${wish.id}` === anchor || `town-${wish.town}` === anchor),
+    (anchor) =>
+      wishes.findIndex((wish) => `wish-${wish.id}` === anchor || (!wish.main && `town-${wish.town}` === anchor)),
     () => {
       setTown(undefined);
+      setKind("全部心愿");
       setQuery("");
     },
   );
@@ -283,16 +294,23 @@ function WishesPage() {
   const matches = wishes.filter(
     (wish) =>
       (town === undefined || town === wish.town) &&
-      [wish.name, wish.objective, ...wish.names].some((text) => text.toLowerCase().includes(keyword)),
+      (kind === "全部心愿" || wish.main === (kind === "主线心愿")) &&
+      [
+        wish.name,
+        wish.objective,
+        wish.speech,
+        ...wish.names,
+        ...wish.rewards.map((reward) => (reward.item ? ItemDataById[reward.item].name : reward.text)),
+      ].some((text) => text.toLowerCase().includes(keyword)),
   );
 
   return (
     <>
       <GuideIntro title="愿望一览">
-        城镇心愿有指定的宝可梦和达成条件。完成居民日常心愿可以提升友好度，也有机会收到谢礼。
+        按地区查看主线与城镇心愿的相关宝可梦、达成条件和奖励。完成居民日常心愿可以提升友好度，也有机会收到谢礼。
       </GuideIntro>
       <section>
-        <h2 id="town-wishes">城镇心愿</h2>
+        <h2 id="town-wishes">主线与城镇心愿</h2>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
             <Input
@@ -303,6 +321,16 @@ function WishesPage() {
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
+                resetPage();
+              }}
+            />
+            <Select
+              aria-label="心愿类型"
+              value={kind}
+              className="min-w-32"
+              options={["全部心愿", "主线心愿", "城镇心愿"].map((value) => ({ value, label: value }))}
+              onChange={(value) => {
+                setKind(value);
                 resetPage();
               }}
             />
@@ -370,7 +398,12 @@ function WishesPage() {
             defaultActiveKey={daily[0].id}
             items={daily.map((wish) => ({
               key: wish.id,
-              label: <strong>{wish.text}</strong>,
+              label: (
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <strong>{wish.name}</strong>
+                  <span className="text-sm text-gray-600">{wish.text}</span>
+                </div>
+              ),
               extra: (
                 <Tag
                   color="purple"
