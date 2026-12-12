@@ -17,7 +17,6 @@ import { withPageTheme } from "../layout";
 type AppraisalGroup = (typeof AppraisalGroups)[number];
 type AppraisalRow = ReturnType<typeof getAppraisalOdds>[number];
 
-const pagination = { ...GuidePagination, defaultPageSize: 10, pageSizeOptions: [10, 25, 50] };
 const fossilIds = new Set(FossilFinds.map(({ item }) => item));
 const fossilDisplays = HabitatData.filter(({ detail }) => detail.some(({ itemId }) => itemId && fossilIds.has(itemId)));
 
@@ -106,7 +105,7 @@ function AppraisalPool({ group, query }: { group: AppraisalGroup; query: string 
           scroll={{ x: 350 }}
           columns={conditions.length ? [...appraisalColumns, conditionColumn] : appraisalColumns}
           dataSource={rows}
-          pagination={pagination}
+          pagination={GuidePagination}
           rowKey="item"
         />
       </div>
@@ -205,7 +204,7 @@ function Fossils() {
             scroll={{ x: 350 }}
             columns={fossilColumns}
             dataSource={finds.map((entry) => ({ ...entry, probability: entry.weight / total }))}
-            pagination={pagination}
+            pagination={GuidePagination}
             rowKey="item"
           />
         </div>

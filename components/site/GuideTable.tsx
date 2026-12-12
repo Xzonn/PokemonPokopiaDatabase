@@ -3,12 +3,8 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { PaginationConfig } from "@/utils/consts";
 
-const pageSize = 100;
-
 export const GuidePagination: TablePaginationConfig = {
   ...PaginationConfig,
-  defaultPageSize: pageSize,
-  pageSizeOptions: [100, 200, 500],
   showTotal: (total) => `共 ${total} 条`,
   showLessItems: true,
   responsive: true,
@@ -25,7 +21,7 @@ export function GuideIntro({ title, children }: { title: string; children: React
 
 export function useAnchoredPagination(findIndex: (id: string) => number, resetFilters: () => void) {
   const [ready, setReady] = useState(false);
-  const [page, setPage] = useState({ current: 1, pageSize, anchor: "" });
+  const [page, setPage] = useState({ current: 1, pageSize: PaginationConfig.defaultPageSize, anchor: "" });
   const showAnchor = useEffectEvent(() => {
     const anchor = decodeURI(window.location.hash.slice(1));
     const index = findIndex(anchor);

@@ -47,8 +47,8 @@ export const DescriptionsCommonProps4: Partial<DescriptionsProps> = {
   column: { xs: 1, sm: 1, md: 1, lg: 2, xl: 2, xxl: 4, xxxl: 4 },
 };
 
-export const PaginationConfig: TablePaginationConfig = {
+export const PaginationConfig = {
   defaultPageSize: 100,
   showSizeChanger: true,
   pageSizeOptions: ["100", "200", "500", "1000"],
-};
+} satisfies TablePaginationConfig;

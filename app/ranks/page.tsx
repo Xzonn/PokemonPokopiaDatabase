@@ -356,7 +356,7 @@ function Ranks() {
             columns={shopColumns(Boolean(md))}
             rowKey="key"
             dataSource={matches}
-            pagination={{ ...GuidePagination, current: page, onChange: setPage, pageSize: 20, showSizeChanger: false }}
+            pagination={{ ...GuidePagination, current: page, onChange: setPage }}
           />
           <div className="mt-3">
             <Link href="/shop-list">查看全部商店商品 →</Link>

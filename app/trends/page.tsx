@@ -215,7 +215,7 @@ function PatternCatalogue() {
           sticky={false}
           rowKey="icon"
           dataSource={matches}
-          pagination={{ ...GuidePagination, defaultPageSize: 15, showSizeChanger: false }}
+          pagination={GuidePagination}
           columns={[
             {
               title: "彩绘花纹",
@@ -350,7 +350,7 @@ function Trends() {
             scroll={{ x: 340 }}
             rowKey={({ style, models }) => `${style}-${models[0].name}`}
             dataSource={TrendModels}
-            pagination={{ ...GuidePagination, defaultPageSize: 5, showSizeChanger: false }}
+            pagination={GuidePagination}
             columns={[
               { title: "风格", width: 70, render: (_, { style }) => <StyleTags styles={[style]} /> },
               {

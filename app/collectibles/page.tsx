@@ -19,7 +19,6 @@ const sourceColors: Record<string, string> = {
   商店: "blue",
   "3D打印": "default",
 };
-const pagination = { ...GuidePagination, defaultPageSize: 15, pageSizeOptions: [15, 30, 60] };
 
 function Sources({ sources }: { sources: CollectibleSource[] }) {
   return (
@@ -75,7 +74,6 @@ function CollectibleTable({ entries, cds }: { entries: Collectible[]; cds?: bool
   const [pack, setPack] = useState<number>();
   const [source, setSource] = useState<string>();
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination.defaultPageSize);
   const desktop = Grid.useBreakpoint().md;
   const keyword = query.trim().toLowerCase();
   const visible = entries.filter(
@@ -175,15 +173,7 @@ function CollectibleTable({ entries, cds }: { entries: Collectible[]; cds?: bool
         className="guide-data-table"
         sticky={false}
         scroll={undefined}
-        pagination={{
-          ...pagination,
-          current: page,
-          pageSize,
-          onChange: (current, size) => {
-            setPage(current);
-            setPageSize(size);
-          },
-        }}
+        pagination={{ ...GuidePagination, current: page, onChange: setPage }}
         rowKey={({ item }) => item.id}
         columns={columns}
         dataSource={visible}
