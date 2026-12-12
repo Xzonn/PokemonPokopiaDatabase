@@ -1,6 +1,8 @@
 import { parseTSV } from "@/utils/parser";
 
+import { DreamIslands } from "./dream-island";
 import raw from "./human-record.txt?raw";
+import { LocationData } from "./location";
 
 export const HumanRecordCategories = {
   1: "报纸",
@@ -19,9 +21,27 @@ export const HumanRecordBooks = {
   3: "收藏（乐陶陶）",
 } as const;
 
+export const HumanRecordLocations = [
+  ...LocationData.map(({ id, name }) => ({
+    value: `t${id}`,
+    label: name,
+    href: `/location-list#${name}`,
+    random: false,
+  })),
+  ...DreamIslands.map(({ id, name }) => ({
+    value: `d${id}`,
+    label: name,
+    href: `/dream-islands/${id}`,
+    random: true,
+  })),
+];
+
+const locationsByCode = Object.fromEntries(HumanRecordLocations.map((location) => [location.value, location]));
+
 export const HumanRecords = parseTSV(raw, (row) => {
   const category = Number(row["分类编号"]) as keyof typeof HumanRecordCategories;
   const book = Number(row["收藏编号"]) as keyof typeof HumanRecordBooks;
+  const locations = row["位置"] ? row["位置"].split("|").map((code) => locationsByCode[code]) : [];
   return {
     item: Number(row["道具编号"]),
     recordId: Number(row["记录编号"]),
@@ -30,6 +50,8 @@ export const HumanRecords = parseTSV(raw, (row) => {
     order: Number(row["组内顺序"]),
     book,
     bookName: HumanRecordBooks[book],
+    locations,
+    method: row["获取方式"] || (locations.some(({ random }) => random) ? "随机宝物" : "地图拾取"),
     unlock: row["解锁"],
     text: row["正文"].replaceAll("\\n", "\n"),
   };

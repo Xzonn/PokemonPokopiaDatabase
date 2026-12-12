@@ -219,6 +219,18 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               <span className="tabular-nums">记录编号 {record.recordId}</span>
               <span>{record.bookName}</span>
             </div>
+            <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <span className="font-semibold">位置</span>
+              {record.locations.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                >
+                  {label}
+                </Link>
+              ))}
+              <span className="text-gray-600">{record.locations.length ? record.method : "—"}</span>
+            </div>
             <div>{record.text}</div>
             {record.unlock ? (
               <div className="mt-3 border-t border-purple-100 pt-2">
