@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import ItemSearchPage from "../item-search/page";
+---
+
+<Layout
+  pathname="/item-search"
+  title={`物品搜索 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》的物品搜索补丁、可搜索的收藏品和地图定位范围。"
+>
+  <ItemSearchPage
+    pathname="/item-search"
+    client:load
+  />
+</Layout>

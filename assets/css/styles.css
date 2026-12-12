@@ -310,6 +310,7 @@ figure {
 .pokemon-icon,
 .habitat-icon,
 .photo-icon,
+.trend-pattern-icon,
 .item-icon {
   @apply flex items-end justify-end w-[1em] h-[1em] flex-shrink-0 bg-no-repeat;
   background-size: 20em auto;
@@ -371,6 +372,10 @@ figure {
 
 .photo-icon {
   background-image: url("../images/photo-style.webp");
+}
+
+.trend-pattern-icon {
+  background-image: url("../images/trend-pattern.png");
 }
 
 /** 属性 */

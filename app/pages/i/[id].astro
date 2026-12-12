@@ -4,9 +4,11 @@ import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
+import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection";
 import { PokemonGifts } from "@/data/pokemon-gift";
 import { ShopStock, formatShopCondition } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
+import { TrendItemsById, TrendRewards } from "@/data/trend";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -19,6 +21,10 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const trendItem = TrendItemsById[itemId];
+const trend = trendItem && { fixed: trendItem.fixed, appearance: trendItem.appearance };
+const trendReward = TrendRewards.some(({ item }) => item === itemId);
+const itemSearch = ItemCollectionBookById[itemId] ? !ItemSearchBlocks.has(itemId) : undefined;
 const appraisalRewards = AppraisalResults.filter(({ source }) => source === itemId).map(
   ({ item, count, probability, condition }) => ({
     item,
@@ -78,6 +84,19 @@ const islands = DreamIslands.flatMap((island) => {
     client:load
     {id}
     {pathname}
-    related={{ donors, exchanges, record, trades, gifts, stock, islands, appraisalRewards, appraisalSources }}
+    related={{
+      donors,
+      exchanges,
+      record,
+      trades,
+      gifts,
+      stock,
+      islands,
+      appraisalRewards,
+      appraisalSources,
+      trend,
+      trendReward,
+      itemSearch,
+    }}
   />
 </Layout>

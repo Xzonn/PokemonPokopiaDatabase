@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { HabitatLink } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
+import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GuideIntro, percent } from "@/components/site/GuideTable";
 import { DreamHints, DreamTreasure } from "@/data/dream-island";
 import type { DreamIslands } from "@/data/dream-island";
@@ -25,7 +26,11 @@ const probabilityColumn = (total: number) => ({
   ),
 });
 
-function DreamIslandDetail({ island: { name, dolls, materials, pools } }: { island: (typeof DreamIslands)[number] }) {
+function DreamIslandDetail({
+  island: { name, dolls, rarePokemon, materials, pools },
+}: {
+  island: (typeof DreamIslands)[number];
+}) {
   const treasureGroups = pools.map((pool) => ({ pool, rows: treasuresByPool.get(pool)! }));
   const groups = [
     ...new Set(treasureGroups.flatMap(({ rows }) => rows.filter(({ type }) => type === 2).map(({ id }) => id))),
@@ -77,6 +82,21 @@ function DreamIslandDetail({ island: { name, dolls, materials, pools } }: { isla
           ← 返回梦岛一览
         </a>
       </GuideIntro>
+      {rarePokemon ? (
+        <section>
+          <h2 id="稀有宝可梦">稀有宝可梦</h2>
+          <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-3 rounded-xl border border-purple-100 bg-purple-50 p-3 text-sm">
+            <PokemonLink name={rarePokemon} />
+            <Tag
+              className="m-0"
+              color="purple"
+            >
+              随机出现
+            </Tag>
+            <span>可在岛上的地下区域寻找。</span>
+          </div>
+        </section>
+      ) : null}
       {materials
         .filter(({ items }) => items.length)
         .map(({ label, items }) => (
@@ -115,14 +135,26 @@ function DreamIslandDetail({ island: { name, dolls, materials, pools } }: { isla
                   title: "宝物",
                   render: (_, row) =>
                     row.type === 2 ? (
-                      <a
-                        href={`#hint-${row.id}`}
-                        onClick={() =>
-                          setOpenHints((open) => (open.includes(`hint-${row.id}`) ? open : [...open, `hint-${row.id}`]))
-                        }
-                      >
-                        栖息地{hintLabels.get(row.id)}
-                      </a>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <a
+                          href={`#hint-${row.id}`}
+                          onClick={() =>
+                            setOpenHints((open) =>
+                              open.includes(`hint-${row.id}`) ? open : [...open, `hint-${row.id}`],
+                            )
+                          }
+                        >
+                          栖息地{hintLabels.get(row.id)}
+                        </a>
+                        {row.dlc > 0 && (
+                          <Tag
+                            className="m-0"
+                            color={row.dlc === 1 ? "cyan" : "purple"}
+                          >
+                            {row.dlc === 1 ? "冒泡泡" : "乐陶陶"}
+                          </Tag>
+                        )}
+                      </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-1">
                         {row.type === 1 && (
@@ -137,9 +169,17 @@ function DreamIslandDetail({ island: { name, dolls, materials, pools } }: { isla
                           <ItemLink
                             id={row.id}
                             name={ItemDataById[row.id].name}
-                            count={row.count}
+                            count={row.count > 1 ? row.count : undefined}
                           />
                         </span>
+                        {row.dlc > 0 && (
+                          <Tag
+                            className="m-0"
+                            color={row.dlc === 1 ? "cyan" : "purple"}
+                          >
+                            {row.dlc === 1 ? "冒泡泡" : "乐陶陶"}
+                          </Tag>
+                        )}
                       </div>
                     ),
                 },

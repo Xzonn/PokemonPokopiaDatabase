@@ -3,17 +3,14 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item";
 import { ItemData, ItemDataById } from "@/data/item";
-import raw from "@/data/item-collection.txt?raw";
-import { PaginationConfig, TableCommonProps, parseTSV } from "@/utils";
+import { ItemCollectionBooks } from "@/data/item-collection";
+import { PaginationConfig, TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
-const bookNames = ["收藏", "收藏（活动）", "收藏（冒泡泡）", "收藏（乐陶陶）"];
-const books = parseTSV(raw, (row) => ({
-  name: bookNames[Number(row["收藏编号"])],
-  ids: row["道具编号"].split("|").map(Number),
-}));
-const collection = books.flatMap(({ name, ids }) => ids.map((id) => ({ ...ItemDataById[id], book: name })));
+const collection = ItemCollectionBooks.flatMap(({ name, ids }) =>
+  ids.map((id) => ({ ...ItemDataById[id], book: name })),
+);
 const collected = new Set(collection.map((item) => item.id));
 const items = [
   ...collection,
@@ -46,7 +43,9 @@ function ItemList() {
             aria-label="收藏"
             className="min-w-36"
             value={book}
-            options={["全部收藏", ...books.map(({ name }) => name), "全部道具"].map((value) => ({ value }))}
+            options={["全部收藏", ...ItemCollectionBooks.map(({ name }) => name), "全部道具"].map((value) => ({
+              value,
+            }))}
             onChange={(value) => {
               setBook(value);
               setCategory(undefined);

@@ -1,6 +1,7 @@
 import { Card, Descriptions, Empty, Input, Select, Tag } from "antd";
 import { useState } from "react";
 
+import { ItemLink } from "@/components/item/ItemLink";
 import { GuideIntro } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import raw from "@/data/photo-style.txt?raw";
@@ -33,10 +34,25 @@ const styleColors: Record<string, string> = {
   强壮: "volcano",
 };
 const scoring = [
-  { key: "clothes", label: "装扮", share: "每个部位基础 25%，符合风格时 100%。", points: "1／4 分" },
-  { key: "pose", label: "姿势与表情", share: "任一项符合风格即计 100%。", points: "两项合计最多加 5 分" },
-  { key: "frame", label: "相框", share: "使用时计 40%，符合风格时 100%。", points: "2／5 分" },
-  { key: "sticker", label: "贴纸", share: "使用时计 40%，符合风格时 100%。多张取最高分。", points: "2／5 分" },
+  { key: "clothes", label: "玩家装扮", rule: "每个参与判定的部位通常计 1 分，符合风格时计 4 分。" },
+  { key: "pose", label: "姿势与表情", rule: "任一项符合风格时加 5 分，姿势和表情合计一次。" },
+  { key: "frame", label: "相框", rule: "使用相框计 2 分，符合风格时计 5 分。" },
+  { key: "sticker", label: "贴纸", rule: "使用贴纸计 2 分，符合风格时计 5 分。贴多张只取最高分。" },
+  {
+    key: "models",
+    label: "模特与饰品",
+    rule: "按舞台显示的条件邀请模特。每只宝可梦可在不同部位佩戴最多 3 件饰品，符合主题的饰品会提高评分。",
+  },
+  {
+    key: "stage",
+    label: "舞台布置",
+    rule: "家具、玩具及舞台墙纸可参与评分。同种道具即使改色或彩绘也只计前 4 件。摆上模特喜欢的东西可进一步加分，方块、食物和材料不加分。",
+  },
+  {
+    key: "range",
+    label: "拍摄范围",
+    rule: "在舞台上查看打分范围，将道具布置在范围内。可从舞台相机标志固定机位拍摄，重拍时可继承照片装饰。",
+  },
 ];
 const entries = parseTSV(raw, (row) => ({
   id: Number(row["编号"]),
@@ -70,7 +86,10 @@ function PhotoStyles() {
   return (
     <>
       <GuideIntro title="拍照风格">
-        相框、贴纸、姿势、表情和装扮都能帮助照片符合指定风格。用下方筛选器查看可搭配的项目。
+        用下方筛选器查看相框、贴纸、姿势、表情和装扮。乐陶陶的靓照还会按当下潮流评定舞台布置与模特饰品。
+        <div className="mt-2">
+          <Link href="/trends">查看潮流道具、模特和奖励 →</Link>
+        </div>
       </GuideIntro>
       <section>
         <h2
@@ -79,21 +98,46 @@ function PhotoStyles() {
         >
           风格得分
         </h2>
-        <div className="mb-2 text-center text-sm text-gray-600">百分比表示该项得分占该项最高分的比例。</div>
+        <div className="mx-auto mb-4 max-w-6xl space-y-2 text-sm text-gray-600">
+          <div>
+            3.0.0 免费更新后，在干巴巴荒野的城镇环境等级达到 5 级时，可花 300 生活币购买
+            <ItemLink
+              id={2110}
+              name="无人机"
+            />
+            。从相机菜单选择无人机相机即可自由取景。
+          </div>
+          <div>
+            拍摄靓照时，使用
+            <ItemLink
+              id={2648}
+              name="拍摄舞台A"
+            />
+            或
+            <ItemLink
+              id={2111}
+              name="拍摄舞台B"
+            />
+            ，并向奶仙啵啵提交照片评分。
+          </div>
+          <div>
+            心愿需要获得 100 分。达到 100,000 分后，可在<Link href="/challenges#challenge-778">相应挑战</Link>领取
+            <ItemLink
+              id={414}
+              name="冠冕"
+            />
+            。
+          </div>
+        </div>
         <Descriptions
           className="description-2 mx-auto max-w-6xl"
           bordered
           size="small"
           column={{ xs: 1, sm: 1, md: 1, lg: 2 }}
-          items={scoring.map(({ key, label, share, points }) => ({
+          items={scoring.map(({ key, label, rule }) => ({
             key,
             label,
-            children: (
-              <div>
-                {share}
-                <div className="text-xs text-gray-500">{points}</div>
-              </div>
-            ),
+            children: rule,
           }))}
         />
       </section>

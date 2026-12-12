@@ -9,6 +9,7 @@ import type { HumanRecords } from "@/data/human-record";
 import { RecipeBooks } from "@/data/recipe-book";
 import type { ShopStock } from "@/data/shop";
 import type { TradeItems } from "@/data/trade";
+import type { TrendItems } from "@/data/trend";
 import { Event, Item } from "@/types";
 import { DescriptionsCommonProps2, Link, TableCommonProps, getPokemonFullName } from "@/utils";
 
@@ -142,14 +143,66 @@ interface IProps {
     islands: { id: string; name: string; sources: string[] }[];
     appraisalRewards: AppraisalEntry[];
     appraisalSources: AppraisalEntry[];
+    trend?: Pick<(typeof TrendItems)[number], "fixed" | "appearance">;
+    trendReward?: boolean;
+    itemSearch?: boolean;
   };
 }
 
 export const ItemDetail: FC<IProps> = ({ item, related }) => {
   const availableHabitats = HabitatData.filter((h) => h.detail.some((d) => d.itemId === item.id));
-  const { donors, exchanges, record, trades, gifts, stock, islands, appraisalRewards, appraisalSources } = related;
+  const {
+    donors,
+    exchanges,
+    record,
+    trades,
+    gifts,
+    stock,
+    islands,
+    appraisalRewards,
+    appraisalSources,
+    trend,
+    trendReward,
+    itemSearch,
+  } = related;
   const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === item.id));
   const descriptions = getDescriptions(item);
+
+  if (itemSearch !== undefined) {
+    descriptions.push({
+      key: "item-search",
+      label: "物品搜索",
+      children: (
+        <Link href={`/item-search#search-item-${item.id}`}>
+          {itemSearch ? "登记后可在图鉴中搜索" : "方块不支持搜索"}
+        </Link>
+      ),
+    });
+  }
+  if (trend || trendReward) {
+    descriptions.push({
+      key: "trend",
+      label: "潮流与靓照",
+      children: (
+        <div className="space-y-1">
+          {trend ? (
+            <>
+              {trend.fixed.length > 0 && <div>固定符合：{trend.fixed.join("、")}</div>}
+              {trend.appearance.length > 0 && <div>上色或彩绘后符合：{trend.appearance.join("、")}</div>}
+              <div>
+                <Link href={`/trends#trend-item-${item.id}`}>查看道具的潮流搭配</Link>
+              </div>
+            </>
+          ) : null}
+          {trendReward ? (
+            <div>
+              <Link href="/trends#靓照奖励">靓照奖励候选</Link>
+            </div>
+          ) : null}
+        </div>
+      ),
+    });
+  }
 
   if (books.length > 0) {
     descriptions.push({

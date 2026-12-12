@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import TrendsPage from "../trends/page";
+---
+
+<Layout
+  pathname="/trends"
+  title={`潮流与靓照 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》乐陶陶的潮流模特、适配道具、颜色、花纹和靓照奖励。"
+>
+  <TrendsPage
+    pathname="/trends"
+    client:load
+  />
+</Layout>
