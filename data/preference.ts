@@ -10,3 +10,10 @@ export const PreferenceGroups = [
   { name: "口味", values: flavors.filter((tag) => tags.includes(tag)) },
   { name: "环境", values: [...new Set(PokemonData.map((pokemon) => pokemon.environment).filter(Boolean))] },
 ];
+
+export function getPreferenceEntries(name: string) {
+  return {
+    pokemon: PokemonData.filter((entry) => entry.environment === name || entry.favorites.includes(name)),
+    items: ItemData.filter((item) => item.favorites.includes(name)),
+  };
+}

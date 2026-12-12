@@ -1,92 +1,17 @@
 ---
-import { ItemLink, PokemonLink } from "@/components";
-import { ItemDataById } from "@/data/item";
-import { TradeItems } from "@/data/trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
-
-const offers = TradeItems.filter((entry) => entry.type === 0);
-const gifts = TradeItems.filter((entry) => entry.type === 2);
-const totalWeight = gifts.reduce((sum, gift) => sum + gift.value, 0);
+import Trades from "../trades/page";
 ---
 
 <Layout
   pathname="/trades"
   title={`宝可梦交换 - ${DEFAULT_TITLE}`}
+  description="查找奶仙啵啵的饰品商店商品，以及索财灵和赛富豪的交换道具和奖励概率。"
 >
-  <section>
-    <h1>宝可梦交换</h1>
-  </section>
-  <section>
-    <h2 id="alcremie">奶仙啵啵</h2>
-    <PokemonLink name="霜奶仙-1" />
-    <ul>
-      {offers.map((entry) => (
-        <li>
-          <ItemLink
-            id={entry.item}
-            name={ItemDataById[entry.item].name}
-            count={entry.count}
-          />
-          ，商品价值 {entry.value}
-        </li>
-      ))}
-    </ul>
-    <details>
-      <summary>各组商品的抽取权重</summary>
-      {[...new Set(offers.flatMap((entry) => entry.groups.map(([group]) => group)))]
-        .sort((a, b) => a - b)
-        .map((group) => (
-          <div>
-            <h3>商品组 {group}</h3>
-            <ul>
-              {offers.flatMap((entry) =>
-                entry.groups
-                  .filter(([id]) => id === group)
-                  .map(([, weight]) => (
-                    <li>
-                      <ItemLink
-                        id={entry.item}
-                        name={ItemDataById[entry.item].name}
-                      />
-                      ，权重 {weight}
-                    </li>
-                  )),
-              )}
-            </ul>
-          </div>
-        ))}
-    </details>
-  </section>
-  <section>
-    <h2 id="gimmighoul">索财灵与赛富豪</h2>
-    <div class="flex gap-x-4">
-      <PokemonLink name="索财灵" />
-      <PokemonLink name="赛富豪" />
-    </div>
-    <h3>可交付的道具</h3>
-    <div class="flex flex-wrap gap-x-4 gap-y-2">
-      {TradeItems.filter((entry) => entry.type === 1).map((entry) => (
-        <ItemLink
-          id={entry.item}
-          name={ItemDataById[entry.item].name}
-          count={entry.count}
-        />
-      ))}
-    </div>
-    <h3>随机获得的道具</h3>
-    <ul>
-      {gifts.map((entry) => (
-        <li>
-          <ItemLink
-            id={entry.item}
-            name={ItemDataById[entry.item].name}
-            count={entry.count}
-          />
-          ，概率 {entry.value}/{totalWeight}
-        </li>
-      ))}
-    </ul>
-  </section>
+  <Trades
+    pathname="/trades"
+    client:load
+  />
 </Layout>

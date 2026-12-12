@@ -1,11 +1,11 @@
-import { Fragment, PropsWithChildren } from "react";
+import { ComponentProps, Fragment } from "react";
 
 import { ItemDetail, ItemIcon, PrevNext } from "@/components";
 import { ItemData, ItemDataById } from "@/data";
 
 import { withPageTheme } from "../../layout";
 
-const ItemDetailPage = ({ id, children }: PropsWithChildren<{ id: string }>) => {
+const ItemDetailPage = ({ id, related }: { id: string; related: ComponentProps<typeof ItemDetail>["related"] }) => {
   const item = ItemDataById[+id];
 
   const index = ItemData.indexOf(item);
@@ -26,10 +26,13 @@ const ItemDetailPage = ({ id, children }: PropsWithChildren<{ id: string }>) => 
           <div lang="ja">{item.japanese}</div>
           <div>{item.english}</div>
         </div>
+        <div className="description">{item.description || "—"}</div>
       </section>
 
-      <ItemDetail item={item} />
-      {children}
+      <ItemDetail
+        item={item}
+        related={related}
+      />
 
       <PrevNext
         prev={

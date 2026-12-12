@@ -1,7 +1,6 @@
 ---
 import { POKEMON_COMMENTARY } from "@/components/commentary";
-import { ItemLink } from "@/components/item";
-import { HabitatDataById, ItemDataById, PokemonData } from "@/data";
+import { HabitatDataById, PokemonData } from "@/data";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import criesText from "@/data/pokemon-cry.txt?raw";
 import { PokemonGifts } from "@/data/pokemon-gift";
@@ -38,56 +37,10 @@ const Commentary = POKEMON_COMMENTARY[id];
     client:load
     {id}
     {pathname}
+    {cries}
+    gift={gift?.item}
+    rewards={gifts?.rewards}
   >
-    {cries.length > 0 && (
-      <section>
-        <h2>叫声</h2>
-        <dl class="flex flex-wrap gap-x-8 gap-y-2">
-          {cries.map(([label, value]) => (
-            <div>
-              <dt class="font-semibold">{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )}
-    {gifts && (
-      <section>
-        <h2 id="friendship">友好度礼物</h2>
-        <ul>
-          {gifts.rewards.map((reward) => (
-            <li>
-              等级 {reward.level}（{reward.points} 点）：
-              {reward.item !== undefined ? (
-                <ItemLink
-                  id={reward.item}
-                  name={ItemDataById[reward.item].name}
-                  count={reward.count}
-                />
-              ) : (
-                `姿势“${reward.pose}”`
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
     {Commentary && <Commentary />}
-    {gift && (
-      <section>
-        <h2>赠送的道具</h2>
-        <ItemLink
-          id={gift.item}
-          name={ItemDataById[gift.item].name}
-        />
-      </section>
-    )}
-    {(id === "30019-1" || id === "205" || id === "206") && (
-      <section>
-        <h2>交换</h2>
-        <a href={id === "30019-1" ? "/trades#alcremie" : "/trades#gimmighoul"}>查看可交换的道具</a>
-      </section>
-    )}
   </PokemonPage>
 </Layout>

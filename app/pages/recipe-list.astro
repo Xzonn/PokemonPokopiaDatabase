@@ -1,5 +1,8 @@
 ---
+import { Tag } from "antd";
+
 import { ItemLink } from "@/components/item";
+import { GuideIntro } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { RecipeBooks } from "@/data/recipe-book";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -15,18 +18,29 @@ const groups = Map.groupBy(RecipeBooks, (book) =>
   pathname="/recipe-list"
   title={`材料单一览 - ${DEFAULT_TITLE}`}
 >
-  <section>
-    <h1>材料单一览</h1>
-  </section>
+  <GuideIntro title="材料单一览">
+    按可制作道具的类别查找材料单，打开材料单即可查看能学会的配方。
+    <a
+      class="ml-2 font-semibold"
+      href="/item-list"
+    >
+      返回道具一览
+    </a>
+  </GuideIntro>
   {Array.from(groups, ([name, books]) => (
     <section>
-      <h2>{name}</h2>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">
+      <div class="guide-heading">
+        <h2 id={name}>{name}</h2>
+        <Tag color="purple">{books.length} 张</Tag>
+      </div>
+      <div class="guide-grid mx-auto max-w-6xl">
         {books.map(({ id }) => (
-          <ItemLink
-            id={id}
-            name={ItemDataById[id].name}
-          />
+          <div class="guide-tile">
+            <ItemLink
+              id={id}
+              name={ItemDataById[id].name}
+            />
+          </div>
         ))}
       </div>
     </section>

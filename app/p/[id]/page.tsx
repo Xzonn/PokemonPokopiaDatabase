@@ -1,4 +1,4 @@
-import { Fragment, PropsWithChildren } from "react";
+import { ComponentProps, Fragment, PropsWithChildren } from "react";
 
 import { PokemonDetail, PokemonIcon, PrevNext } from "@/components";
 import { PokemonData } from "@/data";
@@ -6,7 +6,9 @@ import { getPokemonFullId, renderId } from "@/utils";
 
 import { withPageTheme } from "../../layout";
 
-const PokemonDetailPage = ({ id, children }: PropsWithChildren<{ id: string }>) => {
+type PokemonDetailPageProps = PropsWithChildren<{ id: string } & Omit<ComponentProps<typeof PokemonDetail>, "pokemon">>;
+
+const PokemonDetailPage = ({ id, children, ...details }: PokemonDetailPageProps) => {
   const pokemon = PokemonData.find((p) => getPokemonFullId(p) === id)!;
 
   const prevPokemon = PokemonData.find((p) => p.id === pokemon.id - 1) || PokemonData[PokemonData.length - 1];
@@ -30,7 +32,10 @@ const PokemonDetailPage = ({ id, children }: PropsWithChildren<{ id: string }>) 
         <div className="description">{pokemon?.description || "—"}</div>
       </section>
 
-      <PokemonDetail pokemon={pokemon} />
+      <PokemonDetail
+        pokemon={pokemon}
+        {...details}
+      />
       {children}
 
       <PrevNext

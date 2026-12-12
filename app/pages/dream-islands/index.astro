@@ -1,5 +1,8 @@
 ---
-import { ItemLink } from "@/components/item";
+import { Card } from "antd";
+
+import { ItemIcon } from "@/components/item";
+import { GuideIntro } from "@/components/site/GuideTable";
 import { DreamIslands } from "@/data/dream-island";
 import { ItemDataById } from "@/data/item";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -11,24 +14,43 @@ import Layout from "../../Layout.astro";
   pathname="/dream-islands"
   title={`梦岛一览 - ${DEFAULT_TITLE}`}
 >
+  <GuideIntro title="梦岛一览">给飘飘球看玩偶即可前往梦岛。选择梦岛查看岛上的素材、宝物和栖息地提示。</GuideIntro>
   <section>
-    <h1>梦岛一览</h1>
-  </section>
-  <section>
-    <dl>
+    <div class="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
       {DreamIslands.map((island) => (
-        <div class="my-3 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <dt>{island.id ? <a href={`/dream-islands/${island.id}`}>{island.name}</a> : island.name}</dt>
-          <dd class="flex flex-wrap gap-3">
+        <Card
+          className="h-full rounded-xl border border-purple-100 shadow-sm transition-shadow hover:shadow-md"
+          classNames={{ body: "p-3" }}
+          size="small"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="flex shrink-0 gap-1 rounded-lg bg-purple-50 p-1.5"
+              aria-hidden="true"
+            >
+              {island.dolls.map((id) => (
+                <ItemIcon
+                  item={ItemDataById[id]}
+                  size={44}
+                />
+              ))}
+            </div>
+            <div class="text-base font-bold">
+              {island.id ? <a href={`/dream-islands/${island.id}`}>{island.name}</a> : island.name}
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5 border-t border-gray-100 pt-3">
             {island.dolls.map((id) => (
-              <ItemLink
-                id={id}
-                name={ItemDataById[id].name}
-              />
+              <a
+                href={`/i/${id}`}
+                class="rounded-full border border-purple-100 bg-purple-50 px-2.5 py-1 text-sm"
+              >
+                {ItemDataById[id].name}
+              </a>
             ))}
-          </dd>
-        </div>
+          </div>
+        </Card>
       ))}
-    </dl>
+    </div>
   </section>
 </Layout>

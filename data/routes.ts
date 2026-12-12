@@ -13,44 +13,34 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
     title: "站内导航",
     contents: [
       {
-        title: "图鉴",
+        title: "图鉴与探索",
         contents: [
           { path: "/pokemon-list", label: "宝可梦一览", icon: "pokemon" },
           { path: "/habitat-list", label: "栖息地一览", icon: "habitat" },
-          { path: "/item-list", label: "道具一览", icon: "collection" },
-        ],
-      },
-      {
-        title: "地点",
-        contents: [
           { path: "/location-list", label: "城镇与云岛", icon: "town-1" },
           { path: "/dream-islands", label: "梦岛一览", icon: "梦岛" },
+          { path: "/specialties", label: "特长一览", icon: "option" },
+          { path: "/preferences", label: "喜好一览", icon: "栽培" },
         ],
       },
       {
-        title: "制作与交易",
+        title: "道具与制作",
         contents: [
+          { path: "/item-list", label: "道具一览", icon: "collection" },
           { path: "/recipe-list", label: "材料单一览", icon: "工匠" },
           { path: "/cooking", label: "料理一览", icon: "贪吃鬼" },
           { path: "/shop-list", label: "商店商品", icon: "交易" },
           { path: "/trades", label: "宝可梦交换", icon: "收藏家" },
+          { path: "/friendship-gifts", label: "友好度礼物", icon: "收纳" },
         ],
       },
       {
-        title: "宝可梦生活",
-        contents: [
-          { path: "/specialties", label: "特长一览", icon: "pokemon" },
-          { path: "/preferences", label: "喜好一览", icon: "栽培" },
-          { path: "/friendship-gifts", label: "友好度礼物", icon: "collection" },
-        ],
-      },
-      {
-        title: "任务与收集",
+        title: "任务与记录",
         contents: [
           { path: "/event-list", label: "活动一览", icon: "request" },
           { path: "/human-records", label: "人类的记录", icon: "tutorial" },
-          { path: "/challenges", label: "挑战一览", icon: "request" },
-          { path: "/wishes", label: "愿望一览", icon: "request" },
+          { path: "/challenges", label: "挑战一览", icon: "找东西" },
+          { path: "/wishes", label: "愿望一览", icon: "发光" },
           { path: "/photo-styles", label: "拍照风格", icon: "photo" },
         ],
       },

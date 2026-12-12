@@ -1,132 +1,17 @@
 ---
-import { ItemLink } from "@/components/item";
-import { ItemDataById, LocationDataById, PokemonData, PokemonDataById } from "@/data";
-import giftsText from "@/data/daily-wish-gift.txt?raw";
-import dailyText from "@/data/daily-wish.txt?raw";
-import rewardText from "@/data/wish-reward.txt?raw";
-import wishText from "@/data/wish.txt?raw";
-import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
+import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
-
-const wishes = parseTSV(wishText, (row) => ({
-  id: row["编号"],
-  town: Number(row["城镇"]),
-  names: row["宝可梦"].split("|").filter(Boolean),
-  name: row["名称"],
-  objective: row["达成条件"],
-}));
-const rewards = parseTSV(rewardText, (row) => ({
-  wish: row["心愿"],
-  type: row["类型"],
-  item: Number(row["道具"]),
-  count: Number(row["数量"]),
-  text: row["说明"],
-}));
-const daily = parseTSV(dailyText, (row) => ({ id: Number(row["编号"]), text: row["达成条件"] }));
-const gifts = parseTSV(giftsText, (row) =>
-  row["心愿奖励"].split("|").map((entry) => {
-    const [wish, min, max, weight] = entry.split(",").map(Number);
-    return { item: Number(row["道具"]), story: row["前置剧情"], wish, min, max, weight };
-  }),
-).flat();
-const roles: Record<string, string> = {
-  浅浅丘: "079-1",
-  苔卡比兽: "108-1",
-  图图犬老师: "119-1",
-  嗨high洛托姆: "182-1",
-  藏饱栗厨: "192-1",
-  巨锻头头: "270-1",
-  奶仙啵啵: "30019-1",
-};
+import Wishes from "../wishes/page";
 ---
 
 <Layout
   pathname="/wishes"
   title={`愿望一览 - ${DEFAULT_TITLE}`}
+  description="查询城镇心愿、居民日常心愿和谢礼抽取概率。"
 >
-  <section>
-    <h1>愿望一览</h1>
-  </section>
-  {Array.from(
-    Map.groupBy(wishes, (wish) => wish.town),
-    ([town, entries]) => (
-      <section>
-        <h2 id={`town-${town}`}>{LocationDataById[town].name}</h2>
-        {entries.map((wish) => (
-          <details
-            class="my-2"
-            id={`wish-${wish.id}`}
-          >
-            <summary>{wish.name}</summary>
-            <div class="flex flex-wrap gap-x-3">
-              {wish.names.map((name) => {
-                const pokemon =
-                  PokemonDataById[roles[name]] ??
-                  PokemonData.find((pokemon) => pokemon.name === name && !pokemon.formName);
-                return pokemon ? <a href={`/p/${getPokemonFullId(pokemon)}`}>{name}</a> : name;
-              })}
-            </div>
-            <p>{wish.objective}</p>
-            <ul>
-              {rewards
-                .filter((reward) => reward.wish === wish.id)
-                .map((reward) => (
-                  <li>
-                    {reward.type}：
-                    {reward.item > 0 && (
-                      <ItemLink
-                        id={reward.item}
-                        name={ItemDataById[reward.item].name}
-                        count={reward.count || undefined}
-                      />
-                    )}
-                    {reward.text}
-                  </li>
-                ))}
-            </ul>
-          </details>
-        ))}
-      </section>
-    ),
-  )}
-  <section>
-    <h2>居民日常心愿</h2>
-    <p>
-      完成心愿可提升友好度，并有机会收到谢礼。许愿笺活动期间，接下心愿时交付{" "}
-      <ItemLink
-        id={432}
-        name={ItemDataById[432].name}
-        count={1}
-      />
-      ，完成后获得{" "}
-      <ItemLink
-        id={433}
-        name={ItemDataById[433].name}
-        count={1}
-      />
-      。
-    </p>
-    <p>谢礼按权重抽取一项，数量在所列范围内等概率决定。云岛无需满足前置剧情条件。</p>
-    {daily.map((wish) => (
-      <details class="my-2">
-        <summary>{wish.text}</summary>
-        {[1, 45].includes(wish.id) && <p>本次请求的物品不参与谢礼抽取。</p>}
-        <ul>
-          {gifts
-            .filter((gift) => gift.wish === wish.id)
-            .map((gift) => (
-              <li>
-                <ItemLink
-                  id={gift.item}
-                  name={ItemDataById[gift.item].name}
-                />{" "}
-                × {gift.min === gift.max ? gift.min : `${gift.min}～${gift.max}`}，权重 {gift.weight}
-                {gift.story && `（前置剧情 ${gift.story}，状态 4）`}
-              </li>
-            ))}
-        </ul>
-      </details>
-    ))}
-  </section>
+  <Wishes
+    pathname="/wishes"
+    client:load
+  />
 </Layout>

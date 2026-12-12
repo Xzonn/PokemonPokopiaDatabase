@@ -1,0 +1,262 @@
+import { Collapse, Table, type TableColumnsType, Tag } from "antd";
+import { useEffect, useEffectEvent, useState } from "react";
+
+import { HabitatLink } from "@/components/habitat/HabitatLink";
+import { ItemLink } from "@/components/item/ItemLink";
+import { GuideIntro, percent } from "@/components/site/GuideTable";
+import { DreamHints, DreamTreasure } from "@/data/dream-island";
+import type { DreamIslands } from "@/data/dream-island";
+import { ItemDataById } from "@/data/item";
+import { TableCommonProps } from "@/utils/consts";
+
+import { withPageTheme } from "../layout";
+
+const treasuresByPool = Map.groupBy(DreamTreasure, ({ pool }) => pool);
+const hintsByGroup = Map.groupBy(DreamHints, ({ group }) => group);
+const probabilityColumn = (total: number) => ({
+  title: "组内概率",
+  key: "probability",
+  width: 108,
+  align: "right" as const,
+  sorter: (a: { weight: number }, b: { weight: number }) => a.weight - b.weight,
+  defaultSortOrder: "descend" as const,
+  render: (_: unknown, row: { weight: number }) => (
+    <strong className="tabular-nums">{percent(row.weight / total)}</strong>
+  ),
+});
+
+function DreamIslandDetail({ island: { name, dolls, materials, pools } }: { island: (typeof DreamIslands)[number] }) {
+  const treasureGroups = pools.map((pool) => ({ pool, rows: treasuresByPool.get(pool)! }));
+  const groups = [
+    ...new Set(treasureGroups.flatMap(({ rows }) => rows.filter(({ type }) => type === 2).map(({ id }) => id))),
+  ];
+  const hintLabels = new Map(groups.map((group, index) => [group, `提示组合 ${index + 1}`]));
+  const [openHints, setOpenHints] = useState<string[]>([]);
+  const [jumpTarget, setJumpTarget] = useState("");
+
+  const showAnchor = useEffectEvent(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith("hint-") || !hintLabels.has(Number(hash.slice(5)))) return;
+    setOpenHints((open) => (open.includes(hash) ? open : [...open, hash]));
+    setJumpTarget(hash);
+  });
+  useEffect(() => {
+    const handleHash = () => showAnchor();
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
+
+  useEffect(() => {
+    if (!jumpTarget) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById(jumpTarget)?.scrollIntoView());
+    return () => window.cancelAnimationFrame(frame);
+  }, [jumpTarget]);
+
+  return (
+    <>
+      <GuideIntro title={name}>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="font-semibold">对应玩偶</span>
+          {dolls.map((id) => (
+            <span
+              key={id}
+              className="rounded-full border border-purple-100 bg-purple-50 px-3 py-1"
+            >
+              <ItemLink
+                id={id}
+                name={ItemDataById[id].name}
+              />
+            </span>
+          ))}
+        </div>
+        <a
+          className="mt-2 inline-block font-semibold"
+          href="/dream-islands"
+        >
+          ← 返回梦岛一览
+        </a>
+      </GuideIntro>
+      {materials
+        .filter(({ items }) => items.length)
+        .map(({ label, items }) => (
+          <section key={label}>
+            <div className="guide-heading">
+              <h2 id={label}>{label}</h2>
+              <Tag color="purple">{items.length} 种</Tag>
+            </div>
+            <div className="guide-grid mx-auto max-w-6xl">
+              {items.map((id) => (
+                <div
+                  key={id}
+                  className="guide-tile"
+                >
+                  <ItemLink
+                    id={id}
+                    name={ItemDataById[id].name}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      <section>
+        <div className="guide-heading">
+          <h2 id="宝物">宝物</h2>
+          <Tag color="purple">{pools.length} 组</Tag>
+        </div>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 text-center text-sm text-gray-600">概率按同组所列候选均可出现时的一次抽取计算。</div>
+          <Collapse
+            items={treasureGroups.map(({ pool, rows }, index) => {
+              const total = rows.reduce((sum, row) => sum + row.weight, 0);
+              const columns: TableColumnsType<(typeof rows)[number]> = [
+                {
+                  title: "宝物",
+                  render: (_, row) =>
+                    row.type === 2 ? (
+                      <a
+                        href={`#hint-${row.id}`}
+                        onClick={() =>
+                          setOpenHints((open) => (open.includes(`hint-${row.id}`) ? open : [...open, `hint-${row.id}`]))
+                        }
+                      >
+                        栖息地{hintLabels.get(row.id)}
+                      </a>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-1">
+                        {row.type === 1 && (
+                          <Tag
+                            color="geekblue"
+                            className="m-0"
+                          >
+                            材料单
+                          </Tag>
+                        )}
+                        <span>
+                          <ItemLink
+                            id={row.id}
+                            name={ItemDataById[row.id].name}
+                            count={row.count}
+                          />
+                        </span>
+                      </div>
+                    ),
+                },
+                probabilityColumn(total),
+              ];
+              return {
+                key: pool,
+                label: <strong>宝物组合 {index + 1}</strong>,
+                extra: (
+                  <Tag
+                    color="purple"
+                    className="m-0"
+                  >
+                    {rows.length} 项
+                  </Tag>
+                ),
+                forceRender: true,
+                children: (
+                  <Table<(typeof rows)[number]>
+                    {...TableCommonProps}
+                    className="guide-data-table"
+                    sticky={false}
+                    scroll={{ x: 300 }}
+                    rowKey={(row) => `${row.type}-${row.id}-${row.count}`}
+                    columns={columns}
+                    dataSource={rows}
+                    pagination={false}
+                  />
+                ),
+              };
+            })}
+          />
+        </div>
+      </section>
+      {groups.length > 0 && (
+        <section>
+          <div className="guide-heading">
+            <h2 id="栖息地提示">栖息地提示</h2>
+            <Tag color="purple">{groups.length} 组</Tag>
+          </div>
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-3 text-center text-sm text-gray-600">概率按同组所列提示均可出现时计算。</div>
+            <Collapse
+              activeKey={openHints}
+              onChange={(keys) => {
+                setOpenHints(keys);
+                setJumpTarget("");
+              }}
+              items={groups.map((group) => {
+                const rows = hintsByGroup.get(group)!;
+                const total = rows.reduce((sum, row) => sum + row.weight, 0);
+                const columns: TableColumnsType<(typeof rows)[number]> = [
+                  {
+                    title: "栖息地",
+                    render: (_, row) => (
+                      <HabitatLink
+                        id={row.habitat}
+                        showDetail={false}
+                      />
+                    ),
+                  },
+                  {
+                    title: "内容",
+                    width: 72,
+                    render: (_, row) =>
+                      row.dlc ? (
+                        <Tag
+                          color="geekblue"
+                          className="m-0"
+                        >
+                          {row.dlc === 1 ? "冒泡泡" : "乐陶陶"}
+                        </Tag>
+                      ) : (
+                        "—"
+                      ),
+                  },
+                  probabilityColumn(total),
+                ];
+                return {
+                  key: `hint-${group}`,
+                  label: (
+                    <strong
+                      id={`hint-${group}`}
+                      className="scroll-mt-24"
+                    >
+                      {hintLabels.get(group)}
+                    </strong>
+                  ),
+                  extra: (
+                    <Tag
+                      color="purple"
+                      className="m-0"
+                    >
+                      {rows.length} 项
+                    </Tag>
+                  ),
+                  forceRender: true,
+                  children: (
+                    <Table<(typeof rows)[number]>
+                      {...TableCommonProps}
+                      className="guide-data-table"
+                      sticky={false}
+                      scroll={{ x: 290 }}
+                      columns={columns}
+                      rowKey={(row) => `${row.habitat}-${row.dlc}`}
+                      dataSource={rows}
+                      pagination={false}
+                    />
+                  ),
+                };
+              })}
+            />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default withPageTheme(DreamIslandDetail);

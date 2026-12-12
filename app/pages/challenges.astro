@@ -1,115 +1,17 @@
 ---
-import { ItemLink, SpecialityLink } from "@/components";
-import conditionsText from "@/data/challenge-condition.txt?raw";
-import challengesText from "@/data/challenge.txt?raw";
-import { ItemDataById } from "@/data/item";
-import { LocationDataById } from "@/data/location";
-import { DEFAULT_TITLE, parseTSV } from "@/utils";
+import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
-
-const conditions = new Map(parseTSV(conditionsText, (row) => [Number(row["编号"]), row["说明"]] as const));
-const readRule = (value: string) => {
-  const [count, coins, item, ...requirements] = value.split(",").map(Number);
-  return {
-    count,
-    coins,
-    item,
-    requirements: [...new Set(requirements.filter(Boolean))].map((id) => ({
-      stages: ["解锁", "显示", "报告"].filter((_, index) => requirements[index] === id).join("、"),
-      text: conditions.get(id),
-    })),
-  };
-};
-const challenges = parseTSV(challengesText, (row) => {
-  const region = Number(row["地区"]);
-  const place = region === 17 ? "云岛" : region ? LocationDataById[region].name : "";
-  const daily = row["每日"] === "1";
-  const rule = readRule(row["条件与奖励"]);
-  const cloud = row["云岛"];
-  return {
-    id: row["编号"],
-    name: row["名称"],
-    text: row["说明"],
-    place,
-    daily,
-    item: Number(row["目标道具"]),
-    skill: row["目标特长"],
-    dlc: row["追加内容"],
-    group: daily ? "每日挑战" : place || "一般挑战",
-    rules:
-      cloud && cloud !== "="
-        ? [
-            { label: "城镇", ...rule },
-            { label: "云岛", ...readRule(cloud) },
-          ]
-        : [{ label: "", ...rule }],
-  };
-});
+import Challenges from "../challenges/page";
 ---
 
 <Layout
   pathname="/challenges"
   title={`挑战一览 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》的挑战目标、达成条件和奖励。"
 >
-  <section>
-    <h1>挑战一览</h1>
-  </section>
-  {Array.from(
-    Map.groupBy(challenges, (entry) => entry.group),
-    ([group, entries]) => (
-      <section>
-        <h2>{group}</h2>
-        {entries.map((entry) => (
-          <details
-            id={`challenge-${entry.id}`}
-            class="my-2"
-          >
-            <summary>
-              {entry.name}
-              {entry.daily && entry.place && `（${entry.place}）`}
-            </summary>
-            <p>{entry.text}</p>
-            {entry.item > 0 && (
-              <p>
-                目标道具：
-                <ItemLink
-                  id={entry.item}
-                  name={ItemDataById[entry.item].name}
-                />
-              </p>
-            )}
-            {entry.skill && (
-              <p>
-                目标特长：
-                <SpecialityLink name={entry.skill} />
-              </p>
-            )}
-            {entry.dlc && <p>追加内容 {entry.dlc}</p>}
-            {entry.rules.map((rule) => (
-              <div class="my-2">
-                {rule.label && <strong>{rule.label}</strong>}
-                <p>完成数量：{rule.count}</p>
-                {rule.coins > 0 && <p>生活币：{rule.coins}</p>}
-                {rule.item > 0 && (
-                  <p>
-                    奖励道具：
-                    <ItemLink
-                      id={rule.item}
-                      name={ItemDataById[rule.item].name}
-                    />
-                  </p>
-                )}
-                {rule.requirements.map((condition) => (
-                  <p>
-                    {condition.stages}条件：{condition.text}
-                  </p>
-                ))}
-              </div>
-            ))}
-          </details>
-        ))}
-      </section>
-    ),
-  )}
+  <Challenges
+    pathname="/challenges"
+    client:load
+  />
 </Layout>

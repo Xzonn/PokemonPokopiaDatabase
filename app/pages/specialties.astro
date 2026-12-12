@@ -1,8 +1,11 @@
 ---
-import { PokemonLink } from "@/components/pokemon";
+import { Tag } from "antd";
+
+import { PokemonCell } from "@/components/pokemon/PokemonCell";
+import { GuideIntro } from "@/components/site/GuideTable";
 import { PokemonData } from "@/data/pokemon";
 import { ESpecialities } from "@/types";
-import { DEFAULT_TITLE, Icon, getPokemonFullName } from "@/utils";
+import { DEFAULT_TITLE, Icon } from "@/utils";
 
 import Layout from "../Layout.astro";
 ---
@@ -11,19 +14,35 @@ import Layout from "../Layout.astro";
   pathname="/specialties"
   title={`特长一览 - ${DEFAULT_TITLE}`}
 >
-  <section>
-    <h1>特长一览</h1>
-  </section>
-  {ESpecialities.map((name) => (
-    <section>
-      <h2 id={name}>
-        <Icon name={name} /> {name}
-      </h2>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">
-        {PokemonData.filter((pokemon) => pokemon.specialties.includes(name)).map((pokemon) => (
-          <PokemonLink name={getPokemonFullName(pokemon)} />
-        ))}
-      </div>
-    </section>
-  ))}
+  <GuideIntro title="特长一览">
+    按特长查找能够帮忙的宝可梦。
+    <a
+      class="ml-2 font-semibold"
+      href="/pokemon-list"
+    >
+      返回宝可梦一览
+    </a>
+  </GuideIntro>
+  {ESpecialities.map((name) => {
+    const matches = PokemonData.filter((pokemon) => pokemon.specialties.includes(name));
+    return (
+      <section>
+        <div class="guide-heading">
+          <Icon
+            name={name}
+            size={28}
+          />
+          <h2 id={name}>{name}</h2>
+          <Tag color="purple">{matches.length} 种</Tag>
+        </div>
+        <div class="guide-grid mx-auto max-w-6xl">
+          {matches.map((pokemon) => (
+            <div class="guide-tile">
+              <PokemonCell pokemon={pokemon} />
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  })}
 </Layout>

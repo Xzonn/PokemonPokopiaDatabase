@@ -1,6 +1,6 @@
 "use client";
 
-import { Table, TableColumnsType } from "antd";
+import { Table, TableColumnsType, TableProps } from "antd";
 
 import { PokemonDataByName } from "@/data";
 import { Habitat } from "@/types";
@@ -53,13 +53,19 @@ export const HabitatTableColumns: TableColumnsType<Habitat> = [
   },
 ];
 
-interface IHabitatTableProps {
+interface IHabitatTableProps extends Pick<TableProps<Habitat>, "scroll" | "sticky"> {
   data?: Habitat[];
 }
 
-export const HabitatTable = ({ data }: IHabitatTableProps) => (
+export const HabitatTable = ({
+  data,
+  scroll = TableCommonProps.scroll,
+  sticky = TableCommonProps.sticky,
+}: IHabitatTableProps) => (
   <Table<Habitat>
     {...TableCommonProps}
+    scroll={scroll}
+    sticky={sticky}
     rowKey={(row) => row.id}
     columns={HabitatTableColumns}
     dataSource={data}

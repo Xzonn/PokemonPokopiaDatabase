@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ItemLink } from "@/components/item";
 import { ItemDataById } from "@/data/item";
 import { LocationData } from "@/data/location";
-import { ShopStock } from "@/data/shop";
+import { ShopStock, formatShopCondition } from "@/data/shop";
 import { PaginationConfig, TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
@@ -49,11 +49,14 @@ function ShopList() {
         </div>
         <Table
           {...TableCommonProps}
+          className="guide-data-table"
+          scroll={{ ...TableCommonProps.scroll, x: "100%" }}
           rowKey={(entry) => [entry.id, entry.shop, entry.random, entry.condition, entry.count, entry.price].join("|")}
           dataSource={stock}
           columns={[
             {
               title: "商品",
+              width: "24%",
               render: (_, entry) => (
                 <ItemLink
                   id={entry.id}
@@ -62,9 +65,10 @@ function ShopList() {
                 />
               ),
             },
-            { title: "生活币", dataIndex: "price" },
+            { title: "生活币", dataIndex: "price", width: "12%" },
             {
               title: "销售方式",
+              width: "18%",
               render: (_, entry) => (entry.random ? "每日随机商品" : "常驻商品"),
               filters: [
                 { text: "常驻商品", value: 0 },
@@ -72,8 +76,8 @@ function ShopList() {
               ],
               onFilter: (value, entry) => Number(entry.random) === value,
             },
-            { title: "商店", dataIndex: "shop" },
-            { title: "出现条件", dataIndex: "condition" },
+            { title: "商店", dataIndex: "shop", width: "16%" },
+            { title: "出现条件", dataIndex: "condition", render: formatShopCondition },
           ]}
           pagination={PaginationConfig}
         />

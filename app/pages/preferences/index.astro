@@ -1,5 +1,8 @@
 ---
-import { PreferenceGroups } from "@/data/preference";
+import { Tag } from "antd";
+
+import { GuideIntro } from "@/components/site/GuideTable";
+import { PreferenceGroups, getPreferenceEntries } from "@/data/preference";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -9,16 +12,30 @@ import Layout from "../../Layout.astro";
   pathname="/preferences"
   title={`喜好一览 - ${DEFAULT_TITLE}`}
 >
-  <section>
-    <h1>喜好一览</h1>
-  </section>
+  <GuideIntro title="喜好一览">从物品、口味或环境查找宝可梦的喜好。选择一项可以查看对应的宝可梦和道具。</GuideIntro>
   {PreferenceGroups.map((group) => (
     <section>
-      <h2>{group.name}</h2>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">
-        {group.values.map((name) => (
-          <a href={`/preferences/${name}`}>{name}</a>
-        ))}
+      <div class="mx-auto max-w-6xl rounded-xl border border-purple-100 bg-white p-3 shadow-sm sm:p-4">
+        <div class="guide-heading">
+          <h2 id={group.name}>{group.name}</h2>
+          <Tag color="purple">{group.values.length} 项</Tag>
+        </div>
+        <div class="guide-grid">
+          {group.values.map((name) => {
+            const { pokemon, items } = getPreferenceEntries(name);
+            return (
+              <a
+                href={`/preferences/${name}`}
+                class="guide-tile block rounded-xl hover:bg-purple-50"
+              >
+                <strong>{name}</strong>
+                <span class="mt-1 block text-xs text-gray-600">
+                  {pokemon.length} 种宝可梦 · {items.length} 种道具
+                </span>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </section>
   ))}

@@ -138,6 +138,94 @@ main ol {
   @apply my-4;
 }
 
+.guide-grid {
+  @apply grid gap-2;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+}
+
+@layer components {
+  .guide-tile {
+    @apply min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm transition-colors hover:border-purple-200;
+  }
+}
+
+.guide-tile {
+  overflow-wrap: anywhere;
+
+  .icon-wrapper-inline,
+  .cell-pokemon {
+    @apply gap-1 whitespace-normal;
+  }
+
+  .cell-pokemon .pokemon-icon {
+    font-size: 40px !important;
+  }
+}
+
+.guide-heading {
+  @apply mb-3 flex flex-wrap items-center justify-center gap-2;
+
+  h2 {
+    @apply m-0 scroll-mt-24;
+  }
+}
+
+.guide-record {
+  @apply rounded-lg border border-purple-100 border-l-4 border-l-primary bg-purple-50/50 px-4 py-3 leading-relaxed whitespace-pre-line text-gray-700;
+}
+
+.guide-heading > .ant-tag,
+.guide-record .ant-tag {
+  @apply inline-flex w-fit max-w-full items-center rounded-full border border-purple-100 bg-purple-50 px-2 py-0.5 text-xs leading-5 font-medium whitespace-normal text-purple-800;
+}
+
+.guide-data-table {
+  .icon-wrapper-inline,
+  .cell-pokemon {
+    @apply gap-1 whitespace-normal;
+  }
+
+  .cell-pokemon .pokemon-icon {
+    font-size: 44px !important;
+
+    @media (max-width: 639px) {
+      font-size: 32px !important;
+    }
+  }
+
+  .ant-table-cell {
+    overflow-wrap: anywhere;
+  }
+}
+
+.location-habitats {
+  th:nth-child(1) {
+    width: 4rem;
+  }
+
+  th:nth-child(2) {
+    width: 30%;
+  }
+
+  th:nth-child(3) {
+    width: 33%;
+  }
+
+  @media (width < 640px) {
+    th:nth-child(1) {
+      width: 3rem;
+    }
+
+    th:nth-child(3) {
+      width: 24%;
+    }
+
+    .cell-habitat {
+      @apply flex-col items-start whitespace-normal;
+    }
+  }
+}
+
 .ant-table-sticky-holder > table:not(:has(> colgroup > col)) .ant-table-filter-trigger {
   visibility: hidden;
 }

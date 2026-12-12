@@ -1,16 +1,19 @@
 "use client";
 
-import { Descriptions, DescriptionsProps } from "antd";
+import { Descriptions, DescriptionsProps, Table } from "antd";
 import { FC, Fragment } from "react";
 
-import { EventData, HabitatDataById } from "@/data";
+import { EventData, HabitatDataById, ItemDataById } from "@/data";
+import type { FriendshipGifts } from "@/data/friendship-gift";
 import { Pokemon } from "@/types";
 import {
   DescriptionsCommonProps2,
   Link,
+  TableCommonProps,
   TimeIcons,
   TypeIcons,
   WeatherIcons,
+  getPokemonFullId,
   getPokemonFullName,
   renderId,
 } from "@/utils";
@@ -20,7 +23,7 @@ import { HabitatCell, HabitatLink } from "../habitat";
 import { ItemLink } from "../item/ItemLink";
 import { SpecialityLink } from "../speciality";
 
-const getDescriptions = (pokemon: Pokemon): DescriptionsProps["items"] => [
+const getDescriptions = (pokemon: Pokemon): NonNullable<DescriptionsProps["items"]> => [
   {
     key: "dex",
     label: "图鉴编号",
@@ -123,9 +126,21 @@ const getDescriptions = (pokemon: Pokemon): DescriptionsProps["items"] => [
 
 interface IProps {
   pokemon: Pokemon;
+  cries: [string, string][];
+  gift?: number;
+  rewards?: (typeof FriendshipGifts)[number]["rewards"];
 }
 
-export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
+function scrollToDetailAnchor(anchor: HTMLElement | null) {
+  if (!anchor) return;
+  const hash = `#${encodeURIComponent(anchor.id)}`;
+  if (window.location.hash !== hash) return;
+  void document.fonts.ready.then(() => {
+    if (anchor.isConnected && window.location.hash === hash) anchor.scrollIntoView();
+  });
+}
+
+export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards }) => {
   const knownHabitats = pokemon.habitats;
   const fullName = getPokemonFullName(pokemon);
   const locations = [
@@ -136,6 +151,68 @@ export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
     ),
   ];
   const relatedEvents = pokemon.isEvent ? EventData.filter((e) => e.pokemon.includes(fullName)) : [];
+  const descriptions = getDescriptions(pokemon);
+  const id = getPokemonFullId(pokemon);
+  const isAlcremie = id === "30019-1";
+
+  if (cries.length > 0) {
+    descriptions.push({
+      key: "cries",
+      label: "叫声",
+      children: (
+        <div
+          id="叫声"
+          className="scroll-mt-24"
+          ref={scrollToDetailAnchor}
+        >
+          {cries.map(([label, value]) => (
+            <div key={label}>
+              {label}：{value}
+            </div>
+          ))}
+        </div>
+      ),
+    });
+  }
+  if (gift !== undefined) {
+    descriptions.push({
+      key: "gift",
+      label: (
+        <span
+          id="赠送的道具"
+          className="inline-block scroll-mt-24"
+          ref={scrollToDetailAnchor}
+        >
+          赠送的道具
+        </span>
+      ),
+      children: (
+        <ItemLink
+          id={gift}
+          name={ItemDataById[gift].name}
+        />
+      ),
+    });
+  }
+  if (isAlcremie || id === "205" || id === "206") {
+    descriptions.push({
+      key: "trade",
+      label: (
+        <span
+          id="交换"
+          className="inline-block scroll-mt-24"
+          ref={scrollToDetailAnchor}
+        >
+          交换
+        </span>
+      ),
+      children: (
+        <Link href={isAlcremie ? "/trades#alcremie" : "/trades#gimmighoul"}>
+          {isAlcremie ? "查看可交换的饰品" : "查看可交付的道具与随机奖励"}
+        </Link>
+      ),
+    });
+  }
 
   return (
     <>
@@ -208,17 +285,63 @@ export const PokemonDetail: FC<IProps> = ({ pokemon }) => {
       </section>
 
       <section>
-        <h2>基本信息</h2>
+        <h2
+          id="基本信息"
+          className="scroll-mt-24"
+        >
+          基本信息
+        </h2>
         <Descriptions
           {...DescriptionsCommonProps2}
-          items={getDescriptions(pokemon)}
+          items={descriptions}
         />
       </section>
 
       {relatedEvents.length > 0 && (
         <section>
-          <h2>相关活动</h2>
+          <h2
+            id="相关活动"
+            className="scroll-mt-24"
+          >
+            相关活动
+          </h2>
           <EventTable data={relatedEvents} />
+        </section>
+      )}
+      {!!rewards?.length && (
+        <section>
+          <h2
+            id="friendship"
+            className="scroll-mt-24"
+          >
+            友好度礼物
+          </h2>
+          <Table<(typeof rewards)[number]>
+            {...TableCommonProps}
+            className="guide-data-table"
+            sticky={false}
+            scroll={{ x: "100%" }}
+            pagination={false}
+            rowKey="level"
+            dataSource={rewards}
+            columns={[
+              { title: "等级", dataIndex: "level", width: 64 },
+              { title: "所需点数", dataIndex: "points", align: "right", width: 88 },
+              {
+                title: "礼物",
+                render: (_, reward) =>
+                  reward.item === undefined ? (
+                    `姿势：${reward.pose}`
+                  ) : (
+                    <ItemLink
+                      id={reward.item}
+                      name={ItemDataById[reward.item].name}
+                      count={reward.count}
+                    />
+                  ),
+              },
+            ]}
+          />
         </section>
       )}
     </>

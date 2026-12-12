@@ -1,16 +1,12 @@
 ---
-import { ItemLink } from "@/components/item";
-import { ItemRecipes } from "@/components/item/ItemRecipes";
-import { PokemonLink } from "@/components/pokemon";
-import { EventData, ItemData, ItemDataById, PokemonDataById } from "@/data";
+import { EventData, ItemData } from "@/data";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
 import { PokemonGifts } from "@/data/pokemon-gift";
-import { ShopStock } from "@/data/shop";
+import { ShopStock, formatShopCondition } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
-import { getPokemonFullName } from "@/utils/pokemon";
 
 import Layout from "../../Layout.astro";
 import ItemPage from "../../i/[id]/page";
@@ -22,16 +18,29 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
-const donors = PokemonGifts.filter((entry) => entry.item === itemId);
+const donors = PokemonGifts.filter((entry) => entry.item === itemId).map((entry) => entry.pokemon);
 const exchanges = EventData.flatMap((event) =>
-  event.exchanges.filter((row) => row.item === itemId || row.material === itemId).map((row) => ({ event, ...row })),
+  event.exchanges
+    .filter((row) => row.item === itemId || row.material === itemId)
+    .map((row) => ({ eventId: event.id, eventName: event.name, ...row })),
 );
 const record = HumanRecords.find((entry) => entry.item === itemId);
-const trades = TradeItems.filter((entry) => entry.item === itemId);
+const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count }) => ({ type, count }));
 const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
-  rewards.filter((reward) => reward.item === itemId).map((reward) => ({ pokemon, ...reward })),
+  rewards
+    .filter((reward) => reward.item === itemId)
+    .map(({ level, points, count }) => ({ pokemon, level, points, count })),
 );
-const stock = ShopStock.filter((entry) => entry.id === itemId);
+const stock = ShopStock.filter((entry) => entry.id === itemId).map(
+  ({ shop, random, price, count, condition }, key) => ({
+    key,
+    shop,
+    random,
+    price,
+    count,
+    condition: formatShopCondition(condition),
+  }),
+);
 const pools = new Set(
   DreamTreasure.filter((reward) => reward.id === itemId && reward.type !== 2).map((reward) => reward.pool),
 );
@@ -39,7 +48,7 @@ const islands = DreamIslands.flatMap((island) => {
   const sources = island.materials.filter(({ items }) => items.includes(itemId)).map(({ label }) => label);
   if (island.pools.some((pool) => pools.has(pool))) sources.push("宝物");
   if (island.dolls.includes(itemId)) sources.push("前往梦岛的玩偶");
-  return sources.length ? [{ island, sources }] : [];
+  return sources.length ? [{ id: island.id, name: island.name, sources }] : [];
 });
 ---
 
@@ -52,101 +61,6 @@ const islands = DreamIslands.flatMap((island) => {
     client:load
     {id}
     {pathname}
-  >
-    <ItemRecipes id={itemId} />
-    {donors.length > 0 && (
-      <section>
-        <h2>宝可梦赠礼</h2>
-        {donors.map((entry) => (
-          <PokemonLink name={getPokemonFullName(PokemonDataById[entry.pokemon])} />
-        ))}
-      </section>
-    )}
-    {exchanges.length > 0 && (
-      <section>
-        <h2>活动兑换</h2>
-        <ul>
-          {exchanges.map((exchange) => (
-            <li>
-              <a href={`/event-list#event-${exchange.event.id}`}>{exchange.event.name}</a>：
-              <ItemLink
-                id={exchange.material}
-                name={ItemDataById[exchange.material].name}
-                count={exchange.cost}
-              />{" "}
-              可兑换
-              <ItemLink
-                id={exchange.item}
-                name={ItemDataById[exchange.item].name}
-                count={exchange.quantity}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    {record && (
-      <section>
-        <h2>记录正文</h2>
-        <div class="whitespace-pre-line">{record.text}</div>
-        {record.unlock && <p>解锁：{record.unlock}</p>}
-      </section>
-    )}
-    {trades.length > 0 && (
-      <section>
-        <h2>交换</h2>
-        <ul>
-          {trades.map((entry) => (
-            <li>
-              <a href={entry.type === 0 ? "/trades#alcremie" : "/trades#gimmighoul"}>
-                {entry.type === 0 ? "奶仙啵啵" : "索财灵与赛富豪"}
-              </a>
-              ：{["可换得", "可交付", "随机获得"][entry.type]} {entry.count} 个
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    {gifts.length > 0 && (
-      <section>
-        <h2 id="friendship">友好度礼物</h2>
-        <ul>
-          {gifts.map((gift) => (
-            <li>
-              <PokemonLink name={getPokemonFullName(PokemonDataById[gift.pokemon])} />
-              ：等级 {gift.level}（{gift.points} 点），{gift.count} 个
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    {stock.length > 0 && (
-      <section>
-        <h2>商店</h2>
-        <ul>
-          {stock.map((entry) => (
-            <li>
-              {entry.shop}（{entry.random ? "每日随机商品" : "常驻商品"}）：每份 {entry.count} 个，售价 {entry.price}{" "}
-              生活币
-              {entry.condition && `，${entry.condition}`}
-            </li>
-          ))}
-        </ul>
-        <a href={`/shop-list?item=${id}`}>查看商品</a>
-      </section>
-    )}
-    {islands.length > 0 && (
-      <section>
-        <h2>梦岛</h2>
-        <ul>
-          {islands.map(({ island, sources }) => (
-            <li>
-              <a href={island.id ? `/dream-islands/${island.id}` : "/dream-islands"}>{island.name}</a>（
-              {sources.join("、")}）
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-  </ItemPage>
+    related={{ donors, exchanges, record, trades, gifts, stock, islands }}
+  />
 </Layout>

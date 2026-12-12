@@ -1,11 +1,14 @@
 ---
-import { HabitatLink, PokemonLink } from "@/components";
+import { Tag } from "antd";
+
+import { GuideIntro } from "@/components/site/GuideTable";
 import { HabitatData, LocationData, LocationDataByName } from "@/data";
 import wishText from "@/data/wish.txt?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
 import { parseTSV } from "@/utils/parser";
 
 import Layout from "../Layout.astro";
+import { ThemedHabitatTable } from "../habitat-list/page";
 
 const locations = [...LocationData.map((location) => location.name), "云岛", "全部"];
 const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
@@ -15,39 +18,40 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
   pathname="/location-list"
   title={`城镇与云岛 - ${DEFAULT_TITLE}`}
 >
-  <section>
-    <h1>城镇与云岛</h1>
-  </section>
-  {locations.map((location) => (
-    <section>
-      <h2 id={location}>{location === "全部" ? "各地共有" : location}</h2>
-      {wishTowns.has(LocationDataByName[location]?.id) && (
-        <p>
-          <a href={`/wishes#town-${LocationDataByName[location].id}`}>城镇心愿</a>
-        </p>
-      )}
-      <dl>
-        {HabitatData.map((habitat) => {
-          const encounters = habitat.pokemon.filter((pokemon) => pokemon.location.split("、").includes(location));
-          return (
-            encounters.length > 0 && (
-              <div class="my-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <dt>
-                  <HabitatLink
-                    id={habitat.index}
-                    showDetail={false}
-                  />
-                </dt>
-                <dd class="flex flex-wrap gap-x-3">
-                  {encounters.map(({ form }) => (
-                    <PokemonLink name={form} />
-                  ))}
-                </dd>
-              </div>
-            )
-          );
-        })}
-      </dl>
-    </section>
-  ))}
+  <GuideIntro title="城镇与云岛">按地点查看栖息地与可能出现的宝可梦，也可以从城镇跳转到对应的心愿。</GuideIntro>
+  {locations.map((location) => {
+    const town = LocationDataByName[location];
+    const habitats = HabitatData.flatMap((habitat) => {
+      const encounters = habitat.pokemon.filter((pokemon) => pokemon.location.split("、").includes(location));
+      return encounters.length ? [{ ...habitat, pokemon: encounters }] : [];
+    });
+    return (
+      <section>
+        <div class="guide-heading">
+          <h2 id={location}>{location === "全部" ? "各地共有" : location}</h2>
+          <Tag color="purple">{habitats.length} 种栖息地</Tag>
+          {town && wishTowns.has(town.id) && (
+            <a
+              class="rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-sm font-semibold hover:bg-purple-100"
+              href={`/wishes#town-${town.id}`}
+            >
+              查看城镇心愿 →
+            </a>
+          )}
+        </div>
+        {habitats.length ? (
+          <div class="location-habitats guide-data-table">
+            <ThemedHabitatTable
+              data={habitats}
+              pathname="/location-list"
+              scroll={{ x: "100%" }}
+              sticky={false}
+            />
+          </div>
+        ) : (
+          <div class="px-3 py-3 text-center text-gray-500">暂无此地点专属的栖息地记录。</div>
+        )}
+      </section>
+    );
+  })}
 </Layout>

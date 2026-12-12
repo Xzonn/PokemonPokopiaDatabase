@@ -6,6 +6,8 @@ import { DEFAULT_TITLE } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
+export const ThemedHabitatTable = withPageTheme(HabitatTable);
+
 export const metadata = {
   title: `栖息地一览 - ${DEFAULT_TITLE}`,
   description: "在《宝可梦 Pokopia》中出现的所有栖息地的列表。",

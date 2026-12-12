@@ -4,6 +4,7 @@ import tailwind from "@tailwindcss/vite";
 import { ConfigProvider } from "antd";
 import { defineConfig } from "astro/config";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { URL } from "node:url";
 import { createElement } from "react";
 
 import { theme } from "./utils/theme.mts";

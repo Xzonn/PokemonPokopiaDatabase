@@ -1,7 +1,8 @@
 import { Item } from "@/types";
-import { parseTSV } from "@/utils";
+import { parseTSV } from "@/utils/parser";
 
 import raw from "./item.txt?raw";
+import { RecipeBooks } from "./recipe-book";
 
 export const ItemData = parseTSV<Item>(raw, (dict) => {
   const index = parseInt(dict["编号"], 10);
@@ -24,6 +25,16 @@ export const ItemData = parseTSV<Item>(raw, (dict) => {
   return item;
 });
 export const ItemDataById = Object.fromEntries(ItemData.map((h) => [h.id, h]));
+for (const { id, products } of RecipeBooks) {
+  const item = ItemDataById[id];
+  if (!item.hasIcon) {
+    const product = ItemDataById[products[0].item];
+    item.hasIcon = product.hasIcon;
+    item.x = product.x;
+    item.y = product.y;
+  }
+}
+
 const itemNameCounts = new Map<string, number>();
 for (const item of ItemData) itemNameCounts.set(item.name, (itemNameCounts.get(item.name) || 0) + 1);
 export const ItemDataByName = Object.fromEntries(

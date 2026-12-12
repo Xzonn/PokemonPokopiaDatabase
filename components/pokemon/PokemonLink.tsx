@@ -7,9 +7,10 @@ import { PokemonIcon } from "./PokemonIcon";
 
 interface IProps {
   name: string;
+  label?: string;
 }
 
-export const PokemonLink: FC<IProps> = ({ name }) => {
+export const PokemonLink: FC<IProps> = ({ name, label }) => {
   const pokemon = PokemonDataByName[name];
   return (
     <span className="icon-wrapper-inline">
@@ -19,8 +20,7 @@ export const PokemonLink: FC<IProps> = ({ name }) => {
       />
       {pokemon ? (
         <Link href={`/p/${getPokemonFullId(pokemon)}`}>
-          {pokemon.name}
-          {pokemon.formName ? `（${pokemon.formName}）` : null}
+          {label ?? (pokemon.formName ? `${pokemon.name}（${pokemon.formName}）` : pokemon.name)}
         </Link>
       ) : null}
     </span>
