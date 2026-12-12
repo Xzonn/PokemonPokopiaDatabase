@@ -1,5 +1,6 @@
 ---
 import { EventData, ItemData } from "@/data";
+import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
@@ -18,6 +19,22 @@ const { id } = Astro.params;
 const { name } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
+const appraisalRewards = AppraisalResults.filter(({ source }) => source === itemId).map(
+  ({ item, count, probability, condition }) => ({
+    item,
+    count,
+    probability,
+    condition: condition ? AppraisalConditions[condition] : undefined,
+  }),
+);
+const appraisalSources = AppraisalResults.filter(({ item }) => item === itemId).map(
+  ({ source, count, probability, condition }) => ({
+    item: source,
+    count,
+    probability,
+    condition: condition ? AppraisalConditions[condition] : undefined,
+  }),
+);
 const donors = PokemonGifts.filter((entry) => entry.item === itemId).map((entry) => entry.pokemon);
 const exchanges = EventData.flatMap((event) =>
   event.exchanges
@@ -61,6 +78,6 @@ const islands = DreamIslands.flatMap((island) => {
     client:load
     {id}
     {pathname}
-    related={{ donors, exchanges, record, trades, gifts, stock, islands }}
+    related={{ donors, exchanges, record, trades, gifts, stock, islands, appraisalRewards, appraisalSources }}
   />
 </Layout>

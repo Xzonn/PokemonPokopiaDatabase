@@ -27,7 +27,9 @@ const searchAll = (keyword: string): SearchResult[] => {
   const keywordParsed = keyword.trim().toLowerCase();
   const keywordNumber = parseKeywordNumber(keyword);
 
-  const results: SearchResult[] = NAVIGATION_ITEMS.filter((item) => item.label.includes(keywordParsed))
+  const results: SearchResult[] = NAVIGATION_ITEMS.filter(({ label, searchTerms }) =>
+    [label, ...(searchTerms ?? [])].some((term) => term.toLowerCase().includes(keywordParsed)),
+  )
     .slice(0, 10)
     .map((data) => ({ type: "navigation", data }));
 

@@ -16,6 +16,7 @@ import { ItemLink } from "./ItemLink";
 import { ItemRecipes } from "./ItemRecipes";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
+import { percent } from "../site/GuideTable";
 
 const getDescriptions = (item: Item): NonNullable<DescriptionsProps["items"]> => [
   {
@@ -63,6 +64,70 @@ const getDescriptions = (item: Item): NonNullable<DescriptionsProps["items"]> =>
   // },
 ];
 
+type AppraisalEntry = {
+  item: number;
+  count: number;
+  probability: number;
+  condition?: { href: string; label: string };
+};
+
+function ItemAppraisalTable({ entries, source }: { entries: AppraisalEntry[]; source?: number }) {
+  const title = source ? "鉴定结果" : "遗失物鉴定";
+  const pool = source ?? (entries.length === 1 ? entries[0].item : undefined);
+  return (
+    <section>
+      <h2
+        id={title}
+        className="scroll-mt-24"
+      >
+        {title}
+      </h2>
+      <Table<AppraisalEntry>
+        {...TableCommonProps}
+        className="guide-data-table"
+        sticky={false}
+        scroll={{ x: 350 }}
+        pagination={false}
+        rowKey="item"
+        columns={[
+          {
+            title: source ? "道具" : "来源遗失物",
+            render: (_, { item, count, condition }) => (
+              <div className="space-y-1">
+                <ItemLink
+                  id={item}
+                  name={ItemDataById[item].name}
+                  count={count > 1 ? count : undefined}
+                />
+                {condition ? (
+                  <div className="text-xs">
+                    <Link href={condition.href}>{condition.label}</Link>
+                  </div>
+                ) : null}
+              </div>
+            ),
+          },
+          {
+            title: "鉴定概率",
+            dataIndex: "probability",
+            align: "right",
+            className: "tabular-nums",
+            width: 120,
+            defaultSortOrder: "descend",
+            sorter: (a, b) => a.probability - b.probability,
+            render: (probability: number) => percent(probability),
+          },
+        ]}
+        dataSource={entries}
+      />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="text-gray-600">概率按奖池的全部解锁条件均满足时计算。</span>
+        <Link href={pool === undefined ? "/appraisals" : `/appraisals#appraisal-${pool}`}>查看鉴定奖池 →</Link>
+      </div>
+    </section>
+  );
+}
+
 interface IProps {
   item: Item;
   related: {
@@ -75,12 +140,14 @@ interface IProps {
     })[];
     stock: (Omit<(typeof ShopStock)[number], "id"> & { key: number })[];
     islands: { id: string; name: string; sources: string[] }[];
+    appraisalRewards: AppraisalEntry[];
+    appraisalSources: AppraisalEntry[];
   };
 }
 
 export const ItemDetail: FC<IProps> = ({ item, related }) => {
   const availableHabitats = HabitatData.filter((h) => h.detail.some((d) => d.itemId === item.id));
-  const { donors, exchanges, record, trades, gifts, stock, islands } = related;
+  const { donors, exchanges, record, trades, gifts, stock, islands, appraisalRewards, appraisalSources } = related;
   const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === item.id));
   const descriptions = getDescriptions(item);
 
@@ -145,6 +212,14 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           items={descriptions}
         />
       </section>
+
+      {appraisalRewards.length > 0 && (
+        <ItemAppraisalTable
+          entries={appraisalRewards}
+          source={item.id}
+        />
+      )}
+      {appraisalSources.length > 0 && <ItemAppraisalTable entries={appraisalSources} />}
 
       {availableHabitats?.length ? (
         <section>

@@ -8,6 +8,7 @@ export interface NavigationItem {
   path: string;
   label: string;
   icon: string;
+  searchTerms?: string[];
   language?: "zh" | "zh-hans" | "zh-hant" | "ja" | "en";
 }
 

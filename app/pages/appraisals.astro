@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import AppraisalsPage from "../appraisals/page";
+---
+
+<Layout
+  pathname="/appraisals"
+  title={`遗失物鉴定与化石 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》的遗失物鉴定结果、概率与解锁条件，以及各地的化石和拼装部件。"
+>
+  <AppraisalsPage
+    pathname="/appraisals"
+    client:load
+  />
+</Layout>

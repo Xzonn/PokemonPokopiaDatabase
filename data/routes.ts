@@ -31,7 +31,7 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
           { path: "/cooking", label: "料理一览", icon: "贪吃鬼" },
           { path: "/shop-list", label: "商店商品", icon: "交易" },
           { path: "/trades", label: "宝可梦交换", icon: "收藏家" },
-          { path: "/friendship-gifts", label: "友好度礼物", icon: "收纳" },
+          { path: "/appraisals", label: "遗失物鉴定", icon: "鉴定", searchTerms: ["遗失物鉴定与化石"] },
         ],
       },
       {
@@ -41,6 +41,7 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
           { path: "/human-records", label: "人类的记录", icon: "tutorial" },
           { path: "/challenges", label: "挑战一览", icon: "找东西" },
           { path: "/wishes", label: "愿望一览", icon: "发光" },
+          { path: "/friendship-gifts", label: "友好度礼物", icon: "收纳" },
           { path: "/photo-styles", label: "拍照风格", icon: "photo" },
         ],
       },
