@@ -329,7 +329,27 @@ figure {
 }
 
 .icon-wrapper-inline {
-  @apply inline-flex items-center justify-start whitespace-nowrap align-top;
+  @apply inline whitespace-nowrap;
+
+  > :is(.icon, .pokemon-icon, .habitat-icon, .item-icon) {
+    @apply inline-block align-middle -mt-[0.15em];
+  }
+
+  h2 & > .item-icon {
+    @apply -mt-[0.3em];
+  }
+
+  > .pokemon-icon {
+    translate: 0 -25%;
+  }
+
+  :is(.guide-data-table, .guide-tile) & {
+    @apply inline-flex items-center;
+
+    > :last-child {
+      @apply self-baseline;
+    }
+  }
 }
 
 .badge.icon-inline {
