@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import Ranks from "../ranks/page";
+---
+
+<Layout
+  pathname="/ranks"
+  title={`环境等级与训练家等级 - ${DEFAULT_TITLE}`}
+  description="查询训练家各级别的主线条件，以及各城镇和云岛的环境分数、奖励与商店商品。"
+>
+  <Ranks
+    pathname="/ranks"
+    client:load
+  />
+</Layout>

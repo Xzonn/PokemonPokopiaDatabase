@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import DittoMoves from "../ditto-moves/page";
+---
+
+<Layout
+  pathname="/ditto-moves"
+  title={`百变怪招式一览 - ${DEFAULT_TITLE}`}
+  description="查询百变怪招式的传授宝可梦、习得条件、用途和料理强化，包含潜水与水下冲浪。"
+>
+  <DittoMoves
+    pathname="/ditto-moves"
+    client:load
+  />
+</Layout>

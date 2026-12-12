@@ -25,6 +25,12 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
             searchTerms: ["海底梦岛", "奇趣梦岛", "奇妙梦岛"],
           },
           { path: "/specialties", label: "特长一览", icon: "option" },
+          {
+            path: "/ditto-moves",
+            label: "百变怪招式",
+            icon: "变身",
+            searchTerms: ["招式一览", "招式强化", "潜水", "电磁飘浮"],
+          },
           { path: "/preferences", label: "喜好一览", icon: "栽培" },
         ],
       },
@@ -43,6 +49,12 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
       {
         title: "任务与记录",
         contents: [
+          {
+            path: "/ranks",
+            label: "等级解锁",
+            icon: "town-6",
+            searchTerms: ["环境等级", "训练家等级", "训练家级别", "环境分数"],
+          },
           { path: "/event-list", label: "活动一览", icon: "request" },
           { path: "/human-records", label: "人类的记录", icon: "tutorial" },
           { path: "/challenges", label: "挑战一览", icon: "找东西" },

@@ -4,6 +4,7 @@ import { Descriptions, DescriptionsProps, Table } from "antd";
 import { FC, Fragment } from "react";
 
 import { EventData, HabitatDataById, ItemDataById } from "@/data";
+import { DittoMovesByTeacher } from "@/data/ditto-move";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import { Pokemon } from "@/types";
 import {
@@ -152,9 +153,28 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards }) => 
   ];
   const relatedEvents = pokemon.isEvent ? EventData.filter((e) => e.pokemon.includes(fullName)) : [];
   const descriptions = getDescriptions(pokemon);
+  const taughtMoves = DittoMovesByTeacher.get(fullName);
   const id = getPokemonFullId(pokemon);
   const isAlcremie = id === "30019-1";
 
+  if (taughtMoves) {
+    descriptions.push({
+      key: "ditto-moves",
+      label: "传授招式",
+      children: (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          {taughtMoves.map((move) => (
+            <Link
+              key={move.id}
+              href={`/ditto-moves#move-${move.id}`}
+            >
+              {move.name}
+            </Link>
+          ))}
+        </div>
+      ),
+    });
+  }
   if (cries.length > 0) {
     descriptions.push({
       key: "cries",
