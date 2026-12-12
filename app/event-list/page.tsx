@@ -2,6 +2,7 @@ import { Card } from "antd";
 import { FC, Fragment } from "react";
 
 import { EventTable, ItemLink } from "@/components";
+import { RelatedGuides } from "@/components/site/GuideTable";
 import { EventData } from "@/data";
 import { DEFAULT_TITLE, Link } from "@/utils";
 
@@ -114,6 +115,7 @@ const HabitatListPage: FC = () => (
         <div />
       </div>
     </section>
+    <RelatedGuides paths={["/activities", "/challenges", "/pokemon-list", "/item-list"]} />
   </Fragment>
 );
 

@@ -3,7 +3,13 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, GuidePagination, percent, useAnchoredPagination } from "@/components/site/GuideTable";
+import {
+  GuideIntro,
+  GuidePagination,
+  RelatedGuides,
+  percent,
+  useAnchoredPagination,
+} from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { TrendItems, TrendModels, TrendPatterns, TrendRewards, TrendStyleColors, TrendStyles } from "@/data/trend";
 import { Link } from "@/utils/components/Link";
@@ -171,7 +177,6 @@ function TrendItemTable() {
         <Table
           {...TableCommonProps}
           className="guide-data-table"
-          sticky={false}
           scroll={{ x: 340 }}
           rowKey="item"
           onRow={({ item }) => ({ id: `trend-item-${item}`, className: "scroll-mt-24" })}
@@ -212,7 +217,6 @@ function PatternCatalogue() {
         <Table
           {...TableCommonProps}
           className="guide-data-table"
-          sticky={false}
           rowKey="icon"
           dataSource={matches}
           pagination={GuidePagination}
@@ -275,7 +279,6 @@ function TrendRewardTable() {
         <Table
           {...TableCommonProps}
           className="guide-data-table"
-          sticky={false}
           scroll={{ x: 340 }}
           rowKey={({ style, tier, item }) => `${style}-${tier}-${item}`}
           dataSource={matches}
@@ -346,7 +349,6 @@ function Trends() {
           <Table<(typeof TrendModels)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 340 }}
             rowKey={({ style, models }) => `${style}-${models[0].name}`}
             dataSource={TrendModels}
@@ -376,6 +378,7 @@ function Trends() {
       <TrendItemTable />
       <PatternCatalogue />
       <TrendRewardTable />
+      <RelatedGuides paths={["/photo-styles", "/trades", "/item-list", "/friendship-gifts"]} />
     </>
   );
 }

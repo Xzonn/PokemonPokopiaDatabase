@@ -2,7 +2,7 @@ import { Descriptions, Input, Select, Table, type TableColumnsType, Tag } from "
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, GuidePagination, useAnchoredPagination } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { ItemCollectionBooks, ItemSearchBlocks } from "@/data/item-collection";
 import { Link } from "@/utils/components/Link";
@@ -157,7 +157,6 @@ function ItemSearch() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 340 }}
             rowKey="id"
             onRow={({ id }) => ({ id: `search-item-${id}`, className: "scroll-mt-24" })}
@@ -167,6 +166,7 @@ function ItemSearch() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/item-list", "/collectibles", "/human-records", "/recipe-list"]} />
     </>
   );
 }

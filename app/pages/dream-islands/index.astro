@@ -2,7 +2,7 @@
 import { Card } from "antd";
 
 import { ItemIcon } from "@/components/item";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { DreamIslands } from "@/data/dream-island";
 import { ItemDataById } from "@/data/item";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -13,6 +13,7 @@ import Layout from "../../Layout.astro";
 <Layout
   pathname="/dream-islands"
   title={`梦岛一览 - ${DEFAULT_TITLE}`}
+  description="查找《宝可梦 Pokopia》中每个梦岛对应的玩偶，了解哪些玩偶会随机选择目的地，查看各岛可获得的素材、宝物与栖息地提示。"
 >
   <GuideIntro title="梦岛一览">给飘飘球看玩偶即可前往梦岛。选择梦岛查看岛上的素材、宝物和栖息地提示。</GuideIntro>
   <section>
@@ -56,4 +57,5 @@ import Layout from "../../Layout.astro";
       ))}
     </div>
   </section>
+  <RelatedGuides paths={["/collectibles", "/item-list", "/appraisals", "/habitat-list"]} />
 </Layout>

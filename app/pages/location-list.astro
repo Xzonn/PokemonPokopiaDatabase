@@ -1,7 +1,7 @@
 ---
 import { Tag } from "antd";
 
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { HabitatData, LocationData, LocationDataByName } from "@/data";
 import wishText from "@/data/wish.txt?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -45,7 +45,6 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
               data={habitats}
               pathname="/location-list"
               scroll={{ x: "100%" }}
-              sticky={false}
             />
           </div>
         ) : (
@@ -54,4 +53,5 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
       </section>
     );
   })}
+  <RelatedGuides paths={["/habitat-list", "/wishes", "/ranks", "/shop-list"]} />
 </Layout>

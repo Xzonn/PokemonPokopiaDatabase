@@ -2,7 +2,7 @@
 import { Tag } from "antd";
 
 import { ItemLink } from "@/components/item";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { RecipeBooks } from "@/data/recipe-book";
 import { DEFAULT_TITLE } from "@/utils/consts";
@@ -45,4 +45,5 @@ const groups = Map.groupBy(RecipeBooks, (book) =>
       </div>
     </section>
   ))}
+  <RelatedGuides paths={["/item-list", "/shop-list", "/item-search", "/trades"]} />
 </Layout>

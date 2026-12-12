@@ -2,7 +2,7 @@ import { Card, Descriptions, Empty, Input, Select, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import raw from "@/data/photo-style.txt?raw";
 import { Link, parseTSV } from "@/utils";
@@ -252,6 +252,7 @@ function PhotoStyles() {
           </div>
         </div>
       </section>
+      <RelatedGuides paths={["/trends", "/trades", "/friendship-gifts", "/shop-list"]} />
     </>
   );
 }

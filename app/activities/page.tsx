@@ -2,7 +2,7 @@ import { Table, type TableColumnsType, Tag } from "antd";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { ActivityNames, type ActivityReward, ActivityRewards, OfferingEffects, StampRewards } from "@/data/activity";
 import { ItemDataById } from "@/data/item";
 import { Link } from "@/utils/components/Link";
@@ -154,6 +154,7 @@ function ActivityPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/cooking", "/ditto-moves", "/challenges", "/event-list"]} />
     </>
   );
 }

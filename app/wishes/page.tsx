@@ -3,7 +3,13 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, GuidePagination, percent, useAnchoredPagination } from "@/components/site/GuideTable";
+import {
+  GuideIntro,
+  GuidePagination,
+  RelatedGuides,
+  percent,
+  useAnchoredPagination,
+} from "@/components/site/GuideTable";
 import giftsText from "@/data/daily-wish-gift.txt?raw";
 import dailyText from "@/data/daily-wish.txt?raw";
 import { ItemDataById } from "@/data/item";
@@ -253,7 +259,6 @@ function DailyRewards({ id }: { id: number }) {
       <Table<(typeof eligible)[number]>
         {...TableCommonProps}
         className="guide-data-table"
-        sticky={false}
         scroll={{ x: 326 }}
         columns={dailyColumns}
         rowKey="key"
@@ -317,7 +322,6 @@ function WishesPage() {
           <Table<(typeof wishes)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             rowKey="id"
             columns={columns}
@@ -381,6 +385,7 @@ function WishesPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/challenges", "/location-list", "/ranks", "/friendship-gifts"]} />
     </>
   );
 }

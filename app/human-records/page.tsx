@@ -2,7 +2,7 @@ import { Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, GuidePagination } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { HumanRecordBooks, HumanRecordCategories, HumanRecordLocations, HumanRecords } from "@/data/human-record";
 import { ItemDataById } from "@/data/item";
 import { Link } from "@/utils";
@@ -172,7 +172,6 @@ function HumanRecordsPage() {
           <Table<(typeof records)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             rowKey="item"
             columns={columns}
@@ -210,6 +209,7 @@ function HumanRecordsPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/location-list", "/dream-islands", "/item-search", "/collectibles"]} />
     </>
   );
 }

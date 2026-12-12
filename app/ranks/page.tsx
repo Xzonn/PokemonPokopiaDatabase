@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, GuidePagination } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { LocationDataById } from "@/data/location";
 import { EnvironmentPoints, EnvironmentShop, EnvironmentUnlocks, TrainerRanks } from "@/data/ranks";
@@ -206,7 +206,6 @@ function Ranks() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             rowKey="name"
             pagination={false}
             columns={trainerColumns}
@@ -243,7 +242,6 @@ function Ranks() {
           <Table<(typeof levels)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             rowKey="level"
             pagination={false}
             dataSource={levels}
@@ -352,7 +350,6 @@ function Ranks() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             columns={shopColumns(Boolean(md))}
             rowKey="key"
             dataSource={matches}
@@ -363,6 +360,7 @@ function Ranks() {
           </div>
         </div>
       </section>
+      <RelatedGuides paths={["/shop-list", "/location-list", "/wishes", "/challenges"]} />
     </>
   );
 }

@@ -201,7 +201,6 @@ function DreamIslandDetail({
                   <Table<(typeof rows)[number]>
                     {...TableCommonProps}
                     className="guide-data-table"
-                    sticky={false}
                     scroll={{ x: 300 }}
                     rowKey={(row) => `${row.type}-${row.id}-${row.count}`}
                     columns={columns}
@@ -281,7 +280,6 @@ function DreamIslandDetail({
                     <Table<(typeof rows)[number]>
                       {...TableCommonProps}
                       className="guide-data-table"
-                      sticky={false}
                       scroll={{ x: 290 }}
                       columns={columns}
                       rowKey={(row) => `${row.habitat}-${row.dlc}`}

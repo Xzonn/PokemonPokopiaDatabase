@@ -1,6 +1,7 @@
 import { FC, Fragment } from "react";
 
 import { HabitatTable } from "@/components";
+import { RelatedGuides } from "@/components/site/GuideTable";
 import { HabitatData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils";
 
@@ -22,6 +23,7 @@ const HabitatListPage: FC = () => (
     <section>
       <HabitatTable data={HabitatData} />
     </section>
+    <RelatedGuides paths={["/location-list", "/pokemon-list", "/item-list", "/dream-islands"]} />
   </Fragment>
 );
 

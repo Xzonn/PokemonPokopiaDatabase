@@ -1,9 +1,9 @@
 "use client";
 
-import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
-import { useDebounceFn } from "ahooks";
-import { Input } from "antd";
-import React, { FC, useState } from "react";
+import { SearchOutlined } from "@ant-design/icons";
+import { useClickAway, useDebounce, useEventListener } from "ahooks";
+import { Input, type InputRef } from "antd";
+import { FC, type Ref, useMemo, useRef, useState } from "react";
 
 import { HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
 import { SearchResult } from "@/types";
@@ -14,186 +14,147 @@ import { SearchItem } from "./SearchItem";
 import { SearchNavigation } from "./SearchNavigation";
 import { SearchPokemon } from "./SearchPokemon";
 
-const parseKeywordNumber = (keyword: string) => {
-  const number = parseInt(keyword, 10);
-  if (number < 0) return NaN;
-  return number;
-};
+const searchAll = (keyword: string) => {
+  if (!keyword) return [];
+  const number = /^\d+$/.test(keyword) ? Number(keyword) : NaN;
+  const matches = (text: string) => text.toLowerCase().includes(keyword);
+  const matchesName = (entry: { name: string; japanese: string; english: string }) =>
+    matches(entry.name) || matches(entry.japanese) || matches(entry.english);
 
-const searchAll = (keyword: string): SearchResult[] => {
-  if (!keyword) {
-    return [];
-  }
-  const keywordParsed = keyword.trim().toLowerCase();
-  const keywordNumber = parseKeywordNumber(keyword);
-
-  const results: SearchResult[] = NAVIGATION_ITEMS.filter(({ label, searchTerms }) =>
-    [label, ...(searchTerms ?? [])].some((term) => term.toLowerCase().includes(keywordParsed)),
-  )
-    .slice(0, 10)
-    .map((data) => ({ type: "navigation", data }));
-
-  PokemonData.filter(
-    (pokemon) =>
-      pokemon.english.toLowerCase().includes(keywordParsed) ||
-      pokemon.name.toLowerCase().includes(keywordParsed) ||
-      pokemon.formName.toLowerCase().includes(keywordParsed) ||
-      pokemon.index % 10000 === keywordNumber,
-  )
-    .slice(0, 10 - results.length)
-    .forEach((pokemon) =>
-      results.push({
-        type: "pokemon",
-        data: pokemon,
-      }),
-    );
-
-  if (results.length < 10) {
-    HabitatData.filter(
-      (habitat) => habitat.name.toLowerCase().includes(keywordParsed) || habitat.index % 10000 === keywordNumber,
-    )
-      .slice(0, 10 - results.length)
-      .forEach((habitat) =>
-        results.push({
-          type: "habitat",
-          data: habitat,
-        }),
-      );
-  }
-
-  if (results.length < 10) {
-    ItemData.filter((item) => item.name.toLowerCase().includes(keywordParsed))
-      .slice(0, 10 - results.length)
-      .forEach((item) =>
-        results.push({
-          type: "item",
-          data: item,
-        }),
-      );
-  }
-
-  return results;
-};
-
-const renderSearchResult = (result: SearchResult[], onClick: () => void) => {
-  const { length } = result || {};
-
-  if (!result || length === 0) {
-    return (
-      <div
-        key="empty"
-        className="px-4 py-3 text-gray-500"
-      >
-        没有找到相关结果
-      </div>
-    );
-  }
-
-  return (
-    <div key="results">
-      {result.map((result) => {
-        const { type, data } = result;
-
-        switch (type) {
-          case "navigation":
-            return (
-              <SearchNavigation
-                key={data.path}
-                result={data}
-                onClick={onClick}
-              />
-            );
-          case "pokemon":
-            return (
-              <SearchPokemon
-                key={`p-${getPokemonFullId(data)}`}
-                result={data}
-                onClick={onClick}
-              />
-            );
-          case "habitat":
-            return (
-              <SearchHabitat
-                key={`h-${data.index}`}
-                result={data}
-                onClick={onClick}
-              />
-            );
-          case "item":
-            return (
-              <SearchItem
-                key={`i-${data.id}`}
-                result={data}
-                onClick={onClick}
-              />
-            );
-          default:
-            return null;
-        }
-      })}
-    </div>
+  const navigation = NAVIGATION_ITEMS.filter(({ label, searchTerms }) => matches(label) || searchTerms?.some(matches));
+  const pokemon = PokemonData.filter(
+    (entry) =>
+      matchesName(entry) || matches(entry.formName) || entry.index % 10000 === number || entry.index === number,
   );
+  const habitats = HabitatData.filter(
+    (entry) => matchesName(entry) || entry.index % 10000 === number || entry.index === number,
+  );
+  const items = ItemData.filter((item) => matchesName(item) || item.id === number || String(item.id).includes(keyword));
+  if (Number.isFinite(number)) {
+    items.sort((left, right) => Number(right.id === number) - Number(left.id === number));
+  }
+  const groups: { label: string; results: SearchResult[] }[] = [
+    { label: "站内导航", results: navigation.slice(0, 4).map((data) => ({ type: "navigation", data })) },
+    { label: "宝可梦", results: pokemon.slice(0, 6).map((data) => ({ type: "pokemon", data })) },
+    { label: "栖息地", results: habitats.slice(0, 4).map((data) => ({ type: "habitat", data })) },
+    { label: "道具", results: items.slice(0, 8).map((data) => ({ type: "item", data })) },
+  ];
+  return groups.filter((group) => group.results.length);
+};
+
+const renderSearchResult = (result: SearchResult, onClick: () => void) => {
+  const { type, data } = result;
+
+  switch (type) {
+    case "navigation":
+      return (
+        <SearchNavigation
+          key={data.path}
+          result={data}
+          onClick={onClick}
+        />
+      );
+    case "pokemon":
+      return (
+        <SearchPokemon
+          key={`p-${getPokemonFullId(data)}`}
+          result={data}
+          onClick={onClick}
+        />
+      );
+    case "habitat":
+      return (
+        <SearchHabitat
+          key={`h-${data.index}`}
+          result={data}
+          onClick={onClick}
+        />
+      );
+    case "item":
+      return (
+        <SearchItem
+          key={`i-${data.id}`}
+          result={data}
+          onClick={onClick}
+        />
+      );
+    default:
+      return null;
+  }
 };
 
 interface IProps {
   onClick?: () => void;
+  inputRef?: Ref<InputRef>;
 }
 
-export const SearchBar: FC<IProps> = ({ onClick }) => {
+export const SearchBar: FC<IProps> = ({ onClick, inputRef }) => {
+  const container = useRef<HTMLDivElement>(null);
   const [searchKeyword, setSearchKeyword] = useState("");
-  const [searchResult, setSearchResult] = useState<SearchResult[]>([]);
-  const [showSearchResults, setShowSearchResults] = useState(false);
-
-  const { run: debounceSearch } = useDebounceFn(
-    () => {
-      const result = searchAll(searchKeyword.trim());
-      setSearchResult(result);
-      setShowSearchResults(true);
+  const [open, setOpen] = useState(false);
+  const keyword = searchKeyword.trim().toLowerCase();
+  const debounced = useDebounce(keyword, { wait: 200 });
+  const groups = useMemo(() => searchAll(debounced), [debounced]);
+  const showSearchResults = open && keyword.length > 0 && debounced === keyword;
+  useClickAway(() => setOpen(false), container, "pointerdown");
+  useEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && !event.isComposing) {
+        event.stopPropagation();
+        setOpen(false);
+      }
     },
-    { wait: 500 },
+    { capture: true, enable: open && keyword.length > 0 },
   );
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const keyword = e.target.value;
-    setSearchKeyword(keyword);
-
-    if (keyword.length > 0) {
-      debounceSearch();
-    } else {
-      setShowSearchResults(false);
-    }
-  };
-
-  const handleClearSearch = () => {
+  const selectResult = () => {
     setSearchKeyword("");
-    setShowSearchResults(false);
+    setOpen(false);
+    onClick?.();
   };
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      ref={container}
+    >
       <Input
+        ref={inputRef}
+        aria-label="站内搜索"
         placeholder="搜索"
         value={searchKeyword}
-        onChange={handleSearch}
+        allowClear
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onChange={(event) => {
+          setSearchKeyword(event.target.value);
+          setOpen(true);
+        }}
         prefix={<SearchOutlined className="text-gray-400" />}
-        suffix={
-          searchKeyword ? (
-            <CloseOutlined
-              className="cursor-pointer text-gray-400"
-              onClick={handleClearSearch}
-            />
-          ) : null
-        }
         className="search-input"
       />
-
-      {/* 搜索结果下拉框 */}
       {showSearchResults ? (
-        <div className="search-results">
-          {renderSearchResult(searchResult, () => {
-            handleClearSearch();
-            onClick?.();
-          })}
+        <div
+          className="search-results"
+          key={debounced}
+        >
+          {groups.length ? (
+            groups.map(({ label, results }) => (
+              <div
+                key={label}
+                role="group"
+                aria-label={label}
+              >
+                <div className="border-y border-purple-100 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-800">
+                  {label}
+                </div>
+                {results.map((result) => renderSearchResult(result, selectResult))}
+              </div>
+            ))
+          ) : (
+            <div className="px-4 py-3 text-gray-500">没有找到相关结果</div>
+          )}
         </div>
       ) : null}
     </div>

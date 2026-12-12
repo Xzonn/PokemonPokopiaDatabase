@@ -1,6 +1,7 @@
 import { FC, Fragment } from "react";
 
 import { PokemonTable } from "@/components";
+import { RelatedGuides } from "@/components/site/GuideTable";
 import { PokemonData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils";
 
@@ -20,6 +21,7 @@ const PokemonListPage: FC = () => (
     <section>
       <PokemonTable data={PokemonData} />
     </section>
+    <RelatedGuides paths={["/habitat-list", "/specialties", "/preferences", "/friendship-gifts"]} />
   </Fragment>
 );
 

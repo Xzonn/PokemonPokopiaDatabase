@@ -1,5 +1,6 @@
 ---
 import { DreamIslands } from "@/data/dream-island";
+import { ItemDataById } from "@/data/item";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -10,11 +11,14 @@ export function getStaticPaths() {
 }
 const { island } = Astro.props;
 const pathname = `/dream-islands/${island.id}`;
+const dolls = island.dolls.map((id) => ItemDataById[id].name).join("、");
+const materials = island.materials[0].items.map((id) => ItemDataById[id].name).join("、");
 ---
 
 <Layout
   {pathname}
   title={`${island.name} - ${DEFAULT_TITLE}`}
+  description={`给飘飘球看${dolls}即可前往《宝可梦 Pokopia》的${island.name}。查看岛上的${materials}等物品，以及宝物和栖息地提示的获取概率。`}
 >
   <DreamIslandDetail
     {pathname}

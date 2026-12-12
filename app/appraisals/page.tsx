@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HabitatLink } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro, GuidePagination, percent } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
 import { AppraisalConditions, AppraisalGroups, FossilFinds, FossilLocations, getAppraisalOdds } from "@/data/appraisal";
 import { HabitatData } from "@/data/habitat";
 import { ItemDataById } from "@/data/item";
@@ -101,7 +101,6 @@ function AppraisalPool({ group, query }: { group: AppraisalGroup; query: string 
         <Table<AppraisalRow>
           {...TableCommonProps}
           className="guide-data-table"
-          sticky={false}
           scroll={{ x: 350 }}
           columns={conditions.length ? [...appraisalColumns, conditionColumn] : appraisalColumns}
           dataSource={rows}
@@ -200,7 +199,6 @@ function Fossils() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             columns={fossilColumns}
             dataSource={finds.map((entry) => ({ ...entry, probability: entry.weight / total }))}
@@ -221,7 +219,6 @@ function Fossils() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             columns={fossilDisplayColumns}
             dataSource={fossilDisplays}
@@ -289,6 +286,7 @@ function AppraisalsPage() {
         />
       ))}
       <Fossils />
+      <RelatedGuides paths={["/specialties", "/dream-islands", "/habitat-list", "/item-list"]} />
     </>
   );
 }

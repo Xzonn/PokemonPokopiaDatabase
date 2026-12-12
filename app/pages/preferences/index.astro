@@ -1,7 +1,7 @@
 ---
 import { Tag } from "antd";
 
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { PreferenceGroups, getPreferenceEntries } from "@/data/preference";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
@@ -11,6 +11,7 @@ import Layout from "../../Layout.astro";
 <Layout
   pathname="/preferences"
   title={`喜好一览 - ${DEFAULT_TITLE}`}
+  description="按物品、口味和环境查询《宝可梦 Pokopia》中宝可梦的喜好，找出偏好相同的宝可梦与对应道具，方便挑选礼物和布置住所。"
 >
   <GuideIntro title="喜好一览">从物品、口味或环境查找宝可梦的喜好。选择一项可以查看对应的宝可梦和道具。</GuideIntro>
   {PreferenceGroups.map((group) => (
@@ -39,4 +40,5 @@ import Layout from "../../Layout.astro";
       </div>
     </section>
   ))}
+  <RelatedGuides paths={["/pokemon-list", "/friendship-gifts", "/cooking", "/item-list"]} />
 </Layout>

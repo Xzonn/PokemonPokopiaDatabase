@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro, GuidePagination } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { ItemDataById } from "@/data/item";
 import { PokemonDataById } from "@/data/pokemon";
@@ -82,7 +82,6 @@ function FriendshipGiftPage() {
           <Table<(typeof rewards)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             columns={columns}
             rowKey="key"
@@ -91,6 +90,7 @@ function FriendshipGiftPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/preferences", "/pokemon-list", "/photo-styles", "/trades"]} />
     </>
   );
 }

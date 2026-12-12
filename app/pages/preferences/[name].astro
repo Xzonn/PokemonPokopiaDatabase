@@ -19,6 +19,7 @@ const { pokemon, items } = getPreferenceEntries(name);
 <Layout
   pathname={`/preferences/${name}`}
   title={`${name} - 喜好 - ${DEFAULT_TITLE}`}
+  description={`《宝可梦 Pokopia》中有哪些宝可梦喜欢“${name}”？查看与这项喜好相关的 ${pokemon.length} 种宝可梦和 ${items.length} 种道具。`}
 >
   <GuideIntro title={name}>
     查看此项喜好关联的宝可梦与道具。

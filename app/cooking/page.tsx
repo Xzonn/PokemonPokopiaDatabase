@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { RecipeMaterials } from "@/components/item/ItemRecipes";
-import { GuideIntro, useAnchoredPagination } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import raw from "@/data/cooking.txt?raw";
 import { ItemDataById } from "@/data/item";
 import { ItemRecipes } from "@/data/item-recipe";
@@ -153,7 +153,6 @@ function CookingPage() {
           <Table<(typeof dishes)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             rowKey="id"
             columns={columns}
@@ -163,6 +162,7 @@ function CookingPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/ditto-moves", "/preferences", "/activities", "/item-list"]} />
     </>
   );
 }

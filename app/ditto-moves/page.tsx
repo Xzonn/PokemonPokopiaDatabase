@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import cooking from "@/data/cooking.txt?raw";
 import { DittoMoves } from "@/data/ditto-move";
 import { ItemDataById } from "@/data/item";
@@ -163,7 +163,6 @@ function DittoMoveGuide() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             columns={moveColumns(Boolean(md))}
             rowKey="id"
             pagination={false}
@@ -186,7 +185,6 @@ function DittoMoveGuide() {
           <Table<(typeof boosts)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             rowKey="id"
             pagination={false}
             dataSource={boosts}
@@ -221,6 +219,7 @@ function DittoMoveGuide() {
           </div>
         </div>
       </section>
+      <RelatedGuides paths={["/cooking", "/pokemon-list", "/wishes", "/activities"]} />
     </>
   );
 }

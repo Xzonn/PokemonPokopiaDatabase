@@ -2,7 +2,7 @@ import { Grid, Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, GuidePagination } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { CollectiblePacks, type CollectibleSource, DreamDolls, MusicCDs } from "@/data/collectible";
 import { ItemDataById } from "@/data/item";
 import { Link } from "@/utils/components/Link";
@@ -171,8 +171,6 @@ function CollectibleTable({ entries, cds }: { entries: Collectible[]; cds?: bool
       <Table
         {...TableCommonProps}
         className="guide-data-table"
-        sticky={false}
-        scroll={undefined}
         pagination={{ ...GuidePagination, current: page, onChange: setPage }}
         rowKey={({ item }) => item.id}
         columns={columns}
@@ -204,6 +202,7 @@ function CollectiblesPage() {
         <h2 id="玩偶">梦岛玩偶一览</h2>
         <CollectibleTable entries={DreamDolls} />
       </section>
+      <RelatedGuides paths={["/dream-islands", "/item-search", "/shop-list", "/human-records"]} />
     </>
   );
 }

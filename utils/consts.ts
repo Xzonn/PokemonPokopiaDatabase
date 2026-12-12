@@ -18,7 +18,7 @@ export const TableCommonProps: Partial<TableProps<any>> = {
     scrollToFirstRowOnChange: true,
     x: true,
   },
-  sticky: { offsetHeader: 0 },
+  sticky: { offsetHeader: 68 },
   size: "small",
   tableLayout: "fixed",
 };

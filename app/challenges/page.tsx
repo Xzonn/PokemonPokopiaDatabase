@@ -2,7 +2,7 @@ import { Card, Descriptions, Input, Select, Table, type TableColumnsType, Tag } 
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, useAnchoredPagination } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import { SpecialityLink } from "@/components/speciality/SpecialityLink";
 import conditionsText from "@/data/challenge-condition.txt?raw";
 import challengesText from "@/data/challenge.txt?raw";
@@ -224,7 +224,6 @@ function ChallengesPage() {
           <Table<(typeof challenges)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 900 }}
             rowKey="id"
             columns={columns}
@@ -277,6 +276,7 @@ function ChallengesPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/wishes", "/ranks", "/specialties", "/shop-list"]} />
     </>
   );
 }

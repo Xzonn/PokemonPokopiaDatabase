@@ -2,7 +2,7 @@
 import { Tag } from "antd";
 
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { PokemonData } from "@/data/pokemon";
 import { ESpecialities } from "@/types";
 import { DEFAULT_TITLE, Icon } from "@/utils";
@@ -45,4 +45,5 @@ import Layout from "../Layout.astro";
       </section>
     );
   })}
+  <RelatedGuides paths={["/pokemon-list", "/ditto-moves", "/challenges", "/appraisals"]} />
 </Layout>

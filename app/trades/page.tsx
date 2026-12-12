@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonIconWithName } from "@/components/pokemon/PokemonIcon";
-import { GuideIntro, GuidePagination, percent } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { PokemonDataById } from "@/data/pokemon";
 import { TradeItems } from "@/data/trade";
@@ -159,7 +159,6 @@ function TradesPage() {
             key={group ?? "all"}
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 485 }}
             rowKey={(entry) => `${entry.item}-${entry.count}`}
             columns={offerColumns}
@@ -230,7 +229,6 @@ function TradesPage() {
           <Table<(typeof gifts)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            sticky={false}
             scroll={{ x: 350 }}
             rowKey={(entry) => `${entry.item}-${entry.count}`}
             columns={giftColumns}
@@ -239,6 +237,7 @@ function TradesPage() {
           />
         </div>
       </section>
+      <RelatedGuides paths={["/shop-list", "/item-list", "/friendship-gifts", "/photo-styles"]} />
     </>
   );
 }

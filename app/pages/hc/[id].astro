@@ -1,5 +1,5 @@
 ---
-import { HabitatCategoryData } from "@/data";
+import { HabitatCategoryData, HabitatData } from "@/data";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
@@ -13,11 +13,18 @@ export function getStaticPaths() {
 }
 const { id } = Astro.params;
 const pathname = `/hc/${id}`;
+const habitats = HabitatData.filter((habitat) => habitat.detail.some((material) => material.categoryId === id));
+const examples = habitats
+  .slice(0, 2)
+  .map((habitat) => habitat.name)
+  .join("、");
+const locations = habitats.length > 2 ? `${examples}等 ${habitats.length} 种栖息地` : examples;
 ---
 
 <Layout
   pathname={pathname}
   title={`${Astro.props.name} - ${DEFAULT_TITLE}`}
+  description={`《宝可梦 Pokopia》中，${locations}需要“${Astro.props.name}”。查看各栖息地的布置要求、所需材料和可吸引的宝可梦。`}
 >
   <CategoryPage
     client:load

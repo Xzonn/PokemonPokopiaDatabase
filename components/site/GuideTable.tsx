@@ -1,6 +1,9 @@
 import { TablePaginationConfig } from "antd";
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { NAVIGATION_ITEMS } from "@/data/routes";
+import { Icon } from "@/utils/components/Icon";
+import { Link } from "@/utils/components/Link";
 import { PaginationConfig } from "@/utils/consts";
 
 export const GuidePagination: TablePaginationConfig = {
@@ -15,6 +18,37 @@ export function GuideIntro({ title, children }: { title: string; children: React
     <section>
       <h1>{title}</h1>
       <div className="mx-auto max-w-2xl text-sm leading-relaxed text-gray-600">{children}</div>
+    </section>
+  );
+}
+
+export function RelatedGuides({ paths }: { paths: string[] }) {
+  return (
+    <section
+      aria-label="相关攻略"
+      className="sm:rounded-b-2xl"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-3 text-center font-semibold text-gray-700">相关攻略</div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          {paths.map((path) => {
+            const { label, icon } = NAVIGATION_ITEMS.find((item) => item.path === path)!;
+            return (
+              <Link
+                key={path}
+                href={path}
+                className="flex items-center justify-center gap-2 rounded-xl border border-purple-100 bg-white px-2 py-2.5 text-sm font-semibold hover:border-purple-300 hover:bg-purple-50"
+              >
+                <Icon
+                  name={icon}
+                  size={26}
+                />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { MenuOutlined } from "@ant-design/icons";
-import { Drawer, Tabs, TabsProps } from "antd";
-import { FC, useContext, useMemo, useState } from "react";
+import { MenuOutlined, SearchOutlined } from "@ant-design/icons";
+import { Drawer, type InputRef, Tabs, TabsProps } from "antd";
+import { FC, useContext, useMemo, useRef, useState } from "react";
 
 import { Link } from "@/utils";
 
@@ -12,7 +12,8 @@ import { TocContext } from "./TocObserver";
 import { SearchBar } from "./search";
 
 export const Header: FC = () => {
-  const [show, setShow] = useState(false);
+  const [drawer, setDrawer] = useState<"menu" | "search">();
+  const searchInput = useRef<InputRef>(null);
   const { tocItems = [] } = useContext(TocContext) || {};
 
   const items: TabsProps["items"] = useMemo(
@@ -20,14 +21,14 @@ export const Header: FC = () => {
       {
         key: "nav-site",
         label: "站内导航",
-        children: <Navigation onClick={() => setShow(false)} />,
+        children: <Navigation onClick={() => setDrawer(undefined)} />,
       },
       ...(tocItems.length > 0
         ? [
             {
               key: "nav-toc",
               label: "目录",
-              children: <TableOfContents onClick={() => setShow(false)} />,
+              children: <TableOfContents onClick={() => setDrawer(undefined)} />,
             },
           ]
         : []),
@@ -54,11 +55,20 @@ export const Header: FC = () => {
               <SearchBar />
             </div>
 
-            <div className="md:hidden">
+            <div className="flex shrink-0 items-center gap-1 md:hidden">
               <button
+                type="button"
+                className="p-2 transition-colors hover:bg-gray-50"
+                aria-label="打开搜索"
+                onClick={() => setDrawer("search")}
+              >
+                <SearchOutlined className="text-xl" />
+              </button>
+              <button
+                type="button"
                 className="p-2 transition-colors hover:bg-gray-50"
                 aria-label="切换菜单"
-                onClick={() => setShow((prev) => !prev)}
+                onClick={() => setDrawer("menu")}
               >
                 <MenuOutlined className="text-xl" />
               </button>
@@ -71,8 +81,12 @@ export const Header: FC = () => {
       </div>
       <Drawer
         destroyOnHidden={true}
-        open={show}
-        onClose={() => setShow(false)}
+        open={drawer !== undefined}
+        onClose={() => setDrawer(undefined)}
+        afterOpenChange={(open) => {
+          if (open && drawer === "search") searchInput.current?.focus();
+        }}
+        zIndex={1200}
         placement="top"
         classNames={{
           body: "flex flex-col gap-4",
@@ -81,7 +95,10 @@ export const Header: FC = () => {
           wrapper: { height: "100%" },
         }}
       >
-        <SearchBar onClick={() => setShow(false)} />
+        <SearchBar
+          inputRef={searchInput}
+          onClick={() => setDrawer(undefined)}
+        />
         <Tabs items={items} />
       </Drawer>
     </>
