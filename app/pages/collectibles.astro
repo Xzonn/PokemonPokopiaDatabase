@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import CollectiblesPage from "../collectibles/page";
+---
+
+<Layout
+  pathname="/collectibles"
+  title={`CD 与玩偶 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》的音乐 CD、获取地点，以及玩偶对应的梦岛。"
+>
+  <CollectiblesPage
+    pathname="/collectibles"
+    client:load
+  />
+</Layout>

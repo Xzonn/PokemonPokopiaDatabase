@@ -4,6 +4,7 @@ import { Descriptions, DescriptionsProps, Table, Tag } from "antd";
 import { FC } from "react";
 
 import { HabitatData, ItemDataById, PokemonDataById } from "@/data";
+import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
 import { RecipeBooks } from "@/data/recipe-book";
@@ -151,6 +152,7 @@ interface IProps {
 
 export const ItemDetail: FC<IProps> = ({ item, related }) => {
   const availableHabitats = HabitatData.filter((h) => h.detail.some((d) => d.itemId === item.id));
+  const activityRewards = ActivityRewards.filter((reward) => reward.item === item.id);
   const {
     donors,
     exchanges,
@@ -273,6 +275,29 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         />
       )}
       {appraisalSources.length > 0 && <ItemAppraisalTable entries={appraisalSources} />}
+
+      {activityRewards.length > 0 && (
+        <section>
+          <h2 id="常驻玩法奖励">常驻玩法奖励</h2>
+          <Table<ActivityReward>
+            {...TableCommonProps}
+            className="guide-data-table"
+            sticky={false}
+            scroll={undefined}
+            pagination={false}
+            rowKey="activity"
+            dataSource={activityRewards}
+            columns={[
+              {
+                title: "玩法",
+                render: (_, { activity }) => <Link href={`/activities#${activity}`}>{ActivityNames[activity]}</Link>,
+              },
+              { title: "达成条件", dataIndex: "condition" },
+              { title: "数量", width: 64, align: "right", className: "tabular-nums", dataIndex: "count" },
+            ]}
+          />
+        </section>
+      )}
 
       {availableHabitats?.length ? (
         <section>

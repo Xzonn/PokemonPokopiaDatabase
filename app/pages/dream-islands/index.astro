@@ -35,7 +35,10 @@ import Layout from "../../Layout.astro";
                 />
               ))}
             </div>
-            <div class="text-base font-bold">
+            <div
+              id={island.id ? undefined : island.name}
+              class="scroll-mt-24 text-base font-bold"
+            >
               {island.id ? <a href={`/dream-islands/${island.id}`}>{island.name}</a> : island.name}
             </div>
           </div>

@@ -87,11 +87,37 @@ export const EventTable = ({ data }: IEventTableProps) => (
     onRow={(event) => ({ id: `event-${event.id}` })}
     columns={EventTableColumns}
     expandable={{
-      columnTitle: "兑换",
+      columnTitle: "奖励",
       expandedRowRender: (event) => (
-        <ul>
+        <div className="grid gap-2">
+          {event.party ? (
+            <div className="rounded-lg border border-purple-100 bg-purple-50 p-3">
+              <strong>派对奖励</strong>
+              <div className="mt-1 text-sm leading-relaxed">
+                参加活动后，信使鸟会送你
+                <ItemLink
+                  id={event.party.pot}
+                  name={ItemDataById[event.party.pot].name}
+                />
+                。放入
+                <ItemLink
+                  id={event.party.material}
+                  name={ItemDataById[event.party.material].name}
+                />
+                即可准备派对料理。活动期间为信使鸟举办首次派对后，可以领取
+                <ItemLink
+                  id={event.party.reward}
+                  name={ItemDataById[event.party.reward].name}
+                />
+                。
+              </div>
+            </div>
+          ) : null}
           {event.exchanges.map(({ material, cost, item, quantity }) => (
-            <li key={`${material}-${item}`}>
+            <div
+              key={`${material}-${item}`}
+              className="border-b border-gray-100 py-1 last:border-0"
+            >
               <ItemLink
                 id={material}
                 name={ItemDataById[material].name}
@@ -103,9 +129,9 @@ export const EventTable = ({ data }: IEventTableProps) => (
                 name={ItemDataById[item].name}
                 count={quantity}
               />
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       ),
     }}
     dataSource={data}

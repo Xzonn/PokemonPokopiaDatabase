@@ -4,6 +4,7 @@ import { parseTSV } from "@/utils";
 import raw from "./event.txt?raw";
 
 export const EventData = parseTSV<Event>(raw, (dict) => {
+  const [pot, partyMaterial, partyReward] = dict["派对奖励"]?.split(",").map(Number) ?? [];
   const item: Event = {
     id: parseInt(dict["编号"]),
     name: dict["中文名"],
@@ -15,6 +16,7 @@ export const EventData = parseTSV<Event>(raw, (dict) => {
       const [material, cost, item, quantity] = exchange.split(",").map(Number);
       return { material, cost, item, quantity };
     }),
+    party: pot ? { pot, material: partyMaterial, reward: partyReward } : undefined,
   };
   return item;
 });

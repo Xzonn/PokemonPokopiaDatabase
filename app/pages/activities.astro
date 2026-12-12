@@ -1,0 +1,17 @@
+---
+import { DEFAULT_TITLE } from "@/utils/consts";
+
+import Layout from "../Layout.astro";
+import ActivityPage from "../activities/page";
+---
+
+<Layout
+  pathname="/activities"
+  title={`常驻玩法奖励 - ${DEFAULT_TITLE}`}
+  description="查询《宝可梦 Pokopia》的跳大绳、捉迷藏和集章奖励，以及苔卡比兽的供奉效果。"
+>
+  <ActivityPage
+    pathname="/activities"
+    client:load
+  />
+</Layout>

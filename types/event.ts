@@ -6,4 +6,5 @@ export interface Event {
   imageUrl: string;
   newsUrl: string;
   exchanges: { material: number; cost: number; item: number; quantity: number }[];
+  party?: { pot: number; material: number; reward: number };
 }

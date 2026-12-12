@@ -19,7 +19,7 @@ const HabitatListPage: FC = () => (
     </section>
 
     <section>
-      <h2>活动宝可梦</h2>
+      <h2 id="活动宝可梦">活动宝可梦</h2>
       <p>
         活动举办期间，特殊宝可梦会在宝可梦中心重建完成后的城镇出现，但不会在云岛上出现。在此期间可以收集特别物品，用特别物品可以在宝可梦中心与宝可梦交易并获得活动道具。
       </p>
@@ -27,7 +27,7 @@ const HabitatListPage: FC = () => (
     </section>
 
     <section>
-      <h2>神秘礼物</h2>
+      <h2 id="神秘礼物">神秘礼物</h2>
       <p>
         与<Link href="https://za.xzonn.top/%E8%81%94%E7%BD%91%E6%B4%BB%E5%8A%A8">《传说 Z-A》</Link>
         类似，可以通过序列号或者联网的方式在游戏中领取神秘礼物。
@@ -55,7 +55,7 @@ const HabitatListPage: FC = () => (
     </section>
 
     <section>
-      <h2>官方云岛</h2>
+      <h2 id="官方云岛">官方云岛</h2>
       <p>
         在获得护目镜后，可以通过输入密语进入其他人的云岛参观（需要加入 Nintendo Switch Online
         会员）。在参观时可以用相机拍照，从而利用宝可梦中心的打印机复制道具。

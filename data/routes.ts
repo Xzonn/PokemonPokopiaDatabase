@@ -32,6 +32,12 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
             searchTerms: ["招式一览", "招式强化", "潜水", "电磁飘浮"],
           },
           { path: "/preferences", label: "喜好一览", icon: "栽培" },
+          {
+            path: "/activities",
+            label: "常驻玩法奖励",
+            icon: "带动气氛",
+            searchTerms: ["跳大绳", "大跳绳", "捉迷藏", "集章", "印章卡", "苔卡比兽供奉"],
+          },
         ],
       },
       {
@@ -44,6 +50,12 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
           { path: "/shop-list", label: "商店商品", icon: "交易" },
           { path: "/trades", label: "宝可梦交换", icon: "收藏家" },
           { path: "/appraisals", label: "遗失物鉴定", icon: "鉴定", searchTerms: ["遗失物鉴定与化石"] },
+          {
+            path: "/collectibles",
+            label: "CD 与玩偶",
+            icon: "DJ",
+            searchTerms: ["唱片", "音乐CD", "CD 乐曲", "梦岛玩偶", "玩偶一览"],
+          },
         ],
       },
       {
