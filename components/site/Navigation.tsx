@@ -23,6 +23,7 @@ export const Navigation: FC<INavigationProps> = ({ onClick }) => {
     i: "item-list",
     "item-search": "item-list",
     "best-moments": "photo-styles",
+    buildings: "recipe-list",
   };
   const active = `/${detailSections[section] ?? section}`;
   const menuId = useId();

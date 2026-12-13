@@ -2,6 +2,7 @@
 import { EventData, ItemData } from "@/data";
 import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
 import { BestMoments } from "@/data/best-moment";
+import { Buildings } from "@/data/building";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
@@ -109,6 +110,7 @@ const islands = DreamIslands.flatMap((island) => {
     related={{
       moments,
       placement: ItemPlacements.get(itemId),
+      building: Buildings.find(({ kits, product }) => kits.includes(itemId) || product === itemId),
       interactions: ItemInteractions.get(itemId),
       hardness: ItemHardness.get(itemId),
       sources: RecipeSources.get(itemId),

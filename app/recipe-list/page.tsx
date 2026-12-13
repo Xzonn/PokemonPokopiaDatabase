@@ -119,6 +119,14 @@ function RecipeListPage() {
         >
           返回道具一览
         </Link>
+        <div className="mt-3 text-center">
+          <Link
+            href="/buildings"
+            className="inline-block rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50"
+          >
+            查看建筑与建筑套组 →
+          </Link>
+        </div>
       </GuideIntro>
       <section>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 rounded-xl border border-purple-100 bg-gray-50 p-3">
@@ -176,7 +184,7 @@ function RecipeListPage() {
           </div>
         </section>
       ))}
-      <RelatedGuides paths={["/item-list", "/shop-list", "/water-rewards", "/trades"]} />
+      <RelatedGuides paths={["/item-list", "/buildings", "/shop-list", "/water-rewards"]} />
     </>
   );
 }

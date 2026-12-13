@@ -4,7 +4,7 @@ import { FC, Fragment, useState } from "react";
 import { PokemonTable } from "@/components";
 import { RelatedGuides } from "@/components/site/GuideTable";
 import { PokemonData } from "@/data";
-import { DEFAULT_TITLE } from "@/utils";
+import { DEFAULT_TITLE, Link } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
@@ -28,6 +28,9 @@ const PokemonListPage: FC = () => {
     <Fragment key="pokemon-list">
       <section>
         <h1>宝可梦一览</h1>
+        <div className="text-center text-sm">
+          <Link href="/ranks#图鉴奖励">查看宝可梦登记数量与图鉴完成奖励 →</Link>
+        </div>
       </section>
 
       <section>

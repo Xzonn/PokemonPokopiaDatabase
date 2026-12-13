@@ -70,7 +70,7 @@ export const HOME_NAVIGATIONS: IHomepageNavigation = [
             path: "/ranks",
             label: "等级解锁",
             icon: "town-6",
-            searchTerms: ["环境等级", "训练家等级", "训练家级别", "环境分数"],
+            searchTerms: ["环境等级", "训练家等级", "训练家级别", "环境分数", "图鉴奖励", "图鉴完成", "里程碑"],
           },
           { path: "/event-list", label: "活动一览", icon: "request" },
           { path: "/human-records", label: "人类的记录", icon: "tutorial" },
@@ -153,4 +153,5 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   ...HOME_NAVIGATIONS[0].contents.flatMap((group) => group.contents),
   { path: "/item-search", label: "物品搜索", icon: "稀有物", searchTerms: ["道具搜索", "物品搜索补丁"] },
   { path: "/best-moments", label: "最佳瞬间", icon: "彩绘", searchTerms: ["相框", "拍照条件"] },
+  { path: "/buildings", label: "建筑与建筑套组", icon: "建造", searchTerms: ["建造", "建筑一览", "住宅", "入住"] },
 ];

@@ -6,7 +6,7 @@ import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { LocationDataById } from "@/data/location";
-import { EnvironmentPoints, EnvironmentShop, EnvironmentUnlocks, TrainerRanks } from "@/data/ranks";
+import { DexRewards, EnvironmentPoints, EnvironmentShop, EnvironmentUnlocks, TrainerRanks } from "@/data/ranks";
 import { Link } from "@/utils/components/Link";
 import { TableCommonProps } from "@/utils/consts";
 
@@ -140,6 +140,91 @@ const trainerColumns: TableColumnsType<(typeof TrainerRanks)[number]> = [
   },
 ];
 
+const dexGroups = Map.groupBy(DexRewards, (row) => row.book);
+const dexColumns: TableColumnsType<(typeof DexRewards)[number]> = [
+  {
+    title: "登记条件",
+    width: "26%",
+    render: (_, row) => (
+      <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+        <Tag color="purple">{row.book}</Tag>
+        {row.count > 0 && <strong>{row.count} 种</strong>}
+        {row.condition ? <Tag color="green">{row.condition}</Tag> : null}
+        {row.pokemon.map((name) => (
+          <PokemonLink
+            key={name}
+            name={name}
+          />
+        ))}
+      </div>
+    ),
+  },
+  {
+    title: "图鉴奖励",
+    render: (_, row) =>
+      row.product ? (
+        <div className="grid gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <ItemLink
+              id={row.product}
+              name={ItemDataById[row.product].name}
+            />
+            {row.recipe ? <Link href={`/i/${row.recipe}`}>材料单</Link> : <Tag color="blue">配方</Tag>}
+          </div>
+          {row.patterns.length > 0 && (
+            <>
+              <ItemLink
+                id={1831}
+                name={ItemDataById[1831].name}
+              />
+              <div className="text-xs text-gray-600">获得奖状后与图图犬老师交谈，解锁以下配方</div>
+              {row.patterns.map((id) => (
+                <ItemLink
+                  key={id}
+                  id={id}
+                  name={`${ItemDataById[id].name}（${id === 2742 ? "墙纸" : "方块"}）`}
+                />
+              ))}
+            </>
+          )}
+        </div>
+      ) : row.book === "活动" ? (
+        <span className="text-sm text-gray-500">未发现独立的登记或完成奖励</span>
+      ) : (
+        "—"
+      ),
+  },
+  {
+    title: "挑战奖励",
+    render: (_, row) =>
+      row.challenge ? (
+        <div className="grid gap-1 tabular-nums">
+          <Link
+            className="text-xs"
+            href={`/challenges#challenge-${row.challenge}`}
+          >
+            {row.name}
+          </Link>
+          {row.coins > 0 && (
+            <div>
+              {row.coins === row.cloudCoins
+                ? `${row.coins} 生活币`
+                : `城镇 ${row.coins}、云岛 ${row.cloudCoins} 生活币`}
+            </div>
+          )}
+          {row.prize > 0 && (
+            <ItemLink
+              id={row.prize}
+              name={ItemDataById[row.prize].name}
+            />
+          )}
+        </div>
+      ) : (
+        "—"
+      ),
+  },
+];
+
 function Ranks() {
   const { md } = Grid.useBreakpoint();
   const [region, setRegion] = useState(EnvironmentPoints[0].region);
@@ -147,6 +232,7 @@ function Ranks() {
   const [query, setQuery] = useState("");
   const [random, setRandom] = useState<string>();
   const [page, setPage] = useState(1);
+  const [book, setBook] = useState<string>();
   const findRegion = useEffectEvent(() => {
     const anchor = decodeURI(window.location.hash.slice(1));
     if (!EnvironmentPoints.some((place) => place.region === anchor)) return;
@@ -193,6 +279,7 @@ function Ranks() {
           <Link href="#训练家等级">训练家等级</Link>
           <Link href="#环境等级">各地环境等级</Link>
           <Link href="#商店解锁">商店解锁</Link>
+          <Link href="#图鉴奖励">图鉴奖励</Link>
         </div>
       </GuideIntro>
       <section>
@@ -357,6 +444,46 @@ function Ranks() {
           />
           <div className="mt-3">
             <Link href="/shop-list">查看全部商店商品 →</Link>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2
+          id="图鉴奖励"
+          className="scroll-mt-24"
+        >
+          宝可梦图鉴奖励
+        </h2>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-purple-100 bg-gray-50 p-3">
+            <Select
+              aria-label="宝可梦图鉴"
+              placeholder="全部图鉴"
+              className="w-full sm:w-40"
+              options={Array.from(dexGroups.keys(), (value) => ({ value }))}
+              value={book}
+              allowClear
+              onChange={setBook}
+            />
+            <div className="min-w-48 flex-1 text-sm text-gray-600">
+              登记指定数量或集齐同组宝可梦可解锁配方。“寻找宝可梦吧！”的奖励需另行报告挑战，点击挑战名称可查看条件。
+            </div>
+          </div>
+          <Table
+            {...TableCommonProps}
+            className="guide-data-table"
+            rowKey={(row) => `${row.book}-${row.count || row.product}`}
+            columns={dexColumns}
+            dataSource={book ? dexGroups.get(book) : Array.from(dexGroups.values()).flat()}
+            pagination={GuidePagination}
+          />
+          <div className="mt-3 text-sm">
+            完成云岛图鉴还可获得
+            <ItemLink
+              id={93}
+              name={ItemDataById[93].name}
+            />
+            。
           </div>
         </div>
       </section>

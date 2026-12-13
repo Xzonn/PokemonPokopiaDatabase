@@ -5,6 +5,7 @@ import { FC } from "react";
 
 import { HabitatData, ItemDataById, PokemonDataById } from "@/data";
 import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
+import type { Building } from "@/data/building";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
 import type { ItemInteractions } from "@/data/item-interaction";
@@ -147,6 +148,7 @@ interface IProps {
     placement?: ReturnType<typeof ItemPlacements.get>;
     interactions?: ReturnType<typeof ItemInteractions.get>;
     hardness?: ReturnType<typeof ItemHardness.get>;
+    building?: Building;
     sources?: ReturnType<typeof RecipeSources.get>;
     water: string[];
     gifts: (Pick<(typeof FriendshipGifts)[number]["rewards"][number], "level" | "points" | "count"> & {
@@ -261,6 +263,37 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               ))}
             </div>
           ))}
+        </div>
+      ),
+    });
+  }
+  const { building } = related;
+  if (building) {
+    const isProduct = building.product === item.id;
+    const links = isProduct ? building.kits : building.product ? [building.product] : [];
+    descriptions.push({
+      key: "building",
+      label: "建造",
+      children: (
+        <div className="grid gap-1 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link href={`/buildings#building-${building.id}`}>{building.name}的建造条件 →</Link>
+            <span>{building.duration}</span>
+            <span>需要 {building.total} 只宝可梦</span>
+            {building.residents > 0 && <span>可入住 {building.residents} 只</span>}
+          </div>
+          {links.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{isProduct ? "套组" : "成品"}</span>
+              {links.map((id) => (
+                <ItemLink
+                  key={id}
+                  id={id}
+                  name={ItemDataById[id].name}
+                />
+              ))}
+            </div>
+          )}
         </div>
       ),
     });
