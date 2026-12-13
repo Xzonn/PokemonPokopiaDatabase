@@ -3,13 +3,15 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
+import { HumanRecords } from "@/data/human-record";
 import { ItemDataById } from "@/data/item";
 import { RecipeBooks } from "@/data/recipe-book";
-import { WaterCollection, WaterRewards } from "@/data/water-reward";
+import { SeabedFlowers, WaterCollection, WaterCrops, WaterRewards } from "@/data/water-reward";
 import { Link, TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
+const maps = HumanRecords.filter((record) => record.category === 13);
 const places = [...new Set(WaterRewards.map((row) => row.place))];
 const areas = [...new Set(WaterRewards.flatMap((row) => row.areas))];
 const candidates = WaterCollection.filter((row) => !row.probability);
@@ -50,6 +52,10 @@ function WaterRewardsPage() {
     <>
       <GuideIntro title="水面闪光与海中漩涡">
         选择拾取地点和游戏进度，查看每次拾取的获得概率。初始按已开放全部区域、满足全部条件、尚未学会材料单计算。
+        <div className="mt-2 flex flex-wrap justify-center gap-4">
+          <Link href="/water-rewards#藏宝图">藏宝图与寻宝</Link>
+          <Link href="/water-rewards#水中栽培">水中栽培</Link>
+        </div>
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl space-y-3">
@@ -209,6 +215,137 @@ function WaterRewardsPage() {
               },
             ]}
           />
+        </div>
+      </section>
+      <section>
+        <h2
+          id="藏宝图"
+          className="scroll-mt-24"
+        >
+          藏宝图
+        </h2>
+        <div className="mx-auto max-w-6xl space-y-3 text-sm leading-relaxed">
+          <div>
+            在<Link href="/location-list#冒泡泡海底的城镇">冒泡泡海底的城镇</Link>
+            打碎发光的地面时，有机会获得藏宝图。打开“收藏（冒泡泡）”中的
+            <Link href="/human-records">人类的记录</Link>即可查看地图。
+          </div>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+            {maps.map(({ item }) => (
+              <div
+                className="guide-tile"
+                key={item}
+              >
+                <ItemLink
+                  id={item}
+                  name={ItemDataById[item].name}
+                />
+              </div>
+            ))}
+          </div>
+          <div>
+            前往地图标记的地方，手持
+            <ItemLink name="探宝器" />
+            与擅长
+            <Link href="/specialties#找东西">找东西</Link>的宝可梦对话，按它提示的方向寻找埋藏的宝物。
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Tag color="purple">每日挑战</Tag>
+            <Link href="/challenges#challenge-728">挖掘宝物吧！</Link>
+            <span className="tabular-nums">寻宝 1 次，可领取 200 生活币。</span>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2
+          id="水中栽培"
+          className="scroll-mt-24"
+        >
+          水中栽培
+        </h2>
+        <div className="mx-auto max-w-6xl space-y-3 text-sm leading-relaxed">
+          <div>
+            普通作物在水中需要泡沫才能生长。让擅长<Link href="/specialties#滋润">滋润</Link>
+            的宝可梦同行，在植物前停留，它就会帮忙加上泡沫。它在闲暇时也会照料附近的水中植物。还可以在作物旁放置
+            <ItemLink name="泡泡机" />
+            并接通电源。
+          </div>
+          <div>
+            完成太阳珊瑚的心愿<Link href="/wishes#wish-36">“培育田里的植物吧！”</Link>可获得
+            <ItemLink
+              name="西瓜的种子"
+              count={3}
+            />
+            。
+          </div>
+          <Table<(typeof WaterCrops)[number]>
+            {...TableCommonProps}
+            className="guide-data-table"
+            scroll={undefined}
+            sticky={false}
+            rowKey="seed"
+            dataSource={WaterCrops}
+            pagination={false}
+            columns={[
+              {
+                title: "种子",
+                width: "34.5%",
+                render: (_, row) => <ItemLink name={ItemDataById[row.seed].name} />,
+              },
+              {
+                title: "生长过程",
+                render: (_, row) => (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {row.stages.map((id, index) => (
+                      <div
+                        key={id}
+                        className="flex items-center gap-1"
+                      >
+                        <span className="text-gray-500">{index + 1}.</span>
+                        <ItemLink
+                          id={id}
+                          name={ItemDataById[id].name}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ),
+              },
+              {
+                title: "收获",
+                width: "23%",
+                render: (_, row) => <ItemLink name={ItemDataById[row.harvest].name} />,
+              },
+            ]}
+          />
+          <h3>海底植物</h3>
+          <div>
+            <ItemLink
+              id={512}
+              name="海葡萄的茎"
+            />
+            能在水中结出
+            <ItemLink name="海葡萄" />
+            。海底的花可以种在海底或地上。
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {SeabedFlowers.map(({ seed, flower }) => (
+              <div
+                className="guide-tile flex items-center gap-2"
+                key={seed}
+              >
+                <ItemLink
+                  id={seed}
+                  name={ItemDataById[seed].name}
+                />
+                →
+                <ItemLink
+                  id={flower}
+                  name={ItemDataById[flower].name}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
       <RelatedGuides paths={["/recipe-list", "/appraisals", "/dream-islands", "/item-list"]} />

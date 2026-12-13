@@ -1,11 +1,11 @@
-import { Card, Descriptions, Empty, Input, Select, Tag } from "antd";
+import { Descriptions, Input, Select, Table, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, PhotoGuideLinks, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideIntro, GuidePagination, PhotoGuideLinks, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import raw from "@/data/photo-style.txt?raw";
-import { Link, PhotoIcon, parseTSV } from "@/utils";
+import { Link, PhotoIcon, TableCommonProps, parseTSV } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
@@ -24,6 +24,8 @@ const groups = [
   "饰品（额头）",
   "饰品（臀部）",
   "套装",
+  "发型",
+  "发色",
 ];
 const styles = ["帅气", "美丽", "可爱", "聪明", "强壮"];
 const styleColors: Record<string, string> = {
@@ -54,6 +56,13 @@ const scoring = [
     rule: "在舞台上查看打分范围，将道具布置在范围内。可从舞台相机标志固定机位拍摄，重拍时可继承照片装饰。",
   },
 ];
+const sources = (value: string) =>
+  value
+    ? value.split("|").map((part) => {
+        const [label, href] = part.split(",");
+        return { label, href };
+      })
+    : [];
 const entries = parseTSV(raw, (row) => ({
   id: Number(row["编号"]),
   group: Number(row["类别"]),
@@ -68,25 +77,63 @@ const entries = parseTSV(raw, (row) => ({
       })
     : [],
   parts: row["部件"] ? row["部件"].split("|") : [],
-}));
+  sources: sources(row["获取方式"]),
+  accessories: sources(row["饰品获取"]),
+})).sort((a, b) => Number(!a.icon) - Number(!b.icon));
+type PhotoEntry = (typeof entries)[number];
 const byPart = new Map(entries.map((entry) => [`${entry.group},${entry.id}`, entry]));
-const matchesStyle = (entry: (typeof entries)[number], style: string) =>
+const matchesStyle = (entry: PhotoEntry, style: string) =>
   entry.styles.includes(style) || entry.colors.some((color) => color.style === style);
+
+function Acquisition({ entry }: { entry: PhotoEntry }) {
+  if (!entry.sources.length && !entry.accessories.length) return "—";
+  return (
+    <div className="space-y-1">
+      {entry.sources.map(({ label, href }) =>
+        href ? (
+          <Link
+            key={href}
+            href={href}
+          >
+            {label}
+          </Link>
+        ) : (
+          <div key={label}>{label}</div>
+        ),
+      )}
+      {entry.accessories.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Tag className="m-0">饰品道具</Tag>
+          {entry.accessories.map(({ label, href }) => (
+            <Link
+              key={href}
+              href={href}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function PhotoStyles() {
   const [group, setGroup] = useState(0);
   const [style, setStyle] = useState<string>();
   const [query, setQuery] = useState("");
+  const keyword = query.trim().toLowerCase();
   const matches = entries.filter(
     (entry) =>
       entry.group === group &&
-      entry.name.includes(query.trim()) &&
+      (entry.name.toLowerCase().includes(keyword) ||
+        [...entry.sources, ...entry.accessories].some(({ label }) => label.toLowerCase().includes(keyword))) &&
       (!style || matchesStyle(entry, style) || entry.parts.some((part) => matchesStyle(byPart.get(part)!, style))),
   );
   return (
     <>
       <GuideIntro title="拍照风格">
-        用下方筛选器查看相框、贴纸、姿势、表情和装扮。乐陶陶的靓照还会按当下潮流评定舞台布置与模特饰品。
+        按类别查找相框、贴纸、姿势、表情、发型、发色和装扮，查看获取方式与对应风格。
         <div className="mt-2">
           <Link href="/trends">查看潮流道具、模特和奖励 →</Link>
         </div>
@@ -155,7 +202,10 @@ function PhotoStyles() {
               aria-label="类别"
               className="min-w-36"
               value={group}
-              onChange={setGroup}
+              onChange={(value) => {
+                setGroup(value);
+                if (value >= 14) setStyle(undefined);
+              }}
               options={groups.map((label, value) => ({ label, value }))}
             />
             <Select
@@ -163,62 +213,71 @@ function PhotoStyles() {
               className="min-w-32"
               allowClear
               placeholder="全部风格"
+              disabled={group >= 14}
               value={style}
               onChange={setStyle}
               options={styles.map((value) => ({ value }))}
             />
             <Input
-              aria-label="搜索名称"
+              aria-label="搜索名称或获取方式"
               className="max-w-60"
-              placeholder="名称"
+              placeholder="名称或获取方式"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               allowClear
             />
             <Tag color="purple">{matches.length} 项</Tag>
           </div>
-          {matches.length === 0 && (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="没有符合条件的搭配"
-            />
+          {group >= 7 && group <= 12 && (
+            <div className="mb-3 text-sm text-gray-600">
+              百变怪可以在镜子前变身为佩戴饰品的模样，无需持有实物。标有“饰品道具”的途径可获得给宝可梦佩戴的饰品。
+            </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {matches.map((entry) => (
-              <Card
-                key={entry.id}
-                size="small"
-                className="h-full border-gray-200 bg-white transition-shadow hover:shadow-md"
-              >
-                <div className="flex items-start gap-3">
-                  {entry.icon > 0 && (
-                    <PhotoIcon
-                      icon={entry.icon}
-                      size={64}
-                    />
-                  )}
-                  <div className="min-w-0">
-                    <strong>{entry.item ? <Link href={`/i/${entry.item}`}>{entry.name}</Link> : entry.name}</strong>
-                    {entry.styles.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {entry.styles.map((style) => (
-                          <Tag
-                            className="m-0"
-                            key={style}
-                            color={styleColors[style]}
-                          >
-                            {style}
-                          </Tag>
-                        ))}
-                      </div>
+          <Table<PhotoEntry>
+            {...TableCommonProps}
+            className="guide-data-table"
+            scroll={undefined}
+            rowKey="id"
+            dataSource={matches}
+            pagination={GuidePagination}
+            columns={[
+              {
+                title: groups[group],
+                render: (_, entry) => (
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+                    {entry.icon > 0 && (
+                      <PhotoIcon
+                        icon={entry.icon}
+                        size={52}
+                      />
                     )}
-                    {entry.item > 0 && ItemDataById[entry.item].name !== entry.name && (
-                      <div className="mt-1 text-sm text-gray-600">{ItemDataById[entry.item].name}</div>
-                    )}
+                    <div className="min-w-0">
+                      <strong>{entry.item ? <Link href={`/i/${entry.item}`}>{entry.name}</Link> : entry.name}</strong>
+                      {entry.styles.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {entry.styles.map((style) => (
+                            <Tag
+                              className="m-0"
+                              key={style}
+                              color={styleColors[style]}
+                            >
+                              {style}
+                            </Tag>
+                          ))}
+                        </div>
+                      )}
+                      {entry.item > 0 && ItemDataById[entry.item].name !== entry.name && (
+                        <div className="mt-1 text-sm text-gray-600">{ItemDataById[entry.item].name}</div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                {(entry.colors.length > 0 || entry.parts.length > 0) && (
-                  <div className="mt-3 grid gap-2 border-t border-gray-100 pt-3 text-sm">
+                ),
+              },
+              {
+                title: group === 13 ? "套装部件" : "颜色与风格",
+                hidden: group !== 13 && !matches.some((entry) => entry.colors.length),
+                render: (_, entry) => (
+                  <div className="grid gap-2 text-sm">
                     {entry.colors.map((color) => (
                       <div
                         key={color.style}
@@ -238,18 +297,23 @@ function PhotoStyles() {
                       return (
                         <div
                           key={part}
-                          className="flex items-start gap-2"
+                          className="flex flex-wrap items-start gap-2"
                         >
                           <Tag className="m-0">{groups[piece.group]}</Tag>
                           <span className="text-gray-600">{piece.name}</span>
                         </div>
                       );
                     })}
+                    {!entry.parts.length && !entry.colors.length && "—"}
                   </div>
-                )}
-              </Card>
-            ))}
-          </div>
+                ),
+              },
+              {
+                title: group === 3 ? "关联姿势" : "获取方式",
+                render: (_, entry) => <Acquisition entry={entry} />,
+              },
+            ]}
+          />
         </div>
       </section>
       <RelatedGuides paths={["/trends", "/best-moments", "/friendship-gifts", "/human-records"]} />
