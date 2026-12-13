@@ -94,6 +94,16 @@ const getDescriptions = (pokemon: Pokemon): NonNullable<DescriptionsProps["items
     children: pokemon.environment && <Link href={`/preferences/${pokemon.environment}`}>{pokemon.environment}</Link>,
   },
   {
+    key: "likedFlavor",
+    label: "喜欢的味道",
+    children: pokemon.likedFlavor ? <Link href={`/preferences/${pokemon.flavorTag}`}>{pokemon.likedFlavor}</Link> : "—",
+  },
+  {
+    key: "dislikedFlavor",
+    label: "不喜欢的味道",
+    children: pokemon.dislikedFlavor || "—",
+  },
+  {
     key: "habitats",
     label: "栖息地",
     children:
@@ -321,10 +331,8 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
         </p>
         <p>
           它喜欢{pokemon.environment}的环境
-          {pokemon.favorites.length > 1
-            ? `，以及${pokemon.favorites.slice(0, 5).join("、")}物品和口味为“${pokemon.favorites[5][0]}”的食物`
-            : null}
-          。
+          {pokemon.favorites.length > 0 && `，以及${pokemon.favorites.join("、")}物品`}
+          {pokemon.likedFlavor ? `和${pokemon.likedFlavor}食物` : null}。
         </p>
       </section>
 
@@ -360,6 +368,10 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
           >
             友好度礼物
           </h2>
+          <div className="mb-3 text-sm text-gray-600">
+            <Link href="/friendship-gifts#random-gifts">随机礼物</Link>
+            {id === "192-1" ? "使用藏饱栗厨专属礼物组。" : "根据送礼地点，从普通地区或云岛的礼物中抽取。"}
+          </div>
           <Table<(typeof rewards)[number]>
             {...TableCommonProps}
             className="guide-data-table"

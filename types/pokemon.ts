@@ -76,6 +76,9 @@ export interface Pokemon {
   habitats: number[];
   environment: string;
   favorites: string[];
+  flavorTag: string;
+  likedFlavor: string;
+  dislikedFlavor: string;
   category: string;
   description: string;
   height: string;
