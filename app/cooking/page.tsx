@@ -22,7 +22,7 @@ const flavorColors: Record<string, string> = {
   涩涩的: "purple",
   味道普通的: "default",
 };
-const dishes = Cooking.map(({ id, tool, flavor }) => {
+const dishes = Cooking.map(({ id, tool, flavor, boost }) => {
   const preparations = recipes.get(id)!;
   const ingredients = [
     ...new Set(
@@ -30,7 +30,7 @@ const dishes = Cooking.map(({ id, tool, flavor }) => {
     ),
   ];
   const skills = preparations.map(({ cooking }) => cooking!.skill).filter(Boolean);
-  return { id, tool, flavor, dish: ItemDataById[id], preparations, ingredients, skills };
+  return { id, tool, flavor, boost, dish: ItemDataById[id], preparations, ingredients, skills };
 });
 const tools = [...new Set(dishes.map(({ tool }) => tool))];
 const flavors = [...new Set(dishes.map(({ flavor }) => flavor))];
@@ -100,7 +100,9 @@ function CookingPage() {
     (row) =>
       (tool === undefined || tool === row.tool) &&
       (!flavor || flavor === row.flavor) &&
-      [row.dish.name, ...row.ingredients, ...row.skills].some((name) => name.toLowerCase().includes(keyword)),
+      [row.dish.name, row.boost, ...row.ingredients, ...row.skills].some((name) =>
+        name.toLowerCase().includes(keyword),
+      ),
   );
 
   return (
@@ -112,8 +114,8 @@ function CookingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
             <Input
-              aria-label="搜索料理、食材或特长"
-              placeholder="搜索料理、食材或特长"
+              aria-label="搜索料理、食材、特长或招式"
+              placeholder="搜索料理、食材、特长或招式"
               className="w-full sm:max-w-64"
               allowClear
               value={query}

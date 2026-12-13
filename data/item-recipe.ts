@@ -7,6 +7,7 @@ export const Cooking = parseTSV(cookingText, (row) => ({
   id: Number(row["道具编号"]),
   tool: Number(row["厨具"]),
   flavor: row["口味"],
+  boost: row["强化效果"],
   preparations: row["配方"].split("|").map((value) => {
     const [recipe, priority, skill] = value.split(",");
     return { recipe: Number(recipe), priority: Number(priority), skill };

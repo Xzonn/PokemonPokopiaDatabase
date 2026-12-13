@@ -5,6 +5,7 @@ import { ItemLink } from "@/components/item";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemData, ItemDataById } from "@/data/item";
 import { ItemCollectionBooks, ItemSearchBlocks } from "@/data/item-collection";
+import { ItemInteractions } from "@/data/item-interaction";
 import { Link, TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
@@ -22,6 +23,7 @@ function ItemList() {
   const [book, setBook] = useState("全部收藏");
   const [category, setCategory] = useState<string>();
   const [status, setStatus] = useState<string>();
+  const [interaction, setInteraction] = useState<string>();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const entries =
@@ -32,6 +34,10 @@ function ItemList() {
     (item) =>
       (!category || category === item.category) &&
       (!status || item.searchable === (status === "supported")) &&
+      (!interaction ||
+        ItemInteractions.get(item.id)?.some(
+          ({ label, effects }) => label === interaction || effects.includes(interaction),
+        )) &&
       (!keyword ||
         [item.name, item.japanese, item.english, String(item.id)].some((name) => name.toLowerCase().includes(keyword))),
   );
@@ -92,11 +98,31 @@ function ItemList() {
                 setPage(1);
               }}
             />
+            <Select
+              aria-label="互动属性"
+              className="min-w-0 sm:w-40"
+              placeholder="互动属性"
+              allowClear
+              value={interaction}
+              options={[
+                { value: "可直接通电" },
+                { value: "其他用电设施" },
+                { value: "发电设备" },
+                { value: "输电与充电设备" },
+                { value: "点火方式", label: "可点火" },
+                { value: "环境影响" },
+                { value: "佩戴部位", label: "饰品" },
+              ]}
+              onChange={(value) => {
+                setInteraction(value);
+                setPage(1);
+              }}
+            />
             <Input
               aria-label="搜索道具"
               placeholder="名称或编号"
               allowClear
-              className="min-w-0 sm:max-w-72"
+              className="col-span-2 min-w-0 sm:max-w-72"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);

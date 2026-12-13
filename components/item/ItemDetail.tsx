@@ -7,7 +7,8 @@ import { HabitatData, ItemDataById, PokemonDataById } from "@/data";
 import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
-import type { ItemPlacements } from "@/data/item-placement";
+import type { ItemInteractions } from "@/data/item-interaction";
+import type { ItemHardness, ItemPlacements } from "@/data/item-placement";
 import { RecipeBooks } from "@/data/recipe-book";
 import type { RecipeSources } from "@/data/recipe-source";
 import type { ShopStock } from "@/data/shop";
@@ -22,6 +23,13 @@ import { RecordUnlocks } from "./RecordUnlocks";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { percent } from "../site/GuideTable";
+
+const interactionColors: Record<string, string> = {
+  佩戴部位: "purple",
+  环境影响: "cyan",
+  电力属性: "gold",
+  点火方式: "volcano",
+};
 
 const getDescriptions = (item: Item): NonNullable<DescriptionsProps["items"]> => [
   {
@@ -137,6 +145,8 @@ interface IProps {
     trades: (Pick<(typeof TradeItems)[number], "type" | "count"> & { conditions: string[] })[];
     moments: { id: number; name: string }[];
     placement?: ReturnType<typeof ItemPlacements.get>;
+    interactions?: ReturnType<typeof ItemInteractions.get>;
+    hardness?: ReturnType<typeof ItemHardness.get>;
     sources?: ReturnType<typeof RecipeSources.get>;
     water: string[];
     gifts: (Pick<(typeof FriendshipGifts)[number]["rewards"][number], "level" | "points" | "count"> & {
@@ -191,7 +201,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
   } = related;
   const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === item.id));
   const descriptions = getDescriptions(item);
-  const { placement, moments, sources, water } = related;
+  const { placement, interactions, hardness, moments, sources, water } = related;
   if (placement) {
     descriptions.push({
       key: "placement",
@@ -204,6 +214,53 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           {!!placement.colors && <span>可上色部位：{placement.colors}</span>}
           {!!placement.patterns && <span>可彩绘部位：{placement.patterns}</span>}
           {!!placement.linking && <Tag color="purple">可调整拼接方式</Tag>}
+        </div>
+      ),
+    });
+  }
+  for (const { label, effects } of interactions ?? []) {
+    descriptions.push({
+      key: label,
+      label,
+      children: (
+        <div className="flex flex-wrap items-center gap-1">
+          {effects.map((effect) => (
+            <Tag
+              key={effect}
+              color={interactionColors[label]}
+              className="m-0 tabular-nums"
+            >
+              {effect}
+            </Tag>
+          ))}
+        </div>
+      ),
+    });
+  }
+  if (hardness) {
+    descriptions.push({
+      key: "hardness",
+      label: "破坏硬度",
+      children: (
+        <div className="space-y-2">
+          {hardness.map(({ durability, rockSmash, cut }, index) => (
+            <div
+              key={index}
+              className="flex flex-wrap items-center gap-1"
+            >
+              {hardness.length > 1 && <strong>{index ? "其他场景形态" : "默认"}</strong>}
+              <span className="mr-1 tabular-nums">耐久值 {durability}</span>
+              {Object.entries({ 碎岩: rockSmash, 居合劈: cut }).map(([move, level]) => (
+                <Tag
+                  key={move}
+                  className="m-0"
+                  color={level === "无法破坏" ? "default" : level === "普通" ? "green" : "orange"}
+                >
+                  {move}：{level}
+                </Tag>
+              ))}
+            </div>
+          ))}
         </div>
       ),
     });

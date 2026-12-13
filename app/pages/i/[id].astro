@@ -6,7 +6,8 @@ import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
 import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection";
-import { ItemPlacements } from "@/data/item-placement";
+import { ItemInteractions } from "@/data/item-interaction";
+import { ItemHardness, ItemPlacements } from "@/data/item-placement";
 import { PokemonGifts } from "@/data/pokemon-gift";
 import { RecipeSources } from "@/data/recipe-source";
 import { ShopStock } from "@/data/shop";
@@ -108,6 +109,8 @@ const islands = DreamIslands.flatMap((island) => {
     related={{
       moments,
       placement: ItemPlacements.get(itemId),
+      interactions: ItemInteractions.get(itemId),
+      hardness: ItemHardness.get(itemId),
       sources: RecipeSources.get(itemId),
       water,
       donors,
