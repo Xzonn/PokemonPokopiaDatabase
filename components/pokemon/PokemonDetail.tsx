@@ -1,6 +1,6 @@
 "use client";
 
-import { Descriptions, DescriptionsProps, Table } from "antd";
+import { Descriptions, DescriptionsProps, Table, Tag } from "antd";
 import { FC, Fragment } from "react";
 
 import { EventData, HabitatDataById, ItemDataById } from "@/data";
@@ -146,6 +146,7 @@ interface IProps {
   moments: { id: number; name: string }[];
   gift?: number;
   offers: typeof PokemonTrades;
+  traits: { recommended: string[]; inviteOnly: string[] };
   rewards?: (typeof FriendshipGifts)[number]["rewards"];
 }
 
@@ -158,7 +159,17 @@ function scrollToDetailAnchor(anchor: HTMLElement | null) {
   });
 }
 
-export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meetings, speech, moments, offers }) => {
+export const PokemonDetail: FC<IProps> = ({
+  pokemon,
+  cries,
+  gift,
+  rewards,
+  meetings,
+  speech,
+  moments,
+  offers,
+  traits,
+}) => {
   const knownHabitats = pokemon.habitats;
   const fullName = getPokemonFullName(pokemon);
   const locations = [
@@ -179,6 +190,40 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
       key: "pronouns",
       label: "人称",
       children: `自称“${speech.self}”，称呼玩家为“${speech.other}”`,
+    });
+  }
+
+  if (traits.recommended.length || traits.inviteOnly.length) {
+    const groups = [
+      { label: "可推荐", color: "purple", names: traits.recommended },
+      { label: "仅可直接邀请", color: "cyan", names: traits.inviteOnly },
+    ];
+    descriptions.push({
+      key: "trend-traits",
+      label: "潮流模特特征",
+      span: 2,
+      children: (
+        <div className="grid gap-1">
+          {groups.map(({ label, color, names }) =>
+            names.length ? (
+              <div
+                key={label}
+                className="flex flex-wrap items-center gap-x-2 gap-y-1"
+              >
+                <Tag color={color}>{label}</Tag>
+                {names.map((name) => (
+                  <Link
+                    key={name}
+                    href={`/trends?trait=${name}#潮流模特`}
+                  >
+                    {name}
+                  </Link>
+                ))}
+              </div>
+            ) : null,
+          )}
+        </div>
+      ),
     });
   }
 

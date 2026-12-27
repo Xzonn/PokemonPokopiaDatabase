@@ -1,5 +1,5 @@
-import { Input, Select, Table, type TableColumnsType, Tag } from "antd";
-import { useState } from "react";
+import { Input, Pagination, Select, Table, type TableColumnsType, Tag } from "antd";
+import { useEffect, useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
@@ -11,9 +11,20 @@ import {
   useAnchoredPagination,
 } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
-import { TrendItems, TrendModels, TrendPatterns, TrendRewards, TrendStyleColors, TrendStyles } from "@/data/trend";
+import { PokemonDataById } from "@/data/pokemon";
+import {
+  TrendItems,
+  TrendModels,
+  TrendPatterns,
+  TrendRewards,
+  TrendStyleColors,
+  TrendStyles,
+  TrendTraits,
+  TrendWallpapers,
+} from "@/data/trend";
 import { Link } from "@/utils/components/Link";
-import { TableCommonProps } from "@/utils/consts";
+import { PaginationConfig, TableCommonProps } from "@/utils/consts";
+import { getPokemonFullName } from "@/utils/pokemon";
 
 import { withPageTheme } from "../layout";
 
@@ -21,6 +32,7 @@ type TrendStyle = (typeof TrendStyles)[number];
 type TrendItem = (typeof TrendItems)[number];
 
 const styleOptions = TrendStyles.map((value) => ({ value }));
+const traitOptions = TrendTraits.map(({ name }) => ({ value: name }));
 const entries = TrendItems.map((row) => ({
   ...row,
   name: ItemDataById[row.item].name,
@@ -194,6 +206,60 @@ function TrendItemTable() {
   );
 }
 
+function WallpaperTable() {
+  const [style, setStyle] = useState<TrendStyle>();
+  const { pagination, resetPage } = useAnchoredPagination(
+    (anchor) => TrendWallpapers.findIndex(({ item }) => anchor === `wallpaper-${item}`),
+    () => setStyle(undefined),
+  );
+  const matches = TrendWallpapers.filter(({ styles }) => !style || styles.includes(style));
+
+  return (
+    <section>
+      <h2 id="墙纸风格">墙纸风格</h2>
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Select
+            aria-label="墙纸风格"
+            className="w-40"
+            placeholder="全部风格"
+            value={style}
+            allowClear
+            options={styleOptions}
+            onChange={(value) => {
+              setStyle(value);
+              resetPage();
+            }}
+          />
+          <Tag color="purple">{matches.length} 款墙纸</Tag>
+        </div>
+        <Table
+          {...TableCommonProps}
+          className="guide-data-table"
+          scroll={{ x: 320 }}
+          rowKey="item"
+          onRow={({ item }) => ({ id: `wallpaper-${item}`, className: "scroll-mt-24" })}
+          dataSource={matches}
+          pagination={pagination || GuidePagination}
+          columns={[
+            {
+              title: "墙纸",
+              width: "44%",
+              render: (_, { item }) => (
+                <ItemLink
+                  id={item}
+                  name={ItemDataById[item].name}
+                />
+              ),
+            },
+            { title: "固定符合", render: (_, { styles }) => <StyleTags styles={styles} /> },
+          ]}
+        />
+      </div>
+    </section>
+  );
+}
+
 function PatternCatalogue() {
   const [style, setStyle] = useState<TrendStyle>();
   const matches = TrendPatterns.filter(({ styles }) => !style || styles.includes(style));
@@ -329,7 +395,49 @@ function TrendRewardTable() {
   );
 }
 
+function ModelGroup({ ids, inviteOnly = false }: { ids: string[]; inviteOnly?: boolean }) {
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState<number>(PaginationConfig.defaultPageSize);
+  return (
+    <div className="my-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Tag color={inviteOnly ? "cyan" : "purple"}>{inviteOnly ? "仅可直接邀请" : "可推荐"}</Tag>
+        <span className="text-sm text-gray-600 tabular-nums">{ids.length} 只</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-6">
+        {ids.slice((page - 1) * size, page * size).map((id) => (
+          <div
+            key={id}
+            className="guide-tile flex items-center px-2 py-1.5"
+          >
+            <PokemonLink name={getPokemonFullName(PokemonDataById[id])} />
+          </div>
+        ))}
+      </div>
+      {ids.length > PaginationConfig.defaultPageSize && (
+        <Pagination
+          {...GuidePagination}
+          className="mt-3 flex-wrap justify-end"
+          current={page}
+          pageSize={size}
+          total={ids.length}
+          onChange={(current, pageSize) => {
+            setPage(current);
+            setSize(pageSize);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 function Trends() {
+  const [traitName, setTraitName] = useState("红色");
+  useEffect(() => {
+    const name = new URLSearchParams(window.location.search).get("trait");
+    if (name && TrendTraits.some((trait) => trait.name === name)) setTraitName(name);
+  }, []);
+  const selected = TrendTraits.find((trait) => trait.name === traitName)!;
   return (
     <>
       <GuideIntro title="潮流与靓照">
@@ -337,7 +445,10 @@ function Trends() {
         每周五有新的潮流供选择，也可以保留当前潮流。特别潮流期间，所有玩家可以选择同一主题并获得额外奖励。
         <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
           <Link href="/photo-styles#风格得分">靓照评分与装扮</Link>
+          <Link href="#潮流模特">模特特征</Link>
+          <Link href="#特别潮流">特别潮流</Link>
           <Link href="#潮流道具">潮流道具</Link>
+          <Link href="#墙纸风格">墙纸风格</Link>
           <Link href="#靓照奖励">靓照奖励</Link>
           <Link href="/trades#alcremie">饰品交换</Link>
         </div>
@@ -346,8 +457,34 @@ function Trends() {
         <h2 id="潮流模特">潮流模特</h2>
         <div className="mx-auto max-w-5xl">
           <div className="mb-3 text-sm text-gray-600">
-            同一风格可搭配不同的模特条件。查看当前潮流后，按舞台提示邀请符合特征的宝可梦。
+            普通潮流根据当地宝可梦生成条件，特别潮流使用预设组合。可推荐的宝可梦能参与条件生成，也可以直接邀请。
+            实际推荐还受所在区域、角色状态和距离影响。
+            仅可直接邀请的宝可梦不会出现在常规推荐中，例如选择蓝色时仍可邀请喷火龙。
           </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
+            <Select
+              aria-label="模特特征"
+              className="w-full sm:w-52"
+              showSearch
+              value={traitName}
+              options={traitOptions}
+              onChange={setTraitName}
+            />
+            <Tag color="purple">共 {selected.recommended.length + selected.inviteOnly.length} 只</Tag>
+          </div>
+          <div key={traitName}>
+            <ModelGroup ids={selected.recommended} />
+            <ModelGroup
+              ids={selected.inviteOnly}
+              inviteOnly
+            />
+          </div>
+          <h3
+            id="特别潮流"
+            className="scroll-mt-24"
+          >
+            特别潮流预设组合
+          </h3>
           <Table<(typeof TrendModels)[number]>
             {...TableCommonProps}
             className="guide-data-table"
@@ -366,7 +503,18 @@ function Trends() {
                         key={name}
                         className="rounded-md border border-gray-200 px-2 py-1.5"
                       >
-                        <div className="text-xs text-gray-600">{trait || "不限特征"}</div>
+                        <div className="text-xs text-gray-600">
+                          {trait ? (
+                            <Link
+                              href="#潮流模特"
+                              onClick={() => setTraitName(trait)}
+                            >
+                              {trait}
+                            </Link>
+                          ) : (
+                            "不限特征"
+                          )}
+                        </div>
                         <PokemonLink name={name} />
                       </div>
                     ))}
@@ -378,6 +526,7 @@ function Trends() {
         </div>
       </section>
       <TrendItemTable />
+      <WallpaperTable />
       <PatternCatalogue />
       <TrendRewardTable />
       <RelatedGuides paths={["/photo-styles", "/trades", "/item-list", "/friendship-gifts"]} />

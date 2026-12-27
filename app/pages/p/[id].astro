@@ -9,6 +9,7 @@ import { PokemonGifts } from "@/data/pokemon-gift";
 import meetingText from "@/data/pokemon-meeting.txt?raw";
 import speechText from "@/data/pokemon-speech.txt?raw";
 import { PokemonTrades } from "@/data/pokemon-trade";
+import { TrendTraits } from "@/data/trend";
 import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
 import Layout from "../../Layout.astro";
@@ -59,6 +60,10 @@ const { pokemon, cries, meetings, speech, moments } = Astro.props;
 const pathname = `/p/${id}`;
 const gift = PokemonGifts.find((entry) => entry.pokemon === id);
 const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
+const traits = {
+  recommended: TrendTraits.filter((trait) => trait.recommended.includes(id)).map((trait) => trait.name),
+  inviteOnly: TrendTraits.filter((trait) => trait.inviteOnly.includes(id)).map((trait) => trait.name),
+};
 const exclusive = PokemonTrades.filter((row) => row.pokemon === id);
 const offers = PokemonTrades.filter(
   (row) => row.pokemon === id || (!row.pokemon && exclusive.some((own) => own.item === row.item)),
@@ -80,6 +85,7 @@ const Commentary = POKEMON_COMMENTARY[id];
     {meetings}
     {speech}
     {moments}
+    {traits}
     {offers}
     gift={gift?.item}
     rewards={gifts?.rewards}

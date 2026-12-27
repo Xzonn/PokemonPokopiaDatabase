@@ -16,7 +16,7 @@ import { PokemonTrades } from "@/data/pokemon-trade";
 import { InspirationRecipes, RecipeSources } from "@/data/recipe-source";
 import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
-import { TrendItemsById, TrendRewards } from "@/data/trend";
+import { TrendItemsById, TrendRewards, TrendWallpapers } from "@/data/trend";
 import { WaterCollection, WaterRewards } from "@/data/water-reward";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
@@ -163,6 +163,7 @@ const islands = DreamIslands.flatMap((island) => {
       appraisalRewards,
       appraisalSources,
       trend,
+      wallpaper: TrendWallpapers.find((row) => row.item === itemId)?.styles,
       trendReward,
       itemSearch,
     }}

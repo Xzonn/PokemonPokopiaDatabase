@@ -170,6 +170,7 @@ interface IProps {
     appraisalRewards: AppraisalEntry[];
     appraisalSources: AppraisalEntry[];
     trend?: Pick<(typeof TrendItems)[number], "fixed" | "appearance">;
+    wallpaper?: string[];
     trendReward?: boolean;
     itemSearch?: boolean;
   };
@@ -222,6 +223,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
     appraisalRewards,
     appraisalSources,
     trend,
+    wallpaper,
     trendReward,
     itemSearch,
   } = related;
@@ -399,7 +401,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
       ),
     });
   }
-  if (trend || trendReward) {
+  if (trend || wallpaper || trendReward) {
     descriptions.push({
       key: "trend",
       label: "潮流与靓照",
@@ -414,6 +416,12 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               </div>
             </>
           ) : null}
+          {!!wallpaper && (
+            <>
+              <div>墙纸风格：{wallpaper.join("、")}</div>
+              <Link href={`/trends#wallpaper-${item.id}`}>查看墙纸风格一览</Link>
+            </>
+          )}
           {trendReward ? (
             <div>
               <Link href="/trends#靓照奖励">靓照奖励候选</Link>

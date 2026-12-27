@@ -4,6 +4,8 @@ import itemText from "./trend-item.txt?raw";
 import modelText from "./trend-model.txt?raw";
 import patternText from "./trend-pattern.txt?raw";
 import rewardText from "./trend-reward.txt?raw";
+import traitText from "./trend-trait.txt?raw";
+import wallpaperText from "./trend-wallpaper.txt?raw";
 
 export const TrendStyles = ["帅气", "美丽", "可爱", "聪明", "强壮"] as const;
 export const TrendStyleColors = {
@@ -58,10 +60,21 @@ export const TrendItems = parseTSV(itemText, (row) => {
 
 export const TrendItemsById = Object.fromEntries(TrendItems.map((row) => [row.item, row]));
 
+export const TrendWallpapers = parseTSV(wallpaperText, (row) => ({
+  item: Number(row["道具"]),
+  styles: getTrendStyles(Number(row["固定风格"])),
+}));
+
 export const TrendPatterns = parseTSV(patternText, (row) => ({
   icon: Number(row["图案"]),
   styles: getTrendStyles(Number(row["风格"])),
   item: Number(row["材料单"]),
+}));
+
+export const TrendTraits = parseTSV(traitText, (row) => ({
+  name: row["特征"],
+  recommended: row["可推荐"].split("|"),
+  inviteOnly: row["仅可直接邀请"] ? row["仅可直接邀请"].split("|") : [],
 }));
 
 export const TrendModels = parseTSV(modelText, (row) => ({
