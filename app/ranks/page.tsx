@@ -352,7 +352,7 @@ function Ranks() {
                           className="m-0"
                           color="purple"
                         >
-                          奖励
+                          {row.unlock.souvenir ? "纪念品" : "奖励"}
                         </Tag>
                         {row.unlock.rewards.map(({ id, count }) => (
                           <ItemLink
@@ -364,6 +364,14 @@ function Ranks() {
                         ))}
                       </div>
                     ) : null}
+                    {!!row.unlock?.souvenir && (
+                      <div>
+                        {row.unlock.souvenir}
+                        {row.unlock.rewards.some(({ id }) => id === 90) && (
+                          <Link href="/challenges#rocket">查看彩花炮在入队挑战中的用途 →</Link>
+                        )}
+                      </div>
+                    )}
                     {row.unlock?.notes ? <div>{row.unlock.notes}</div> : null}
                     {row.unlock?.href ? (
                       <div>

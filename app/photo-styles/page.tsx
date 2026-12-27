@@ -88,7 +88,7 @@ const matchesStyle = (entry: PhotoEntry, style: string) =>
 function Acquisition({ entry }: { entry: PhotoEntry }) {
   if (!entry.sources.length && !entry.accessories.length) return "—";
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col items-start gap-1">
       {entry.sources.map(({ label, href }) =>
         href ? (
           <Link
@@ -238,6 +238,10 @@ function PhotoStyles() {
             className="guide-data-table"
             scroll={undefined}
             rowKey="id"
+            onRow={(entry) => ({
+              id: entry.group === 0 ? `frame-${entry.id}` : undefined,
+              className: "scroll-mt-24 target:bg-purple-50",
+            })}
             dataSource={matches}
             pagination={GuidePagination}
             columns={[

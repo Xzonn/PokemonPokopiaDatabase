@@ -80,16 +80,20 @@ function RecipeListPage() {
     },
     {
       title: "解锁方式",
-      render: (_, { sources }) =>
+      render: (_, { id, sources }) =>
         sources.length ? (
           <div className="space-y-2">
-            {sources.map(({ method, href, detail }) => (
+            {sources.map(({ method, href, detail, options }) => (
               <div
                 key={`${method}-${detail}`}
                 className="flex flex-col items-start gap-1 lg:flex-row lg:gap-2"
               >
                 <RecipeMethod method={method} />
-                {href ? <Link href={href}>{detail}</Link> : detail && <span className="text-gray-600">{detail}</span>}
+                {href || options.length ? (
+                  <Link href={href || `/i/${id}#配方解锁方式`}>{detail}</Link>
+                ) : (
+                  detail && <span className="text-gray-600">{detail}</span>
+                )}
               </div>
             ))}
           </div>

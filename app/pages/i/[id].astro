@@ -10,7 +10,7 @@ import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection
 import { ItemInteractions } from "@/data/item-interaction";
 import { ItemHardness, ItemPlacements } from "@/data/item-placement";
 import { PokemonGifts } from "@/data/pokemon-gift";
-import { RecipeSources } from "@/data/recipe-source";
+import { InspirationRecipes, RecipeSources } from "@/data/recipe-source";
 import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { TrendItemsById, TrendRewards } from "@/data/trend";
@@ -92,7 +92,7 @@ const pools = new Set(
 );
 const islands = DreamIslands.flatMap((island) => {
   const sources = island.materials.filter(({ items }) => items.includes(itemId)).map(({ label }) => label);
-  if (island.pools.some((pool) => pools.has(pool))) sources.push("宝物");
+  if (!record && island.pools.some((pool) => pools.has(pool))) sources.push("宝物");
   if (island.dolls.includes(itemId)) sources.push("前往梦岛的玩偶");
   return sources.length ? [{ id: island.id, name: island.name, sources }] : [];
 });
@@ -114,6 +114,7 @@ const islands = DreamIslands.flatMap((island) => {
       interactions: ItemInteractions.get(itemId),
       hardness: ItemHardness.get(itemId),
       sources: RecipeSources.get(itemId),
+      inspiration: InspirationRecipes.get(itemId),
       water,
       donors,
       exchanges,

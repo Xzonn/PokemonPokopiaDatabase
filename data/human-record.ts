@@ -41,7 +41,13 @@ const locationsByCode = Object.fromEntries(HumanRecordLocations.map((location) =
 export const HumanRecords = parseTSV(raw, (row) => {
   const category = Number(row["分类编号"]) as keyof typeof HumanRecordCategories;
   const book = Number(row["收藏编号"]) as keyof typeof HumanRecordBooks;
-  const locations = row["位置"] ? row["位置"].split("|").map((code) => locationsByCode[code]) : [];
+  const locations = row["位置"].split("|").map((code) => {
+    const location = locationsByCode[code];
+    if (!location.random) return location;
+    const island = DreamIslands.find(({ id }) => `d${id}` === code)!;
+    const group = island.pools.indexOf(Number(row["宝物奖池"])) + 1;
+    return { ...location, label: `${location.label} · 宝物组合 ${group}`, href: `${location.href}#宝物` };
+  });
   return {
     item: Number(row["道具编号"]),
     recordId: Number(row["记录编号"]),
@@ -51,7 +57,10 @@ export const HumanRecords = parseTSV(raw, (row) => {
     book,
     bookName: HumanRecordBooks[book],
     locations,
-    method: row["获取方式"] || (locations.some(({ random }) => random) ? "随机宝物" : "地图拾取"),
+    method: row["途径"],
+    hint: row["获取方式"],
+    coordinates: row["地图坐标"],
+    frame: Number(row["相框"]),
     unlock: row["解锁"],
     icons: row["图标"]
       ? row["图标"].split("|").map((entry) => {

@@ -20,7 +20,7 @@ import { DescriptionsCommonProps2, Link, TableCommonProps, getPokemonFullName } 
 
 import { ItemLink } from "./ItemLink";
 import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
-import { RecordUnlocks } from "./RecordUnlocks";
+import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { percent } from "../site/GuideTable";
@@ -150,6 +150,7 @@ interface IProps {
     hardness?: ReturnType<typeof ItemHardness.get>;
     building?: Building;
     sources?: ReturnType<typeof RecipeSources.get>;
+    inspiration?: number;
     water: string[];
     gifts: (Pick<(typeof FriendshipGifts)[number]["rewards"][number], "level" | "points" | "count"> & {
       pokemon: string;
@@ -367,6 +368,17 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
     });
   }
 
+  if (related.inspiration) {
+    descriptions.push({
+      key: "inspiration",
+      label: "灵光一闪",
+      children: (
+        <Link href={`/i/${related.inspiration}#配方解锁方式`}>
+          获得后学会制作{ItemDataById[related.inspiration].name}
+        </Link>
+      ),
+    });
+  }
   if (books.length > 0) {
     descriptions.push({
       key: "recipe-books",
@@ -437,7 +449,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           >
             配方解锁方式
           </h2>
-          <Table
+          <Table<(typeof sources)[number]>
             {...TableCommonProps}
             className="guide-data-table"
             sticky={false}
@@ -449,7 +461,25 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               { title: "解锁方式", width: "32%", render: (_, row) => <RecipeMethod method={row.method} /> },
               {
                 title: "详细说明",
-                render: (_, { href, detail }) => (href ? <Link href={href}>{detail}</Link> : detail || "—"),
+                render: (_, { href, detail, options }) =>
+                  href ? (
+                    <Link href={href}>{detail}</Link>
+                  ) : (
+                    <>
+                      {detail || "—"}
+                      {options.length > 0 && (
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {options.map((id) => (
+                            <ItemLink
+                              key={id}
+                              id={id}
+                              name={ItemDataById[id].name}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ),
               },
             ]}
           />
@@ -558,18 +588,10 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               <Tag color="purple">{record.categoryName}</Tag>
               <span className="tabular-nums">记录编号 {record.recordId}</span>
               <span>{record.bookName}</span>
+              <Link href={`/human-records#record-${record.item}`}>查看人类的记录 →</Link>
             </div>
-            <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              <span className="font-semibold">位置</span>
-              {record.locations.map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-              <span className="text-gray-600">{record.locations.length ? record.method : "—"}</span>
+            <div className="mb-3">
+              <RecordSources record={record} />
             </div>
             <div>{record.text}</div>
             {!!record.unlock && <RecordUnlocks record={record} />}

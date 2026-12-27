@@ -39,6 +39,7 @@ export const EnvironmentUnlocks = parseTSV(unlockText, (row) => ({
   region: row["地点"],
   level: Number(row["等级"]),
   notes: row["内容"],
+  souvenir: row["纪念品"],
   rewards: row["奖励"]
     ? row["奖励"].split("|").map((item) => {
         const [id, count] = item.split(",").map(Number);

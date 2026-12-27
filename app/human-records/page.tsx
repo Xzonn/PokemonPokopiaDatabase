@@ -2,8 +2,8 @@ import { Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { RecordUnlocks } from "@/components/item/RecordUnlocks";
-import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { RecordSources, RecordUnlocks } from "@/components/item/RecordUnlocks";
+import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import { HumanRecordBooks, HumanRecordCategories, HumanRecordLocations, HumanRecords } from "@/data/human-record";
 import { ItemDataById } from "@/data/item";
 import { Link } from "@/utils";
@@ -50,37 +50,33 @@ const columns: TableColumnsType<(typeof records)[number]> = [
           name={row.name}
         />
         {row.book !== 0 && <div className="text-xs text-gray-500">{row.bookName}</div>}
+        {!!row.frame && (
+          <div>
+            <Link href={`/photo-styles#frame-${row.frame}`}>{row.unlock}</Link>
+          </div>
+        )}
       </div>
     ),
   },
   {
-    title: "位置",
+    title: "位置与获取方式",
     className: "w-[30%] sm:w-[24%]",
-    render: (_, { locations, method }) => {
-      if (!locations.length) return "—";
-      const random = locations.some((location) => location.random);
-      return (
-        <div className="space-y-1">
-          {locations.length > 1 && random ? (
-            <Link href="/dream-islands">多个梦岛</Link>
-          ) : (
-            locations.map(({ href, label }) => (
-              <div key={href}>
-                <Link href={href}>{label}</Link>
-              </div>
-            ))
-          )}
-          <div className="text-xs text-gray-500">{method}</div>
+    render: (_, row) =>
+      row.locations.length > 1 ? (
+        <div>
+          <Link href="/dream-islands">{row.locations.length} 座梦岛</Link>
+          <div className="text-xs text-gray-500">展开查看宝物组合</div>
         </div>
-      );
-    },
+      ) : (
+        <RecordSources record={row} />
+      ),
   },
   {
     title: "摘要",
     className: "hidden sm:table-cell",
     render: (_, row) => (
       <div className="space-y-1">
-        {row.unlock ? (
+        {row.unlock && !row.frame ? (
           <Tag
             color="purple"
             className="whitespace-normal"
@@ -100,6 +96,16 @@ function HumanRecordsPage() {
   const [category, setCategory] = useState<number>();
   const [unlock, setUnlock] = useState<string>();
   const [location, setLocation] = useState<string>();
+  const { pagination, resetPage } = useAnchoredPagination(
+    (anchor) => records.findIndex((record) => anchor === `record-${record.item}`),
+    () => {
+      setQuery("");
+      setBook(undefined);
+      setCategory(undefined);
+      setUnlock(undefined);
+      setLocation(undefined);
+    },
+  );
   const keyword = query.trim().toLowerCase();
   const matches = records.filter(
     (record) =>
@@ -108,9 +114,14 @@ function HumanRecordsPage() {
       (unlock === undefined || (unlock === "with" ? Boolean(record.unlock) : record.unlock === unlock)) &&
       (location === undefined ||
         record.locations.some(({ value, random }) => value === location || (location === "dream" && random))) &&
-      [record.name, record.text, record.unlock, ...record.icons.map((icon) => icon.name)].some((text) =>
-        text.toLowerCase().includes(keyword),
-      ),
+      [
+        record.name,
+        record.text,
+        record.unlock,
+        record.hint,
+        record.method,
+        ...record.icons.map((icon) => icon.name),
+      ].some((text) => text.toLowerCase().includes(keyword)),
   );
 
   return (
@@ -125,7 +136,10 @@ function HumanRecordsPage() {
               className="col-span-2 w-full sm:max-w-72"
               allowClear
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                resetPage();
+              }}
             />
             <Select
               aria-label="收藏册"
@@ -133,7 +147,10 @@ function HumanRecordsPage() {
               placeholder="全部收藏册"
               allowClear
               value={book}
-              onChange={setBook}
+              onChange={(value) => {
+                setBook(value);
+                resetPage();
+              }}
               options={Object.entries(HumanRecordBooks).map(([value, label]) => ({ value: Number(value), label }))}
             />
             <Select
@@ -142,7 +159,10 @@ function HumanRecordsPage() {
               placeholder="全部分类"
               allowClear
               value={category}
-              onChange={setCategory}
+              onChange={(value) => {
+                setCategory(value);
+                resetPage();
+              }}
               options={Object.entries(HumanRecordCategories).map(([value, label]) => ({ value: Number(value), label }))}
             />
             <Select
@@ -153,7 +173,10 @@ function HumanRecordsPage() {
               showSearch
               optionFilterProp="label"
               value={unlock}
-              onChange={setUnlock}
+              onChange={(value) => {
+                setUnlock(value);
+                resetPage();
+              }}
               options={[
                 { value: "with", label: "有解锁内容" },
                 { value: "", label: "未列出解锁内容" },
@@ -168,7 +191,10 @@ function HumanRecordsPage() {
               showSearch
               optionFilterProp="label"
               value={location}
-              onChange={setLocation}
+              onChange={(value) => {
+                setLocation(value);
+                resetPage();
+              }}
               options={locationOptions}
             />
           </div>
@@ -177,26 +203,15 @@ function HumanRecordsPage() {
             className="guide-data-table"
             scroll={{ x: 350 }}
             rowKey="item"
+            onRow={(record) => ({ id: `record-${record.item}`, className: "scroll-mt-24 target:bg-purple-50" })}
             columns={columns}
             dataSource={matches}
-            pagination={GuidePagination}
+            pagination={pagination}
             expandable={{
               columnWidth: 36,
               expandedRowRender: (record) => (
                 <div className="guide-record space-y-3 text-sm">
-                  {record.locations.length > 1 && (
-                    <div className="flex flex-wrap gap-x-3 gap-y-1">
-                      <span>候选梦岛</span>
-                      {record.locations.map(({ href, label }) => (
-                        <Link
-                          key={href}
-                          href={href}
-                        >
-                          {label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                  {record.locations.length > 1 && <RecordSources record={record} />}
                   {!!record.unlock && <RecordUnlocks record={record} />}
                   <div>{record.text}</div>
                 </div>

@@ -8,12 +8,57 @@ import conditionsText from "@/data/challenge-condition.txt?raw";
 import challengesText from "@/data/challenge.txt?raw";
 import { ItemDataById } from "@/data/item";
 import { LocationDataById } from "@/data/location";
+import teamText from "@/data/team-challenge.txt?raw";
+import { Link } from "@/utils/components/Link";
 import { TableCommonProps } from "@/utils/consts";
 import { parseTSV } from "@/utils/parser";
 
 import { withPageTheme } from "../layout";
 
 const conditions = new Map(parseTSV(conditionsText, (row) => [Number(row["编号"]), row["说明"]] as const));
+const stages = parseTSV(teamText, (row) => ({
+  stage: Number(row["关卡"]),
+  title: row["目标"],
+  items: row["物品"]
+    ? row["物品"].split("|").map((pair) => {
+        const [id, count] = pair.split(",").map(Number);
+        return { id, count };
+      })
+    : [],
+  power: Number(row["电力"]),
+  supply: row["供电方式"],
+  photo: row["照片"],
+  photos: Number(row["张数"]),
+  steps: row["领取条件"],
+  reward: Number(row["奖励"]),
+}));
+const finale = stages.at(-1)!;
+
+function TeamRequirements({ stage }: { stage: (typeof stages)[number] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 tabular-nums">
+      {stage.items.map(({ id, count }) => (
+        <ItemLink
+          key={id}
+          id={id}
+          name={ItemDataById[id].name}
+          count={count > 1 ? count : undefined}
+        />
+      ))}
+      {!!stage.power && (
+        <div className="flex w-full flex-wrap items-center gap-1">
+          <Tag color="gold">电力 {stage.power}</Tag>
+          {stage.supply}
+        </div>
+      )}
+      {!!stage.photo && (
+        <Tag color="purple">
+          {stage.photo} {stage.photos} 张
+        </Tag>
+      )}
+    </div>
+  );
+}
 
 function readRule(value: string, label = "") {
   const [count, coins, item, ...requirements] = value.split(",").map(Number);
@@ -160,6 +205,7 @@ function ChallengesPage() {
     <>
       <GuideIntro title="挑战一览">
         按地点或每日挑战查找目标和奖励。展开挑战可查看完成数量、前置条件，以及城镇与云岛的要求。
+        <Link href="#入队挑战">查看入队挑战与火箭升空 ↓</Link>
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">
@@ -256,6 +302,86 @@ function ChallengesPage() {
                 </div>
               ),
             }}
+          />
+        </div>
+      </section>
+      <section>
+        <h2
+          id="入队挑战"
+          className="scroll-mt-24"
+        >
+          入队挑战
+        </h2>
+        <div className="mx-auto max-w-5xl space-y-3">
+          <div>
+            在干巴巴荒野的城镇完成心愿<Link href="/wishes#wish-8">“带宝可梦去墙壁的另一边吧！”</Link>
+            后，与巨蔓藤博士一起调查交纳箱。按顺序完成每关的全部要求，领取对应徽章。
+          </div>
+          <Table<(typeof stages)[number]>
+            {...TableCommonProps}
+            className="guide-data-table"
+            rowKey="stage"
+            sticky={false}
+            scroll={undefined}
+            pagination={false}
+            dataSource={stages.slice(0, -1)}
+            columns={[
+              {
+                title: "关卡",
+                width: "27%",
+                render: (_, row) => (
+                  <div className="grid justify-items-start gap-1">
+                    <Tag color="purple">第 {row.stage} 关</Tag>
+                    <strong>{row.title}</strong>
+                  </div>
+                ),
+              },
+              { title: "交纳物品与要求", render: (_, row) => <TeamRequirements stage={row} /> },
+              {
+                title: "徽章",
+                width: "24%",
+                render: (_, row) => (
+                  <ItemLink
+                    id={row.reward}
+                    name={ItemDataById[row.reward].name}
+                  />
+                ),
+              },
+            ]}
+          />
+          <Descriptions
+            id="rocket"
+            className="scroll-mt-24"
+            title={`后续剧情 · ${finale.title}`}
+            column={1}
+            bordered
+            size="small"
+            items={[
+              {
+                label: "前置条件",
+                children: (
+                  <>
+                    集齐八枚徽章，完成<Link href="/wishes#wish-88">荒野求雨</Link>，领取
+                    <Link href="/ranks#干巴巴荒野的城镇">荒野环境等级纪念品</Link>
+                    ，并在亮晶晶空岛的城镇向巨蔓藤博士报告超梦的情况。
+                  </>
+                ),
+              },
+              { label: "所需物品", children: <TeamRequirements stage={finale} /> },
+              { label: "火箭升空", children: finale.steps },
+              {
+                label: "获得记录",
+                children: (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ItemLink
+                      id={finale.reward}
+                      name={ItemDataById[finale.reward].name}
+                    />
+                    <Link href="/photo-styles#frame-25">同时解锁相框“回忆”</Link>
+                  </div>
+                ),
+              },
+            ]}
           />
         </div>
       </section>

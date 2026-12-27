@@ -1,4 +1,5 @@
 ---
+import { AppraisalRecipes } from "@/data/recipe-source";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
@@ -12,6 +13,7 @@ import AppraisalsPage from "../appraisals/page";
 >
   <AppraisalsPage
     pathname="/appraisals"
+    recipes={AppraisalRecipes}
     client:load
   />
 </Layout>

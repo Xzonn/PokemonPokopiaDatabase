@@ -9,13 +9,15 @@ import { AppraisalConditions, AppraisalGroups, FossilFinds, FossilLocations, get
 import { HabitatData } from "@/data/habitat";
 import { ItemDataById } from "@/data/item";
 import { PokemonDataByName } from "@/data/pokemon";
+import type { AppraisalRecipes } from "@/data/recipe-source";
 import { Link } from "@/utils/components/Link";
 import { TableCommonProps } from "@/utils/consts";
 
 import { withPageTheme } from "../layout";
 
 type AppraisalGroup = (typeof AppraisalGroups)[number];
-type AppraisalRow = ReturnType<typeof getAppraisalOdds>[number];
+type AppraisalRow = ReturnType<typeof getAppraisalOdds>[number] & { product?: number };
+type RecipeProps = { recipes: typeof AppraisalRecipes };
 
 const fossilIds = new Set(FossilFinds.map(({ item }) => item));
 const fossilDisplays = HabitatData.filter(({ detail }) => detail.some(({ itemId }) => itemId && fossilIds.has(itemId)));
@@ -23,12 +25,19 @@ const fossilDisplays = HabitatData.filter(({ detail }) => detail.some(({ itemId 
 const appraisalColumns: TableColumnsType<AppraisalRow> = [
   {
     title: "鉴定结果",
-    render: (_, { item, count }) => (
-      <ItemLink
-        id={item}
-        name={ItemDataById[item].name}
-        count={count > 1 ? count : undefined}
-      />
+    render: (_, { item, count, product }) => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ItemLink
+          id={item}
+          name={ItemDataById[item].name}
+          count={count > 1 ? count : undefined}
+        />
+        {!!product && (
+          <Link href={`/i/${product}#配方解锁方式`}>
+            <Tag color="purple">学会制作{ItemDataById[product].name}</Tag>
+          </Link>
+        )}
+      </div>
     ),
   },
   {
@@ -60,14 +69,17 @@ const conditionColumn: TableColumnsType<AppraisalRow>[number] = {
   },
 };
 
-function AppraisalPool({ group, query }: { group: AppraisalGroup; query: string }) {
+function AppraisalPool({ group, query, recipes }: { group: AppraisalGroup; query: string } & RecipeProps) {
   const conditions = [
     ...new Set(group.rewards.map(({ condition }) => condition).filter((condition) => condition !== "")),
   ];
   const [unlocked, setUnlocked] = useState(conditions);
-  const rows = getAppraisalOdds(group.rewards, new Set(unlocked)).filter(({ item }) =>
-    ItemDataById[item].name.toLowerCase().includes(query),
-  );
+  const rows = getAppraisalOdds(group.rewards, new Set(unlocked))
+    .filter(({ item }) => ItemDataById[item].name.toLowerCase().includes(query))
+    .map((row) => ({
+      ...row,
+      product: recipes.find(({ source, results }) => source === group.item && results.includes(row.item))?.product,
+    }));
 
   return (
     <section>
@@ -231,7 +243,7 @@ function Fossils() {
   );
 }
 
-function AppraisalsPage() {
+function AppraisalsPage({ recipes }: RecipeProps) {
   const [type, setType] = useState<number>();
   const [query, setQuery] = useState("");
   const keyword = query.trim().toLowerCase();
@@ -282,6 +294,7 @@ function AppraisalsPage() {
         <AppraisalPool
           key={group.item}
           group={group}
+          recipes={recipes}
           query={keyword}
         />
       ))}

@@ -37,28 +37,27 @@ const namesByPokemon = new Map(
   PokemonData.filter((pokemon) => !pokemon.formName).map((pokemon) => [pokemon.name, pokemon]),
 );
 const rewards = Map.groupBy(
-  parseTSV(rewardText, (row, index) => {
-    const weighted = /^(.*)，权重 (\d+)$/.exec(row["说明"]);
-    return {
-      key: index,
-      wish: row["心愿"],
-      type: row["类型"],
-      item: Number(row["道具"]),
-      count: Number(row["数量"]),
-      text: weighted ? weighted[1] : row["说明"],
-      weight: weighted ? Number(weighted[2]) : undefined,
-    };
-  }),
+  parseTSV(rewardText, (row, index) => ({
+    key: index,
+    wish: `${row["城镇"]}:${row["心愿"]}`,
+    stage: row["阶段"],
+    type: row["类型"],
+    item: Number(row["道具"]),
+    count: Number(row["数量"]),
+    text: row["说明"],
+    weight: row["权重"] ? Number(row["权重"]) : undefined,
+  })),
   (reward) => reward.wish,
 );
 const wishes = parseTSV(wishText, (row) => {
-  const entries = rewards.get(row["编号"]) ?? [];
+  const entries = rewards.get(`${row["城镇"]}:${row["编号"]}`) ?? [];
   return {
     id: row["编号"],
     town: Number(row["城镇"]),
     name: row["名称"],
     main: row["编号"].startsWith("main-"),
     objective: row["达成条件"],
+    recipient: row["交付对象"],
     speech: row["台词"],
     names: row["宝可梦"].split("|").filter(Boolean),
     rewards: entries.filter((reward) => reward.weight === undefined),
@@ -96,6 +95,9 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
         </div>
         <strong>{wish.name}</strong>
         <div className="flex flex-wrap gap-x-2 gap-y-1">
+          {wish.names.length > 0 && (
+            <span className="text-gray-500">{wish.names.length === 1 ? "提出者" : "相关宝可梦"}</span>
+          )}
           {wish.names.map((name) => {
             const pokemon = PokemonDataById[roles[name]] ?? namesByPokemon.get(name);
             return (
@@ -112,6 +114,7 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
             );
           })}
         </div>
+        {!!wish.recipient && <div className="text-sm text-gray-600">交付对象为{wish.recipient}</div>}
       </div>
     ),
   },
@@ -128,15 +131,20 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
                 key={reward.key}
                 className="flex flex-wrap items-center gap-x-1.5 gap-y-1"
               >
-                <Tag color={reward.item > 0 ? "green" : "geekblue"}>{reward.type}</Tag>
+                <Tag color={reward.stage === "接取时" ? "blue" : reward.stage === "进行中" ? "gold" : "green"}>
+                  {reward.stage} · {reward.type}
+                </Tag>
                 {reward.item > 0 && (
                   <ItemLink
                     id={reward.item}
                     name={ItemDataById[reward.item].name}
-                    count={reward.count || undefined}
+                    count={reward.type !== "制作配方" && reward.count > 1 ? reward.count : undefined}
                   />
                 )}
-                {reward.text}
+                {reward.type === "制作配方" && reward.count > 1 && (
+                  <span className="text-sm text-gray-600">每次制作 {reward.count} 件</span>
+                )}
+                {!!reward.text && <span>{reward.text}</span>}
               </div>
             ))}
           </div>
@@ -150,7 +158,7 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
                 key: condition,
                 label: (
                   <div className="space-y-1">
-                    <Tag color="geekblue">随机物品</Tag>
+                    <Tag color="geekblue">{entries[0].stage} · 随机物品</Tag>
                     <div>{condition}</div>
                   </div>
                 ),
@@ -166,7 +174,7 @@ const columns: TableColumnsType<(typeof wishes)[number]> = [
                           <ItemLink
                             id={reward.item}
                             name={ItemDataById[reward.item].name}
-                            count={reward.count}
+                            count={reward.count > 1 ? reward.count : undefined}
                           />
                         </span>
                         <Tag color="purple">{percent(reward.weight! / weightTotal)}</Tag>
@@ -300,7 +308,7 @@ function WishesPage() {
         wish.objective,
         wish.speech,
         ...wish.names,
-        ...wish.rewards.map((reward) => (reward.item ? ItemDataById[reward.item].name : reward.text)),
+        ...wish.rewards.flatMap((reward) => [reward.text, reward.item ? ItemDataById[reward.item].name : ""]),
       ].some((text) => text.toLowerCase().includes(keyword)),
   );
 
