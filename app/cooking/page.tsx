@@ -5,7 +5,7 @@ import { ItemLink } from "@/components/item/ItemLink";
 import { RecipeMaterials } from "@/components/item/ItemRecipes";
 import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
-import { Cooking, ItemRecipes } from "@/data/item-recipe";
+import { Cooking, CookingSummary, ItemRecipes } from "@/data/item-recipe";
 import { TableCommonProps } from "@/utils/consts";
 
 import { withPageTheme } from "../layout";
@@ -22,7 +22,8 @@ const flavorColors: Record<string, string> = {
   涩涩的: "purple",
   味道普通的: "default",
 };
-const dishes = Cooking.map(({ id, tool, flavor, boost }) => {
+const dishes = Cooking.map((dish) => {
+  const { id } = dish;
   const preparations = recipes.get(id)!;
   const ingredients = [
     ...new Set(
@@ -30,7 +31,7 @@ const dishes = Cooking.map(({ id, tool, flavor, boost }) => {
     ),
   ];
   const skills = preparations.map(({ cooking }) => cooking!.skill).filter(Boolean);
-  return { id, tool, flavor, boost, dish: ItemDataById[id], preparations, ingredients, skills };
+  return { ...dish, dish: ItemDataById[id], preparations, ingredients, skills };
 });
 const tools = [...new Set(dishes.map(({ tool }) => tool))];
 const flavors = [...new Set(dishes.map(({ flavor }) => flavor))];
@@ -58,6 +59,12 @@ const columns: TableColumnsType<(typeof dishes)[number]> = [
           <Tag color={flavorColors[row.flavor]}>{row.flavor}</Tag>
         </div>
         <div className="text-sm text-gray-600">{row.dish.description}</div>
+        <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+          <Tag color="green">回复 {row.pp.toLocaleString("zh-CN")} PP</Tag>
+          <Tag color={row.minutes ? "blue" : "purple"}>
+            {row.minutes ? `冲浪 ${row.minutes} 分钟` : `${row.boost}${row.move} ${row.uses} 次`}
+          </Tag>
+        </div>
       </div>
     ),
   },
@@ -100,7 +107,7 @@ function CookingPage() {
     (row) =>
       (tool === undefined || tool === row.tool) &&
       (!flavor || flavor === row.flavor) &&
-      [row.dish.name, row.boost, ...row.ingredients, ...row.skills].some((name) =>
+      [row.dish.name, row.boost + row.move, ...row.ingredients, ...row.skills].some((name) =>
         name.toLowerCase().includes(keyword),
       ),
   );
@@ -109,6 +116,7 @@ function CookingPage() {
     <>
       <GuideIntro title="料理一览">
         使用对应厨具搭配食材即可制作料理。同一道料理有多种做法时，每种配方各列一行。
+        <div className="mt-1 tabular-nums">{CookingSummary}</div>
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">

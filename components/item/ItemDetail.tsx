@@ -19,6 +19,7 @@ import type { TrendItems } from "@/data/trend";
 import { Event, Item } from "@/types";
 import { DescriptionsCommonProps2, Link, TableCommonProps, getPokemonFullName } from "@/utils";
 
+import { BuildingContents } from "./BuildingContents";
 import { type Acquisition, ItemAcquisition } from "./ItemAcquisition";
 import { ItemLink } from "./ItemLink";
 import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
@@ -312,8 +313,12 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href={`/buildings#building-${building.id}`}>{building.name}的建造条件 →</Link>
             <span>{building.duration}</span>
+            {building.artisan > 0 && <span>工匠带队 {building.artisan} 分钟</span>}
             <span>需要 {building.total} 只宝可梦</span>
             {building.residents > 0 && <span>可入住 {building.residents} 只</span>}
+          </div>
+          <div>
+            长 × 宽 × 高为 {building.size} 格，占地 {building.area} 格
           </div>
           {links.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
@@ -487,6 +492,12 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         />
       </section>
 
+      {!!building?.contents && (
+        <section>
+          <h2 id="建成后的摆设与地形">建成后的摆设与地形</h2>
+          <BuildingContents rows={building.contents} />
+        </section>
+      )}
       {!!sources?.length && (
         <section>
           <h2

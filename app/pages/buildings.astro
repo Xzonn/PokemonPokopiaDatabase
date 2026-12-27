@@ -1,8 +1,9 @@
 ---
+import { Buildings, SpecialConstruction } from "@/data/building";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
-import Buildings from "../buildings/page";
+import BuildingsPage from "../buildings/page";
 ---
 
 <Layout
@@ -10,8 +11,10 @@ import Buildings from "../buildings/page";
   title={`建筑与建筑套组一览 - ${DEFAULT_TITLE}`}
   description="查询《宝可梦 Pokopia》各类建筑的套组、建造材料、工期、所需宝可梦与特长，以及住宅可入住的宝可梦数量。"
 >
-  <Buildings
+  <BuildingsPage
     pathname="/buildings"
+    buildings={Buildings}
+    special={SpecialConstruction}
     client:load
   />
 </Layout>

@@ -4,24 +4,22 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
-import cooking from "@/data/cooking.txt?raw";
 import { DittoMoves } from "@/data/ditto-move";
 import { ItemDataById } from "@/data/item";
+import { Cooking, CookingSummary } from "@/data/item-recipe";
 import { LocationDataById } from "@/data/location";
 import { PokemonDataByName } from "@/data/pokemon";
 import { Link } from "@/utils/components/Link";
 import { TableCommonProps } from "@/utils/consts";
-import { parseTSV } from "@/utils/parser";
 
 import { withPageTheme } from "../layout";
 
 type Move = (typeof DittoMoves)[number];
 
 const typeOptions = [...new Set(DittoMoves.map(({ type }) => type))].map((value) => ({ value }));
-const foods = parseTSV(cooking, (row) => ItemDataById[Number(row["道具编号"])]);
 const boosts = DittoMoves.filter(({ boost }) => boost).map((move) => ({
   ...move,
-  foods: foods.filter(({ description }) => description.includes(`强化“${move.name}”`)),
+  foods: Cooking.filter((dish) => dish.move === move.name),
 }));
 
 function MoveUse({ move }: { move: Move }) {
@@ -179,8 +177,8 @@ function DittoMoveGuide() {
           料理强化
         </h2>
         <div className="mx-auto max-w-6xl">
-          <div className="mb-3 text-sm text-gray-600">
-            食用对应的料理会暂时强化招式。画面右下角的黄色计量条表示剩余的强化 PP。
+          <div className="mb-3 text-sm text-gray-600 tabular-nums">
+            {CookingSummary}画面右下角的黄色计量条表示剩余的强化 PP。
           </div>
           <Table<(typeof boosts)[number]>
             {...TableCommonProps}
@@ -200,13 +198,20 @@ function DittoMoveGuide() {
                 render: (_, move) => (
                   <div className="space-y-2">
                     <div>{move.boost}</div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums">
                       {move.foods.map((food) => (
-                        <ItemLink
+                        <span
                           key={food.id}
-                          id={food.id}
-                          name={food.name}
-                        />
+                          className="inline-flex items-center gap-1"
+                        >
+                          <ItemLink
+                            id={food.id}
+                            name={ItemDataById[food.id].name}
+                          />
+                          <span className="text-gray-600">
+                            {food.minutes ? `${food.minutes} 分钟` : `${food.uses} 次`}
+                          </span>
+                        </span>
                       ))}
                     </div>
                   </div>

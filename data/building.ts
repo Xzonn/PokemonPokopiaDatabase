@@ -1,6 +1,23 @@
 import { parseTSV } from "@/utils/parser";
 
+import contentsText from "./building-contents.json?raw";
 import buildingText from "./building.txt?raw";
+
+export interface BuildingObject {
+  kind: string;
+  id: number;
+  count: number;
+  drops: Record<string, [number, number, number][]>;
+}
+
+const {
+  contents,
+  special,
+}: {
+  contents: Partial<Record<number, BuildingObject[]>>;
+  special: typeof import("./building-contents.json").special;
+} = JSON.parse(contentsText);
+export const SpecialConstruction = special;
 
 function readSkills(value: string) {
   return value
@@ -26,6 +43,10 @@ export const Buildings = parseTSV(buildingText, (row) => {
     }),
     minutes,
     duration: minutes === 1440 ? "次日完成" : minutes >= 60 ? `${minutes / 60} 小时` : `${minutes} 分钟`,
+    size: row["长宽高"],
+    area: Number(row["占地"]),
+    artisan: Number(row["工匠分钟"]),
+    contents: contents[Number(row["编号"])],
     total: Number(row["宝可梦数量"]),
     skills: readSkills(row["特长"]),
     waterSkills: readSkills(row["水中特长"]),

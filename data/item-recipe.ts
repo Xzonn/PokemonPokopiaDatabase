@@ -7,12 +7,20 @@ export const Cooking = parseTSV(cookingText, (row) => ({
   id: Number(row["道具编号"]),
   tool: Number(row["厨具"]),
   flavor: row["口味"],
-  boost: row["强化效果"],
+  move: row["强化招式"],
+  boost: row["强化等级"],
+  pp: Number(row["回复PP"]),
+  uses: Number(row["强化次数"]),
+  minutes: Number(row["冲浪分钟"]),
   preparations: row["配方"].split("|").map((value) => {
     const [recipe, priority, skill] = value.split(",");
     return { recipe: Number(recipe), priority: Number(priority), skill };
   }),
 }));
+const smoothies = Cooking.filter((dish) => dish.minutes);
+const durations = smoothies.map((dish) => dish.minutes);
+export const CookingSummary = `每道料理回复 ${Cooking[0].pp.toLocaleString("zh-CN")} PP。${Cooking.length - smoothies.length} 种料理按强化次数消耗，${smoothies.length} 种冰沙只在冲浪时计时，标称时长为 ${Math.min(...durations)}～${Math.max(...durations)} 分钟，离开冲浪状态后暂停计时。`;
+
 const preparations = new Map(
   Cooking.flatMap((dish) => dish.preparations.map((entry) => [entry.recipe, entry] as const)),
 );
