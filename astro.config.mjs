@@ -3,8 +3,10 @@ import react from "@astrojs/react";
 import tailwind from "@tailwindcss/vite";
 import { ConfigProvider } from "antd";
 import { defineConfig } from "astro/config";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { URL } from "node:url";
+import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { URL, fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { createElement } from "react";
 
 import { theme } from "./utils/theme.mts";
@@ -21,6 +23,21 @@ export default defineConfig({
   build: { format: "file" },
   trailingSlash: "never",
   prefetch: false,
-  integrations: [react()],
+  integrations: [
+    react(),
+    {
+      name: "gzip-html",
+      hooks: {
+        "astro:build:done": ({ dir }) => {
+          const cwd = fileURLToPath(dir);
+          for (const file of globSync("**/*.html", { cwd })) {
+            const target = join(cwd, "gzip", file);
+            mkdirSync(dirname(target), { recursive: true });
+            writeFileSync(target, gzipSync(readFileSync(join(cwd, file)), { level: 9 }));
+          }
+        },
+      },
+    },
+  ],
   vite: { plugins: [tailwind()] },
 });
