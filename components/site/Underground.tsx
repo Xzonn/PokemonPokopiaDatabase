@@ -14,7 +14,7 @@ export function Underground() {
   return (
     <section>
       <h2 id="发光地面">{dig.name}的发光地面</h2>
-      <div className="mx-auto max-w-5xl space-y-3 text-sm leading-relaxed text-gray-700 tabular-nums">
+      <div className="mx-auto max-w-6xl space-y-3 text-sm leading-relaxed text-gray-700 tabular-nums">
         <div>
           自己寻找和由擅长<Link href={`/specialties#${dig.skill}`}>{dig.skill}</Link>的宝可梦协助寻找共用奖池。
           指定收藏物品登记满 {dig.threshold} 种后，生成寻宝点时有 {percent(dig.priority)}
@@ -47,7 +47,7 @@ export function Underground() {
           ]}
         />
         <div>
-          按全部候选开放、权重未衰减且成功取出计算。{fossils.length} 种化石等权，每种每次挖掘约为
+          按全部候选开放、权重未衰减且成功取出计算。{fossils.length} 种化石等权，每种每次挖掘约为{" "}
           {(fossils[0].normal * 100).toFixed(4)}% / {(fossils[0].advanced * 100).toFixed(4)}%；
           <Link href="/collectibles">{cds.length} 张音乐 CD</Link>等权，每张为 {percent(cds[0].normal)} /{" "}
           {percent(cds[0].advanced)}。
@@ -74,7 +74,7 @@ export function Underground() {
                   dataSource={fixed}
                   columns={[
                     { title: "地点", render: (_, row) => <Link href={`/location-list#${row.town}`}>{row.town}</Link> },
-                    { title: "坐标（X，Y，Z）", dataIndex: "coords", className: "tabular-nums" },
+                    { title: "坐标 (X, Y, Z)", dataIndex: "coords", className: "tabular-nums" },
                     {
                       title: "道具",
                       render: (_, row) => (
@@ -92,7 +92,7 @@ export function Underground() {
                         row.wish ? (
                           <>
                             完成心愿<Link href={`/wishes#wish-${row.wish}`}>“{row.name}”</Link>后推进剧情
-                            {!!row.area && <div className="text-xs text-gray-600">进入区域（{row.area}）</div>}
+                            {!!row.area && <div className="text-xs text-gray-600">进入区域 {row.area}</div>}
                           </>
                         ) : (
                           "—"

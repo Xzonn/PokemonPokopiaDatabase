@@ -295,7 +295,10 @@ const HabitatListPage: FC = () => (
         ))}
       </div>
     </section>
-    <RelatedGuides paths={["/activities", "/challenges", "/pokemon-list", "/item-list"]} />
+    <RelatedGuides
+      fullWidth
+      paths={["/activities", "/challenges", "/pokemon-list", "/item-list"]}
+    />
   </Fragment>
 );
 

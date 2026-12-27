@@ -3,7 +3,7 @@ import { Tag } from "antd";
 
 import { ItemLink } from "@/components/item";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro } from "@/components/site/GuideTable";
 import { PreferenceGroups, getPreferenceEntries } from "@/data/preference";
 import { DEFAULT_TITLE } from "@/utils";
 
@@ -23,12 +23,7 @@ const { pokemon, items } = getPreferenceEntries(name);
 >
   <GuideIntro title={name}>
     查看此项喜好关联的宝可梦与道具。
-    <a
-      class="ml-2 font-semibold"
-      href="/preferences"
-    >
-      返回喜好一览
-    </a>
+    <GuideActions links={[["/preferences", "返回喜好一览"]]} />
   </GuideIntro>
   {pokemon.length > 0 && (
     <section>

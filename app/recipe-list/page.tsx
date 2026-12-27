@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { RecipeMethod } from "@/components/item/ItemRecipes";
-import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { RecipeEntries, RecipeSources } from "@/data/recipe-source";
 import { Link, TableCommonProps } from "@/utils";
@@ -117,20 +117,12 @@ function RecipeListPage() {
     <>
       <GuideIntro title="材料单一览">
         按材料单或成品名称查找配方，查看解锁条件。点击成品可查看制作所需的材料。
-        <Link
-          className="ml-2 font-semibold"
-          href="/item-list"
-        >
-          返回道具一览
-        </Link>
-        <div className="mt-3 text-center">
-          <Link
-            href="/buildings"
-            className="inline-block rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50"
-          >
-            查看建筑与建筑套组 →
-          </Link>
-        </div>
+        <GuideActions
+          links={[
+            ["/item-list", "返回道具一览"],
+            ["/buildings", "查看建筑与建筑套组 →"],
+          ]}
+        />
       </GuideIntro>
       <section>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 rounded-xl border border-purple-100 bg-gray-50 p-3">

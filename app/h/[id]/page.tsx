@@ -55,7 +55,7 @@ const HabitatDetailPage = ({ id, pickups = [], shops = [] }: HabitatProps) => {
       {(pickups.length > 0 || shops.length > 0) && (
         <section>
           <h2 id="提示拾取">栖息地提示获取方式</h2>
-          <div className="guide-data-table mx-auto max-w-6xl space-y-3">
+          <div className="guide-data-table space-y-3">
             {shops.map(({ id, shop, condition, price }) => (
               <Descriptions
                 {...DescriptionsCommonProps}

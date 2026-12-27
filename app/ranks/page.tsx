@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { ShopProduct } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { LocationDataById } from "@/data/location";
 import { DexRewards, EnvironmentPoints, EnvironmentShop, EnvironmentUnlocks, TrainerRanks } from "@/data/ranks";
@@ -449,9 +449,7 @@ function Ranks() {
             dataSource={matches}
             pagination={{ ...GuidePagination, current: page, onChange: setPage }}
           />
-          <div className="mt-3">
-            <Link href="/shop-list">查看全部商店商品 →</Link>
-          </div>
+          <GuideActions links={[["/shop-list", "查看全部商店商品 →"]]} />
         </div>
       </section>
       <section>

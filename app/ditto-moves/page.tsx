@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { DittoMoves } from "@/data/ditto-move";
 import { ItemDataById } from "@/data/item";
 import { Cooking, CookingSummary } from "@/data/item-recipe";
@@ -127,9 +127,7 @@ function DittoMoveGuide() {
     <>
       <GuideIntro title="百变怪招式一览">
         百变怪结识特定的宝可梦或完成他们的心愿后，可以习得改变地形、移动和变身的招式。潜水从 2.0.0 起可习得。
-        <div className="mt-2">
-          <Link href="#料理强化">查看料理强化 →</Link>
-        </div>
+        <GuideActions links={[["#料理强化", "查看料理强化 →"]]} />
       </GuideIntro>
       <section>
         <h2
@@ -219,9 +217,7 @@ function DittoMoveGuide() {
               },
             ]}
           />
-          <div className="mt-3">
-            <Link href="/cooking">查看料理与配方 →</Link>
-          </div>
+          <GuideActions links={[["/cooking", "查看料理与配方 →"]]} />
         </div>
       </section>
       <RelatedGuides paths={["/cooking", "/pokemon-list", "/wishes", "/activities"]} />

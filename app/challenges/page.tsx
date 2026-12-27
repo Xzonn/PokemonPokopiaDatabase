@@ -2,7 +2,7 @@ import { Card, Descriptions, Input, Select, Table, type TableColumnsType, Tag } 
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, RelatedGuides, useAnchoredPagination } from "@/components/site/GuideTable";
 import { SpecialityLink } from "@/components/speciality/SpecialityLink";
 import conditionsText from "@/data/challenge-condition.txt?raw";
 import challengesText from "@/data/challenge.txt?raw";
@@ -205,7 +205,7 @@ function ChallengesPage() {
     <>
       <GuideIntro title="挑战一览">
         按地点或每日挑战查找目标和奖励。展开挑战可查看完成数量、前置条件，以及城镇与云岛的要求。
-        <Link href="#入队挑战">查看入队挑战与火箭升空 ↓</Link>
+        <GuideActions links={[["#入队挑战", "查看入队挑战与火箭升空 ↓"]]} />
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">
@@ -312,7 +312,7 @@ function ChallengesPage() {
         >
           入队挑战
         </h2>
-        <div className="mx-auto max-w-5xl space-y-3">
+        <div className="mx-auto max-w-6xl space-y-3">
           <div>
             在干巴巴荒野的城镇完成心愿<Link href="/wishes#wish-8">“带宝可梦去墙壁的另一边吧！”</Link>
             后，与巨蔓藤博士一起调查交纳箱。按顺序完成每关的全部要求，领取对应徽章。

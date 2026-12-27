@@ -23,7 +23,10 @@ const HabitatListPage: FC = () => (
     <section>
       <HabitatTable data={HabitatData} />
     </section>
-    <RelatedGuides paths={["/location-list", "/pokemon-list", "/item-list", "/dream-islands"]} />
+    <RelatedGuides
+      fullWidth
+      paths={["/location-list", "/pokemon-list", "/item-list", "/dream-islands"]}
+    />
   </Fragment>
 );
 

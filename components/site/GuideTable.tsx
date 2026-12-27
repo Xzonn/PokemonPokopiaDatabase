@@ -1,4 +1,4 @@
-import { TablePaginationConfig } from "antd";
+import { Button, TablePaginationConfig } from "antd";
 import { useContext, useEffect, useEffectEvent, useState } from "react";
 
 import { NAVIGATION_ITEMS } from "@/data/routes";
@@ -17,8 +17,26 @@ export function GuideIntro({ title, children }: { title: string; children: React
   return (
     <section>
       <h1>{title}</h1>
-      <div className="mx-auto max-w-2xl text-sm leading-relaxed text-gray-600">{children}</div>
+      <div className="mx-auto max-w-6xl text-sm leading-relaxed text-gray-600">{children}</div>
     </section>
+  );
+}
+
+export function GuideActions({ links }: { links: [string, string][] }) {
+  return (
+    <div className="mt-3 flex flex-wrap justify-end gap-2">
+      {links.map(([href, label]) => (
+        <Button
+          key={href}
+          href={href}
+          color="purple"
+          variant="outlined"
+          className="h-auto max-w-full whitespace-normal"
+        >
+          {label}
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -53,13 +71,13 @@ export function PhotoGuideLinks() {
   );
 }
 
-export function RelatedGuides({ paths }: { paths: string[] }) {
+export function RelatedGuides({ paths, fullWidth }: { paths: string[]; fullWidth?: boolean }) {
   return (
     <section
       aria-label="相关攻略"
       className="sm:rounded-b-2xl"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className={fullWidth ? undefined : "mx-auto max-w-6xl"}>
         <div className="mb-3 text-center font-semibold text-gray-700">相关攻略</div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {paths.map((path) => {

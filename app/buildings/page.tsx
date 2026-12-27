@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BuildingContents } from "@/components/item/BuildingContents";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { SpecialityLink } from "@/components/speciality/SpecialityLink";
 import type { Building, SpecialConstruction } from "@/data/building";
 import { ItemDataById } from "@/data/item";
@@ -62,7 +62,7 @@ function ConstructionNotes({ buildings, special }: Props) {
                   {floor.trigger ? (
                     <span>
                       ：<Link href={`/wishes#wish-${floor.trigger}`}>{floor.condition}</Link>
-                      套组出现在（{floor.coords}）。
+                      套组出现在 {floor.coords}。
                     </span>
                   ) : (
                     <span>：{floor.condition}后出现在现场。</span>
@@ -72,7 +72,7 @@ function ConstructionNotes({ buildings, special }: Props) {
             </div>
           </Descriptions.Item>
           <Descriptions.Item label="谜之壁画">
-            在{mural.town}（{mural.coords}）或{murals[1].town}的壁画前放置
+            在{mural.town} {mural.coords} 或{murals[1].town}的壁画前放置
             <ItemLink
               id={mural.kit}
               name={ItemDataById[mural.kit].name}
@@ -256,15 +256,12 @@ function BuildingsPage({ buildings, special }: Props) {
       <GuideIntro title="建筑与建筑套组一览">
         放置套组后，备齐材料并邀请宝可梦一起建造。所需总数包含具备指定特长的宝可梦。陆地和水中的特长要求不同时，表中会分别列出。
         尺寸按默认朝向的长 × 宽 × 高显示。
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          <Link href="#特殊施工">特殊施工与派对料理</Link>
-          <Link
-            href="/recipe-list"
-            className="inline-block rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50"
-          >
-            查看材料单一览 →
-          </Link>
-        </div>
+        <GuideActions
+          links={[
+            ["#特殊施工", "特殊施工与派对料理"],
+            ["/recipe-list", "查看材料单一览 →"],
+          ]}
+        />
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">

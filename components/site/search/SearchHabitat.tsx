@@ -1,24 +1,32 @@
 import { FC } from "react";
 
-import { Habitat } from "@/types";
+import { Habitat, HabitatCategory } from "@/types";
 
+import { HabitatCategoryIcon } from "../../habitat/HabitatCategoryIcon";
 import { HabitatIcon } from "../../habitat/HabitatIcon";
 
 interface IProps {
-  result: Habitat;
+  result: Habitat | HabitatCategory;
   onClick: () => void;
 }
 
 export const SearchHabitat: FC<IProps> = ({ result, onClick }) => (
   <a
-    href={`/h/${result.index.toString().padStart(3, "0")}`}
+    href={"index" in result ? `/h/${result.index.toString().padStart(3, "0")}` : `/hc/${result.id}`}
     onClick={onClick}
     className="search-item"
   >
-    <HabitatIcon
-      habitat={result}
-      size={40}
-    />
+    {"index" in result ? (
+      <HabitatIcon
+        habitat={result}
+        size={40}
+      />
+    ) : (
+      <HabitatCategoryIcon
+        category={result}
+        size={40}
+      />
+    )}
     <div>
       <div className="search-item-name-line">
         <div className="search-item-name">{result.name}</div>

@@ -22,7 +22,7 @@ const ItemDetailPage = ({ id, related }: { id: string; related: ComponentProps<t
           />
         </div>
         <h1>{related.stock[0]?.habitat ? item.variant : item.name}</h1>
-        <div className="names">
+        <div className={related.stock[0]?.habitat ? "names mb-3!" : "names"}>
           <div lang="ja">{item.japanese}</div>
           <div>{item.english}</div>
         </div>

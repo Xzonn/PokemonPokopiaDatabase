@@ -25,8 +25,8 @@ const entries = parseTSV(raw, (row) => ({
 }));
 
 export const AppraisalGroups = [
-  { item: 3998, series: "本体", color: "default" },
-  { item: 3997, series: "本体", color: "default" },
+  { item: 3998, series: "本篇", color: "default" },
+  { item: 3997, series: "本篇", color: "default" },
   { item: 723, series: "冒泡泡", color: "cyan" },
   { item: 2646, series: "乐陶陶", color: "purple" },
 ].map((group) => ({

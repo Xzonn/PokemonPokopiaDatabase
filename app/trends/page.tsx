@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import {
+  GuideActions,
   GuideIntro,
   GuidePagination,
   RelatedGuides,
@@ -145,7 +146,7 @@ function TrendItemTable() {
   return (
     <section>
       <h2 id="潮流道具">潮流道具</h2>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <div className="mb-3 text-sm text-gray-600">
           道具可因原有风格、配色或彩绘而符合潮流。展开条目可查看具体颜色和可计入的上色部位。
         </div>
@@ -217,7 +218,7 @@ function WallpaperTable() {
   return (
     <section>
       <h2 id="墙纸风格">墙纸风格</h2>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Select
             aria-label="墙纸风格"
@@ -267,7 +268,7 @@ function PatternCatalogue() {
   return (
     <section>
       <h2 id="彩绘花纹">彩绘花纹</h2>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Select
             aria-label="花纹风格"
@@ -318,7 +319,7 @@ function TrendRewardTable() {
   return (
     <section>
       <h2 id="靓照奖励">靓照奖励</h2>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <div className="mb-3 text-sm text-gray-600 tabular-nums">
           按主题从高分档往下检查，跳过已领取的档位。美丽风格的 100 分档优先抽取未登记的饰品，全部登记后才从整组抽取。
           拍照时符合十种预设潮流之一，奖励从 3 个翻倍到 6
@@ -444,18 +445,22 @@ function Trends() {
         在“乐陶陶”的<Link href="/wishes#wish-60">靓照心愿</Link>中，可以向奶仙啵啵查询潮流。
         每周五有新的潮流供选择，也可以保留当前潮流。特别潮流期间，所有玩家可以选择同一主题并获得额外奖励。
         <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-          <Link href="/photo-styles#风格得分">靓照评分与装扮</Link>
           <Link href="#潮流模特">模特特征</Link>
           <Link href="#特别潮流">特别潮流</Link>
           <Link href="#潮流道具">潮流道具</Link>
           <Link href="#墙纸风格">墙纸风格</Link>
           <Link href="#靓照奖励">靓照奖励</Link>
-          <Link href="/trades#alcremie">饰品交换</Link>
         </div>
+        <GuideActions
+          links={[
+            ["/photo-styles#风格得分", "靓照评分与装扮"],
+            ["/trades#alcremie", "饰品交换"],
+          ]}
+        />
       </GuideIntro>
       <section>
         <h2 id="潮流模特">潮流模特</h2>
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-sm text-gray-600">
             普通潮流根据当地宝可梦生成条件，特别潮流使用预设组合。可推荐的宝可梦能参与条件生成，也可以直接邀请。
             实际推荐还受所在区域、角色状态和距离影响。

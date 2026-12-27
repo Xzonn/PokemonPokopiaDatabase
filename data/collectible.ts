@@ -5,7 +5,7 @@ import { ItemRecipes } from "./item-recipe";
 import { LocationDataById } from "./location";
 import { ShopStock } from "./shop";
 
-export const CollectiblePacks = ["本体", "冒泡泡", "乐陶陶"];
+export const CollectiblePacks = ["本篇", "冒泡泡", "乐陶陶"];
 
 // 发光挖掘表：三个唱片组在地图中使用不同的奖池。
 const glowingAreas = [[1, 2, 3, 4, 5, 17], [6, 17], [17]] as const;

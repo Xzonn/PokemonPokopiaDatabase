@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ItemLink } from "@/components/item/ItemLink";
 import { FriendshipReward } from "@/components/pokemon/FriendshipReward";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { FriendshipRules, RandomGiftGroups } from "@/data/friendship-random-gift";
 import { ItemDataById } from "@/data/item";
@@ -148,9 +148,7 @@ function FriendshipGiftPage() {
     <>
       <GuideIntro title="友好度礼物">
         宝可梦达到指定的友好度等级后会赠送礼物或解锁拍照姿势。达到 170 点（10 级）时可触发“心意相通”特殊对话。
-        <div className="mt-2">
-          <Link href="#random-gifts">查看随机送礼条件与礼物概率 →</Link>
-        </div>
+        <GuideActions links={[["#random-gifts", "查看随机送礼条件与礼物概率 →"]]} />
       </GuideIntro>
       <section>
         <h2 id="level-rewards">等级奖励</h2>

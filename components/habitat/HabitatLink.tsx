@@ -34,11 +34,11 @@ export const HabitatLink: FC<IProps> = ({ id, showDetail = true }) => {
   const habitat = HabitatDataById[id];
   return (
     <>
-      <span className="icon-wrapper-inline">
+      <span className="icon-wrapper-inline gap-1">
         <HabitatIcon
           habitat={habitat}
           size={24}
-        />
+        />{" "}
         {habitat ? <Link href={`/h/${id.toString().padStart(3, "0")}`}>{habitat.name}</Link> : <span>不明</span>}
       </span>
       {habitat && showDetail ? (

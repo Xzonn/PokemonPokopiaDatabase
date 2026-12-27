@@ -5,14 +5,28 @@ import { useClickAway, useDebounce, useEventListener } from "ahooks";
 import { Input, type InputRef } from "antd";
 import { FC, type Ref, useMemo, useRef, useState } from "react";
 
-import { HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
-import { SearchResult } from "@/types";
+import { HabitatCategoryData, HabitatData, ItemData, NAVIGATION_ITEMS, PokemonData } from "@/data";
+import { DreamIslands } from "@/data/dream-island";
+import { PreferenceGroups } from "@/data/preference";
+import { ESpecialities, NavigationItem, SearchResult } from "@/types";
 import { getPokemonFullId } from "@/utils";
 
 import { SearchHabitat } from "./SearchHabitat";
 import { SearchItem } from "./SearchItem";
 import { SearchNavigation } from "./SearchNavigation";
 import { SearchPokemon } from "./SearchPokemon";
+
+const islands = DreamIslands.filter(({ id }) => id).map(({ id, name }) => ({
+  label: name,
+  path: `/dream-islands/${id}`,
+  icon: "梦岛",
+  searchTerms: id === "9" ? ["奇趣梦岛"] : id === "8" ? ["海底梦岛"] : [],
+}));
+const specialties = ESpecialities.map((label) => ({ label, icon: label, path: `/specialties#${label}` }));
+const preferences = PreferenceGroups.flatMap(({ values }) =>
+  values.map((label) => ({ label, icon: "栽培", path: `/preferences/${encodeURIComponent(label)}` })),
+);
+const routes = [...NAVIGATION_ITEMS, { path: "/about", label: "关于网站", icon: "tutorial" }];
 
 const searchAll = (keyword: string) => {
   if (!keyword) return [];
@@ -21,7 +35,12 @@ const searchAll = (keyword: string) => {
   const matchesName = (entry: { name: string; japanese: string; english: string }) =>
     matches(entry.name) || matches(entry.japanese) || matches(entry.english);
 
-  const navigation = NAVIGATION_ITEMS.filter(({ label, searchTerms }) => matches(label) || searchTerms?.some(matches));
+  const links = (entries: NavigationItem[], limit: number): SearchResult[] =>
+    entries
+      .filter(({ label, searchTerms }) => matches(label) || searchTerms?.some(matches))
+      .sort((a, b) => Number(b.label.toLowerCase() === keyword) - Number(a.label.toLowerCase() === keyword))
+      .slice(0, limit)
+      .map((data) => ({ type: "navigation", data }));
   const pokemon = PokemonData.filter(
     (entry) =>
       matchesName(entry) || matches(entry.formName) || entry.index % 10000 === number || entry.index === number,
@@ -29,6 +48,7 @@ const searchAll = (keyword: string) => {
   const habitats = HabitatData.filter(
     (entry) => matchesName(entry) || entry.index % 10000 === number || entry.index === number,
   );
+  const categories = HabitatCategoryData.filter((entry) => matchesName(entry) || entry.id === keyword);
   const items = ItemData.filter((item) => matchesName(item) || item.id === number || String(item.id).includes(keyword));
   if (Number.isFinite(number)) {
     items.sort((left, right) => Number(right.id === number) - Number(left.id === number));
@@ -36,9 +56,13 @@ const searchAll = (keyword: string) => {
     items.sort((left, right) => Number(right.name === keyword) - Number(left.name === keyword));
   }
   const groups: { label: string; results: SearchResult[] }[] = [
-    { label: "站内导航", results: navigation.slice(0, 4).map((data) => ({ type: "navigation", data })) },
+    { label: "梦岛", results: links(islands, islands.length) },
+    { label: "站内导航", results: links(routes, 4) },
+    { label: "特长", results: links(specialties, 4) },
+    { label: "喜好", results: links(preferences, 4) },
     { label: "宝可梦", results: pokemon.slice(0, 6).map((data) => ({ type: "pokemon", data })) },
     { label: "栖息地", results: habitats.slice(0, 4).map((data) => ({ type: "habitat", data })) },
+    { label: "栖息地分类", results: categories.slice(0, 4).map((data) => ({ type: "habitat", data })) },
     { label: "道具", results: items.slice(0, 8).map((data) => ({ type: "item", data })) },
   ];
   return groups.filter((group) => group.results.length);
@@ -67,7 +91,7 @@ const renderSearchResult = (result: SearchResult, onClick: () => void) => {
     case "habitat":
       return (
         <SearchHabitat
-          key={`h-${data.index}`}
+          key={`h-${data.id}`}
           result={data}
           onClick={onClick}
         />

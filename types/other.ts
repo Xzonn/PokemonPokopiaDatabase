@@ -1,6 +1,6 @@
 import { FC } from "react";
 
-import { Habitat } from "./habitat";
+import { Habitat, HabitatCategory } from "./habitat";
 import { Item } from "./item";
 import { Pokemon } from "./pokemon";
 
@@ -19,7 +19,7 @@ export type SearchResult =
     }
   | {
       type: "habitat";
-      data: Habitat;
+      data: Habitat | HabitatCategory;
     }
   | {
       type: "item";

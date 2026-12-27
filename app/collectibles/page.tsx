@@ -128,7 +128,7 @@ function CollectibleTable({ entries, cds }: { entries: Collectible[]; cds?: bool
     { title: "获取途径", render: (_, { sources }) => <Sources sources={sources} /> },
   ];
   return (
-    <>
+    <div className="mx-auto max-w-6xl">
       <div className="grid grid-cols-2 gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3 sm:flex sm:flex-wrap">
         <Input
           aria-label={cds ? "搜索乐曲" : "搜索玩偶"}
@@ -176,7 +176,7 @@ function CollectibleTable({ entries, cds }: { entries: Collectible[]; cds?: bool
         columns={columns}
         dataSource={visible}
       />
-    </>
+    </div>
   );
 }
 

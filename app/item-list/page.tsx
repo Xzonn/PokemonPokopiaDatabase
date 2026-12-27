@@ -2,11 +2,11 @@ import { Input, Select, Table, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item";
-import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemData, ItemDataById } from "@/data/item";
 import { ItemCollectionBooks, ItemSearchBlocks } from "@/data/item-collection";
 import { ItemInteractions } from "@/data/item-interaction";
-import { Link, TableCommonProps } from "@/utils";
+import { TableCommonProps } from "@/utils";
 
 import { withPageTheme } from "../layout";
 
@@ -46,14 +46,7 @@ function ItemList() {
     <>
       <GuideIntro title="道具一览">
         按收藏和分类筛选，支持中、日、英文名称和编号搜索。选择“全部道具”可查看收藏以外的道具。
-        <div className="mt-2">
-          <Link
-            href="/item-search"
-            className="inline-flex rounded-full border border-purple-200 bg-white px-4 py-1.5 font-semibold hover:bg-purple-50"
-          >
-            物品搜索支持表 →
-          </Link>
-        </div>
+        <GuideActions links={[["/item-search", "物品搜索支持表 →"]]} />
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">

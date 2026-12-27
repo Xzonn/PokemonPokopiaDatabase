@@ -31,7 +31,7 @@ import { AccessoryWearers, type Wearer } from "../pokemon/Accessories";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { TradeTable } from "../pokemon/TradeTable";
 import { GlowingFlowers } from "../site/FieldRefresh";
-import { percent } from "../site/GuideTable";
+import { GuideActions, percent } from "../site/GuideTable";
 import { ShopRules, useShopOdds } from "../site/ShopOdds";
 
 const interactionColors: Record<string, string> = {
@@ -138,10 +138,10 @@ function ItemAppraisalTable({ entries, source }: { entries: AppraisalEntry[]; so
         ]}
         dataSource={entries}
       />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="text-gray-600">概率按奖池的全部解锁条件均满足时计算。</span>
-        <Link href={pool === undefined ? "/appraisals" : `/appraisals#appraisal-${pool}`}>查看鉴定奖池 →</Link>
-      </div>
+      <div className="mt-3 text-sm text-gray-600">概率按奖池的全部解锁条件均满足时计算。</div>
+      <GuideActions
+        links={[[pool === undefined ? "/appraisals" : `/appraisals#appraisal-${pool}`, "查看鉴定奖池 →"]]}
+      />
     </section>
   );
 }
@@ -182,7 +182,7 @@ export const ItemDescription: FC<IProps> = ({ item, related }) => {
   const habitat = related.stock[0]?.habitat;
   if (habitat) {
     return (
-      <div className="description">
+      <div className="description flex flex-col items-center gap-3">
         <HabitatLink
           id={habitat}
           showDetail={false}
@@ -192,13 +192,7 @@ export const ItemDescription: FC<IProps> = ({ item, related }) => {
     );
   }
   if (item.description) return <div className="description">{item.description}</div>;
-  if (related.record?.text) {
-    return (
-      <div className="description">
-        <Link href="#记录正文">查看记录正文 ↓</Link>
-      </div>
-    );
-  }
+  if (related.record?.text) return null;
 
   const book = RecipeBooks.find((entry) => entry.id === item.id);
   if (!book) return null;
@@ -386,7 +380,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           {water.map((text) => (
             <div key={text}>{text}</div>
           ))}
-          <Link href="/water-rewards">查看出现条件与概率 →</Link>
+          <GuideActions links={[["/water-rewards", "查看出现条件与概率 →"]]} />
         </div>
       ),
     });
@@ -605,7 +599,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         processing={acquisition?.processing}
         printing={acquisition?.printing}
       />
-      {item.id === flowers.item && <GlowingFlowers />}
+      {item.id === flowers.item && <GlowingFlowers fullWidth />}
       {!!acquisition && (
         <ItemAcquisition
           id={item.id}
@@ -667,12 +661,11 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           >
             记录正文
           </h2>
-          <div className="guide-record mx-auto max-w-3xl">
+          <div className="guide-record">
             <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-purple-100 pb-2 text-sm">
               <Tag color="purple">{record.categoryName}</Tag>
               <span className="tabular-nums">记录编号 {record.recordId}</span>
               <span>{record.bookName}</span>
-              <Link href={`/human-records#record-${record.item}`}>查看人类的记录 →</Link>
             </div>
             <div className="mb-3">
               <RecordSources record={record} />
@@ -680,6 +673,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
             <div>{record.text}</div>
             {!!record.unlock && <RecordUnlocks record={record} />}
           </div>
+          <GuideActions links={[[`/human-records#record-${record.item}`, "查看人类的记录 →"]]} />
         </section>
       ) : null}
       {related.offers.length > 0 && (
@@ -809,7 +803,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
               { title: "出现条件", dataIndex: "condition" },
             ]}
           />
-          <Link href={`/shop-list?item=${item.id}`}>查看商店商品 →</Link>
+          <GuideActions links={[[`/shop-list?item=${item.id}`, "查看商店商品 →"]]} />
         </section>
       )}
       {islands.length > 0 && (

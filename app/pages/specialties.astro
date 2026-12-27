@@ -2,7 +2,7 @@
 import { Tag } from "antd";
 
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
-import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { PokemonData } from "@/data/pokemon";
 import { ESpecialities } from "@/types";
 import { DEFAULT_TITLE, Icon } from "@/utils";
@@ -17,12 +17,7 @@ import Layout from "../Layout.astro";
 >
   <GuideIntro title="特长一览">
     按特长查找能够帮忙的宝可梦。
-    <a
-      class="ml-2 font-semibold"
-      href="/pokemon-list"
-    >
-      返回宝可梦一览
-    </a>
+    <GuideActions links={[["/pokemon-list", "返回宝可梦一览"]]} />
   </GuideIntro>
   {ESpecialities.map((name) => {
     const matches = PokemonData.filter((pokemon) => pokemon.specialties.includes(name));

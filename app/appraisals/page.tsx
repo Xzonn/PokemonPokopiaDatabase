@@ -99,7 +99,7 @@ function AppraisalPool({ group, query, recipes }: { group: AppraisalGroup; query
           <Tag color={group.color}>{group.series}</Tag>
         </span>
       </div>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         {conditions.length > 0 && (
           <div className="mb-3 space-y-2 rounded-xl border border-purple-100 bg-purple-50 p-3 text-sm">
             <div className="font-semibold">已满足的解锁条件</div>
@@ -215,7 +215,7 @@ function Fossils() {
         >
           化石挖掘
         </h2>
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <div className="space-y-3">
             <div className="text-sm text-gray-600">
               打碎发光的地面可直接挖出化石。池内概率表示已挖到化石时得到指定部件的机会。
@@ -249,7 +249,7 @@ function Fossils() {
         >
           化石拼装
         </h2>
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <div className="text-sm text-gray-600">把同一套化石放上所需的台座或展示台，即可组成对应的栖息地。</div>
           <Table
             {...TableCommonProps}
@@ -288,7 +288,7 @@ function AppraisalsPage({ recipes }: RecipeProps) {
         </div>
       </GuideIntro>
       <section>
-        <div className="mx-auto grid max-w-5xl gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3 sm:flex">
+        <div className="mx-auto grid max-w-6xl gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3 sm:flex">
           <Select
             aria-label="遗失物类型"
             className="w-full sm:w-56"

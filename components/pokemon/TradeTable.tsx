@@ -5,11 +5,11 @@ import { ItemDataById } from "@/data/item";
 import { PokemonDataById } from "@/data/pokemon";
 import type { PokemonTrades } from "@/data/pokemon-trade";
 import { rates } from "@/data/shop-odds.json";
-import { Link, TableCommonProps, getPokemonFullName } from "@/utils";
+import { TableCommonProps, getPokemonFullName } from "@/utils";
 
 import { PokemonLink } from "./PokemonLink";
 import { ItemLink } from "../item/ItemLink";
-import { GuidePagination, percent } from "../site/GuideTable";
+import { GuideActions, GuidePagination, percent } from "../site/GuideTable";
 import { type Area, ShopDaySelect, areas, useShopDay } from "../site/ShopOdds";
 
 type Offer = (typeof PokemonTrades)[number];
@@ -68,7 +68,7 @@ export function TradeTable({ offers, item, pokemon }: { offers: Offer[]; item?: 
       >
         {pokemon ? "专属交易" : "特长交易"}
       </h2>
-      <div className="mx-auto max-w-6xl">
+      <div className={list ? "mx-auto max-w-6xl" : undefined}>
         {!!list && (
           <div className="mb-3 text-sm leading-relaxed text-gray-600 tabular-nums">
             宝可梦中心和友好商店最多 6 格，栖息地收银机没有金属格，最多 5 格。每次抽取 1 格专属商品、2 格共用商品和最多
@@ -76,7 +76,7 @@ export function TradeTable({ offers, item, pokemon }: { offers: Offer[]; item?: 
             条时不抽取。
           </div>
         )}
-        <div className="mb-3 flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
+        <div className="mb-3 flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3 empty:hidden">
           {!!list && (
             <>
               <Select
@@ -122,11 +122,6 @@ export function TradeTable({ offers, item, pokemon }: { offers: Offer[]; item?: 
                 onChange={setDay}
               />
             </>
-          )}
-          {!list && (
-            <Link href={`/trades?${item ? `item=${item}` : `pokemon=${pokemon}`}#trading`}>
-              {item ? "查看交易地点与规则 →" : "查看全部交易商品 →"}
-            </Link>
           )}
         </div>
         <div className="mb-2 text-sm text-gray-600">
@@ -194,6 +189,15 @@ export function TradeTable({ offers, item, pokemon }: { offers: Offer[]; item?: 
             },
           ]}
         />
+        {!list && (
+          <GuideActions
+            links={[
+              item
+                ? [`/trades?item=${item}#trading`, "查看交易地点与规则 →"]
+                : [`/trades?pokemon=${pokemon}#trading`, "查看全部交易商品 →"],
+            ]}
+          />
+        )}
       </div>
     </section>
   );

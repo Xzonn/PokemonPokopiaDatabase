@@ -291,7 +291,7 @@ function TradesPage({ trades }: { trades: typeof PokemonTrades }) {
               {
                 title: "所属内容",
                 render: (_, row) => (
-                  <Tag color={["green", "cyan", "purple"][row.value]}>{["本体", "冒泡泡", "乐陶陶"][row.value]}</Tag>
+                  <Tag color={["green", "cyan", "purple"][row.value]}>{["本篇", "冒泡泡", "乐陶陶"][row.value]}</Tag>
                 ),
               },
               { title: "单格概率", align: "right", className: "tabular-nums", render: (_, row) => percent(row.single) },

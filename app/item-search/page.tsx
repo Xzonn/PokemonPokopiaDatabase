@@ -76,7 +76,7 @@ function ItemSearch() {
         <h2 id="使用方法">使用方法</h2>
         <Descriptions
           {...DescriptionsCommonProps2}
-          className="description-2 mx-auto max-w-5xl"
+          className="description-2 mx-auto max-w-6xl"
           items={[
             {
               key: "unlock",
@@ -113,7 +113,7 @@ function ItemSearch() {
       </section>
       <section>
         <h2 id="收藏物品">收藏物品</h2>
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3 sm:flex sm:flex-wrap">
             <Input
               aria-label="搜索收藏物品"

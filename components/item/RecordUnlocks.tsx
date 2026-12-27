@@ -16,7 +16,7 @@ export function RecordSources({ record }: { record: (typeof HumanRecords)[number
       </div>
       <div className="text-gray-600">
         {record.frame ? <Link href="/challenges#rocket">{record.method}</Link> : record.method}
-        {!!record.coordinates && <span className="tabular-nums">（{record.coordinates}）</span>}
+        {!!record.coordinates && <span className="tabular-nums"> {record.coordinates}</span>}
       </div>
       {!!record.hint && <div>{record.hint}</div>}
     </div>

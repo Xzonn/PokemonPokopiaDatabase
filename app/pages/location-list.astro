@@ -55,7 +55,7 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
           </div>
         )}
         {habitats.length ? (
-          <div class="location-habitats guide-data-table">
+          <div class="location-habitats guide-data-table mx-auto max-w-6xl">
             <ThemedHabitatTable
               data={habitats}
               pathname="/location-list"

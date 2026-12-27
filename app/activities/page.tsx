@@ -3,7 +3,7 @@ import { Table, type TableColumnsType, Tag } from "antd";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GlowingFlowers } from "@/components/site/FieldRefresh";
-import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { ActivityNames, type ActivityReward, ActivityRewards, OfferingEffects, StampRewards } from "@/data/activity";
 import { ItemDataById } from "@/data/item";
 import { Link } from "@/utils/components/Link";
@@ -31,14 +31,16 @@ function ActivityPage() {
     <>
       <GuideIntro title="常驻玩法奖励">
         查看跳大绳与捉迷藏的道具奖励、每周集章可兑换的生活币，以及给苔卡比兽供奉食物的效果。
-        <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <Link href="#发光花朵">发光花朵与甜甜蜜</Link>
-          <Link href="/water-rewards">查看水面闪光与海中漩涡的奖励和概率 →</Link>
-        </div>
+        <GuideActions
+          links={[
+            ["#发光花朵", "发光花朵与甜甜蜜"],
+            ["/water-rewards", "查看水面闪光与海中漩涡的奖励和概率 →"],
+          ]}
+        />
       </GuideIntro>
       <section>
         <h2 id="jump-rope">{ActivityNames["jump-rope"]}</h2>
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-sm leading-relaxed text-gray-600">
             学会<Link href="/ditto-moves#move-jump">跃起</Link>后，与
             <PokemonLink name="妙蛙种子" />
@@ -58,7 +60,7 @@ function ActivityPage() {
       </section>
       <section>
         <h2 id="hide-and-sneak">{ActivityNames["hide-and-sneak"]}</h2>
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-sm leading-relaxed text-gray-600">
             可以找
             <PokemonLink name="索罗亚" />
@@ -79,7 +81,7 @@ function ActivityPage() {
       </section>
       <section>
         <h2 id="stamp-rally">集章</h2>
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-sm leading-relaxed text-gray-600">
             在宝可梦中心的电脑领取印章卡。每天可在自己的电脑盖章，也可以去其他玩家的城镇或云岛盖章。每周五开放兑换，盖满一张卡另有奖励。
           </div>
@@ -117,7 +119,7 @@ function ActivityPage() {
       </section>
       <section>
         <h2 id="mosslax">苔卡比兽供奉</h2>
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-sm leading-relaxed text-gray-600">
             将食物放在
             <ItemLink

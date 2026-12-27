@@ -9,11 +9,11 @@ import { ItemLink } from "../item/ItemLink";
 const groups = Object.entries(flowers.groups).map(([name, ids]) => ({ name, ids }));
 const total = groups.reduce((sum, group) => sum + group.ids.length, 0);
 
-export function GlowingFlowers() {
+export function GlowingFlowers({ fullWidth }: { fullWidth?: boolean }) {
   return (
     <section>
       <h2 id="发光花朵">发光花朵与甜甜蜜</h2>
-      <div className="mx-auto max-w-5xl space-y-3 tabular-nums">
+      <div className={fullWidth ? "space-y-3 tabular-nums" : "mx-auto max-w-6xl space-y-3 tabular-nums"}>
         <Descriptions {...DescriptionsCommonProps1}>
           <Descriptions.Item label="调查奖励">
             <ItemLink

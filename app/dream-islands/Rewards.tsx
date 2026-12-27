@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { HabitatLink } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
-import { GuideIntro, percent } from "@/components/site/GuideTable";
+import { GuideActions, GuideIntro, percent } from "@/components/site/GuideTable";
 import { Underground } from "@/components/site/Underground";
 import { DreamHints, DreamTreasure } from "@/data/dream-island";
 import type { DreamIslands } from "@/data/dream-island";
@@ -83,17 +83,12 @@ function DreamIslandDetail({
             </span>
           ))}
         </div>
-        <a
-          className="mt-2 inline-block font-semibold"
-          href="/dream-islands"
-        >
-          ← 返回梦岛一览
-        </a>
+        <GuideActions links={[["/dream-islands", "← 返回梦岛一览"]]} />
       </GuideIntro>
       {rarePokemon ? (
         <section>
           <h2 id="稀有宝可梦">稀有宝可梦</h2>
-          <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-3 rounded-xl border border-purple-100 bg-purple-50 p-3 text-sm">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 rounded-xl border border-purple-100 bg-purple-50 p-3 text-sm">
             <PokemonLink name={rarePokemon} />
             <Tag
               className="m-0"

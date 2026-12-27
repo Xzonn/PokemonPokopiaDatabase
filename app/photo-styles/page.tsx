@@ -2,7 +2,13 @@ import { Descriptions, Input, Select, Table, Tag } from "antd";
 import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
-import { GuideIntro, GuidePagination, PhotoGuideLinks, RelatedGuides } from "@/components/site/GuideTable";
+import {
+  GuideActions,
+  GuideIntro,
+  GuidePagination,
+  PhotoGuideLinks,
+  RelatedGuides,
+} from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import raw from "@/data/photo-style.txt?raw";
 import { Link, PhotoIcon, TableCommonProps, parseTSV } from "@/utils";
@@ -134,10 +140,8 @@ function PhotoStyles() {
     <>
       <GuideIntro title="拍照风格">
         按类别查找相框、贴纸、姿势、表情、发型、发色和装扮，查看获取方式与对应风格。
-        <div className="mt-2">
-          <Link href="/trends">查看潮流道具、模特和奖励 →</Link>
-        </div>
         <PhotoGuideLinks />
+        <GuideActions links={[["/trends", "查看潮流道具、模特和奖励 →"]]} />
       </GuideIntro>
       <section>
         <h2
