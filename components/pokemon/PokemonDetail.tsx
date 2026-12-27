@@ -1,6 +1,6 @@
 "use client";
 
-import { Descriptions, DescriptionsProps, Table, Tag } from "antd";
+import { Collapse, Descriptions, DescriptionsProps, Table, Tag } from "antd";
 import { FC, Fragment } from "react";
 
 import { EventData, HabitatDataById, ItemDataById } from "@/data";
@@ -20,7 +20,9 @@ import {
   renderId,
 } from "@/utils";
 
+import { type AccessoryGroup, PokemonAccessories } from "./Accessories";
 import { FriendshipReward } from "./FriendshipReward";
+import { type Dialogue, type DialogueLine, SpecialDialogues } from "./SpecialDialogues";
 import { TradeTable } from "./TradeTable";
 import { EventTable } from "../event/EventTable";
 import { HabitatCell, HabitatLink } from "../habitat";
@@ -142,7 +144,10 @@ interface IProps {
   pokemon: Pokemon;
   cries: [string, string][];
   meetings?: { scene: string; speaker: string; text: string }[];
-  speech?: { self: string; other: string; wishes: { name: string; text: string }[] };
+  speech: { self: string; other: string; titles: Record<string, string>; wishes: { name: string; text: string }[] };
+  accessories: AccessoryGroup[];
+  bond?: DialogueLine;
+  dialogues: Dialogue[];
   moments: { id: number; name: string }[];
   gift?: number;
   offers: typeof PokemonTrades;
@@ -166,6 +171,9 @@ export const PokemonDetail: FC<IProps> = ({
   rewards,
   meetings,
   speech,
+  accessories,
+  bond,
+  dialogues,
   moments,
   offers,
   traits,
@@ -185,13 +193,21 @@ export const PokemonDetail: FC<IProps> = ({
   const id = getPokemonFullId(pokemon);
   const isAlcremie = id === "30019-1";
 
-  if (speech) {
-    descriptions.push({
-      key: "pronouns",
-      label: "人称",
-      children: `自称“${speech.self}”，称呼玩家为“${speech.other}”`,
-    });
-  }
+  const references = (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {Object.entries(speech.titles).map(([language, title]) => (
+        <span key={language}>
+          <span className="mr-1 text-gray-500">{language}</span>
+          {title}
+        </span>
+      ))}
+    </div>
+  );
+  descriptions.push({
+    key: "pronouns",
+    label: speech.other ? "人称" : "自称",
+    children: speech.other ? `自称“${speech.self}”，称呼玩家为“${speech.other}”` : references,
+  });
 
   if (traits.recommended.length || traits.inviteOnly.length) {
     const groups = [
@@ -400,6 +416,7 @@ export const PokemonDetail: FC<IProps> = ({
         />
       </section>
 
+      {accessories.length > 0 && <PokemonAccessories groups={accessories} />}
       {offers.length > 0 && (
         <TradeTable
           offers={offers}
@@ -442,7 +459,27 @@ export const PokemonDetail: FC<IProps> = ({
               { title: "所需点数", dataIndex: "points", align: "right", width: 88 },
               {
                 title: "奖励与对话",
-                render: (_, reward) => <FriendshipReward reward={reward} />,
+                render: (_, reward) =>
+                  reward.level === 10 && bond ? (
+                    <Collapse
+                      size="small"
+                      items={[
+                        {
+                          key: "bond",
+                          label: reward.name,
+                          forceRender: true,
+                          children: (
+                            <>
+                              <strong className="text-purple-800">{bond.speaker}</strong>
+                              <div className="whitespace-pre-line">{bond.text}</div>
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
+                  ) : (
+                    <FriendshipReward reward={reward} />
+                  ),
               },
             ]}
           />
@@ -474,9 +511,17 @@ export const PokemonDetail: FC<IProps> = ({
           />
         </section>
       )}
-      {!!speech && (
+      {dialogues.length > 0 && <SpecialDialogues dialogues={dialogues} />}
+      {speech.wishes.length > 0 && (
         <section>
           <h2 id="日常心愿台词">日常心愿台词</h2>
+          <Descriptions
+            size="small"
+            bordered
+            column={1}
+            className="mb-3"
+            items={[{ label: "自称", children: references }]}
+          />
           <Table
             {...TableCommonProps}
             className="guide-data-table"

@@ -1,10 +1,14 @@
 ---
 import { POKEMON_COMMENTARY } from "@/components/commentary";
+import type { AccessoryGroup } from "@/components/pokemon/Accessories";
+import type { Dialogue, DialogueLine } from "@/components/pokemon/SpecialDialogues";
 import { HabitatDataById, PokemonData } from "@/data";
 import { BestMoments } from "@/data/best-moment";
 import dailyText from "@/data/daily-wish.txt?raw";
 import { FriendshipGifts } from "@/data/friendship-gift";
+import accessoryText from "@/data/pokemon-accessories.json?raw";
 import criesText from "@/data/pokemon-cry.txt?raw";
+import dialogueText from "@/data/pokemon-dialogues.json?raw";
 import { PokemonGifts } from "@/data/pokemon-gift";
 import meetingText from "@/data/pokemon-meeting.txt?raw";
 import speechText from "@/data/pokemon-speech.txt?raw";
@@ -16,6 +20,9 @@ import Layout from "../../Layout.astro";
 import PokemonPage from "../../p/[id]/page";
 
 export function getStaticPaths() {
+  const accessories: Record<string, AccessoryGroup[]> = JSON.parse(accessoryText);
+  const { talks, bonds }: { talks: (Dialogue & { pages: string[] })[]; bonds: Record<string, DialogueLine> } =
+    JSON.parse(dialogueText);
   const meetings = Map.groupBy(
     parseTSV(meetingText, (row) => ({
       id: row["图鉴编号"],
@@ -31,11 +38,12 @@ export function getStaticPaths() {
       const self = row["自称"];
       const other = row["称呼"];
       const group = Number(row["台词组"]) - 1;
-      const wishes = dailyWishes.map(({ name, lines }) => ({
+      const wishes = (group >= 0 ? dailyWishes : []).map(({ name, lines }) => ({
         name,
         text: lines[group].replaceAll("{自称}", self).replaceAll("{称呼}", other),
       }));
-      return [row["图鉴编号"], { self, other, wishes }] as const;
+      const titles = { 简中: self, 繁中: row["繁中"], 日文: row["日文"], 英文: row["英文"] };
+      return [row["图鉴编号"], { self, other, titles, wishes }] as const;
     }),
   );
   const criesById = Object.fromEntries(parseTSV(criesText, ({ 图鉴编号, ...cries }) => [图鉴编号, cries]));
@@ -47,7 +55,10 @@ export function getStaticPaths() {
         pokemon,
         cries: Object.entries(criesById[id] || {}).filter(([, value]) => value),
         meetings: meetings.get(id),
-        speech: speech.get(id),
+        speech: speech.get(id)!,
+        accessories: accessories[id],
+        bond: bonds[id],
+        dialogues: talks.filter((talk) => talk.pages.includes(id)),
         moments: BestMoments.filter((moment) => moment.groups.some((members) => members.includes(id))).map(
           ({ id, name }) => ({ id, name }),
         ),
@@ -56,7 +67,7 @@ export function getStaticPaths() {
   });
 }
 const { id } = Astro.params;
-const { pokemon, cries, meetings, speech, moments } = Astro.props;
+const { pokemon, cries, meetings, speech, moments, accessories, bond, dialogues } = Astro.props;
 const pathname = `/p/${id}`;
 const gift = PokemonGifts.find((entry) => entry.pokemon === id);
 const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
@@ -84,6 +95,9 @@ const Commentary = POKEMON_COMMENTARY[id];
     {cries}
     {meetings}
     {speech}
+    {accessories}
+    {bond}
+    {dialogues}
     {moments}
     {traits}
     {offers}

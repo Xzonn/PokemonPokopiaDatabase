@@ -1,6 +1,7 @@
 ---
 import type { Acquisition } from "@/components/item/ItemAcquisition";
-import { EventData, ItemData } from "@/data";
+import type { AccessoryGroup, Wearer } from "@/components/pokemon/Accessories";
+import { EventData, ItemData, PokemonData } from "@/data";
 import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
 import { BestMoments } from "@/data/best-moment";
 import { Buildings } from "@/data/building";
@@ -11,6 +12,7 @@ import acquisitionText from "@/data/item-acquisition.json?raw";
 import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection";
 import { ItemInteractions } from "@/data/item-interaction";
 import { ItemHardness, ItemPlacements } from "@/data/item-placement";
+import accessoryText from "@/data/pokemon-accessories.json?raw";
 import { PokemonGifts } from "@/data/pokemon-gift";
 import { PokemonTrades } from "@/data/pokemon-trade";
 import { InspirationRecipes, RecipeSources } from "@/data/recipe-source";
@@ -18,21 +20,34 @@ import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
 import { TrendItemsById, TrendRewards, TrendWallpapers } from "@/data/trend";
 import { WaterCollection, WaterRewards } from "@/data/water-reward";
-import { DEFAULT_TITLE } from "@/utils/consts";
+import { DEFAULT_TITLE, getPokemonFullId, getPokemonFullName } from "@/utils";
 
 import Layout from "../../Layout.astro";
 import ItemPage from "../../i/[id]/page";
 
 export function getStaticPaths() {
   const acquisitions: Record<number, Acquisition> = JSON.parse(acquisitionText);
+  const accessories: Record<string, AccessoryGroup[]> = JSON.parse(accessoryText);
+  const wearers: Record<number, Wearer[]> = {};
+  for (const pokemon of PokemonData) {
+    for (const group of accessories[getPokemonFullId(pokemon)]) {
+      for (const item of group.items) {
+        (wearers[item] ??= []).push({ pokemon: getPokemonFullName(pokemon), parts: group.parts });
+      }
+    }
+  }
   const hints = new Set(ShopStock.filter((entry) => entry.habitat).map((entry) => entry.id));
   return ItemData.map((item) => ({
     params: { id: item.id.toString() },
-    props: { name: hints.has(item.id) ? item.variant : item.name, acquisition: acquisitions[item.id] },
+    props: {
+      name: hints.has(item.id) ? item.variant : item.name,
+      acquisition: acquisitions[item.id],
+      wearers: wearers[item.id],
+    },
   }));
 }
 const { id } = Astro.params;
-const { name, acquisition } = Astro.props;
+const { name, acquisition, wearers } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
 const moments = BestMoments.filter((moment) => moment.materials.some((group) => group.items.includes(itemId))).map(
@@ -138,6 +153,7 @@ const islands = DreamIslands.flatMap((island) => {
     {pathname}
     related={{
       acquisition,
+      wearers,
       moments,
       placement: ItemPlacements.get(itemId),
       building: Buildings.find(({ kits, product }) => kits.includes(itemId) || product === itemId),

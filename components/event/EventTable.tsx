@@ -4,7 +4,7 @@ import { Descriptions, Table, TableColumnsType, Tag } from "antd";
 
 import { ItemDataById, PokemonDataByName } from "@/data";
 import { Event } from "@/types";
-import { Link, TableCommonProps } from "@/utils";
+import { Link, TableCommonProps, getPokemonFullId } from "@/utils";
 
 import { ItemLink } from "../item/ItemLink";
 import { PokemonIconWithName } from "../pokemon";
@@ -101,6 +101,9 @@ export const EventTable = ({ data }: IEventTableProps) => (
       columnTitle: "奖励",
       expandedRowRender: (event) => (
         <div className="grid gap-2">
+          <Link href={`/p/${getPokemonFullId(PokemonDataByName[event.pokemon[0]])}#特殊对话`}>
+            查看{event.pokemon[0]}的活动对话
+          </Link>
           {event.phases.map(({ material, start, end, condition, source }) => (
             <Descriptions
               key={material}

@@ -27,6 +27,7 @@ import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
 import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
 import { HabitatLink } from "../habitat/HabitatLink";
 import { HabitatTable } from "../habitat/HabitatTable";
+import { AccessoryWearers, type Wearer } from "../pokemon/Accessories";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { TradeTable } from "../pokemon/TradeTable";
 import { GlowingFlowers } from "../site/FieldRefresh";
@@ -148,6 +149,7 @@ function ItemAppraisalTable({ entries, source }: { entries: AppraisalEntry[]; so
 interface IProps {
   item: Item;
   related: {
+    wearers?: Wearer[];
     acquisition?: Acquisition;
     donors: string[];
     exchanges: (Event["exchanges"][number] & { eventId: number; eventName: string })[];
@@ -505,6 +507,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         />
       </section>
 
+      {!!related.wearers && <AccessoryWearers wearers={related.wearers} />}
       {!!building?.contents && (
         <section>
           <h2 id="建成后的摆设与地形">建成后的摆设与地形</h2>
