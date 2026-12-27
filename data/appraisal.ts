@@ -1,6 +1,7 @@
 import { parseTSV } from "@/utils/parser";
 
 import raw from "./appraisal.txt?raw";
+import { dig, finds } from "./field-rewards.json";
 import { ItemDataById } from "./item";
 import { LocationDataById } from "./location";
 
@@ -50,9 +51,16 @@ export const AppraisalResults = AppraisalGroups.flatMap(({ item: source, rewards
   getAppraisalOdds(rewards).map((reward) => ({ ...reward, source })),
 );
 
-export const FossilFinds = entries.filter(({ source }) => source === 0);
+const islandFossils = new Map(finds.filter(({ kind }) => kind === "化石").map((row) => [row.id, row]));
+export const FossilFinds = entries
+  .filter(({ source }) => source === 0)
+  .map((row) => {
+    const island = islandFossils.get(row.item);
+    return { ...row, island, locations: island ? [...row.locations, dig.island] : row.locations };
+  });
 export const FossilLocations = [
   ...[1, 2, 3, 4].map((id) => ({ id, name: LocationDataById[id].name })),
   { id: 12, name: LocationDataById[5].name },
   { id: 17, name: "云岛" },
+  { id: dig.island, name: dig.name },
 ];

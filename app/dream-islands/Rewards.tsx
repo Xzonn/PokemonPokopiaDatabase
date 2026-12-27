@@ -5,8 +5,10 @@ import { HabitatLink } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GuideIntro, percent } from "@/components/site/GuideTable";
+import { Underground } from "@/components/site/Underground";
 import { DreamHints, DreamTreasure } from "@/data/dream-island";
 import type { DreamIslands } from "@/data/dream-island";
+import { dig } from "@/data/field-rewards.json";
 import { ItemDataById } from "@/data/item";
 import { TableCommonProps } from "@/utils/consts";
 
@@ -28,7 +30,7 @@ const probabilityColumn = (total: number) => ({
 });
 
 function DreamIslandDetail({
-  island: { name, dolls, rarePokemon, materials, pools },
+  island: { id, name, dolls, rarePokemon, materials, pools },
   balls,
 }: {
   island: (typeof DreamIslands)[number];
@@ -126,6 +128,7 @@ function DreamIslandDetail({
             </div>
           </section>
         ))}
+      {Number(id) === dig.island && <Underground />}
       <section>
         <h2 id="精灵球">精灵球</h2>
         <div className="mx-auto max-w-6xl">

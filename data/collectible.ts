@@ -1,4 +1,5 @@
 import { DreamIslands, DreamTreasure } from "./dream-island";
+import { dig, finds } from "./field-rewards.json";
 import { ItemData, ItemDataById } from "./item";
 import { ItemRecipes } from "./item-recipe";
 import { LocationDataById } from "./location";
@@ -7,11 +8,7 @@ import { ShopStock } from "./shop";
 export const CollectiblePacks = ["本体", "冒泡泡", "乐陶陶"];
 
 // 发光挖掘表：三个唱片组在地图中使用不同的奖池。
-const glowingAreas = [
-  [1, 2, 3, 4, 5, 17],
-  [6, 17],
-  [17, "d9"],
-] as const;
+const glowingAreas = [[1, 2, 3, 4, 5, 17], [6, 17], [17]] as const;
 
 // 固定掉落表与地图掉落关联。键为本站道具编号，值为本站城镇编号。
 const fixedCdTowns: Record<number, number> = {
@@ -55,6 +52,16 @@ const town = (id: number) => {
 const islandById = Object.fromEntries(DreamIslands.map((island) => [island.id, island]));
 const dreamLocation = (id: string) => ({ label: islandById[id].name, href: `/dream-islands/${id}#宝物` });
 
+const islandFinds = (id: number) =>
+  finds
+    .filter((row) => row.id === id)
+    .map(({ normal, advanced }) => ({
+      kind: "发光挖掘点",
+      label: dig.name,
+      href: `/dream-islands/${dig.island}#发光地面`,
+      detail: `每次挖掘 ${(normal * 100).toFixed(2)}%，登记满 ${dig.threshold} 种后 ${(advanced * 100).toFixed(2)}%`,
+    }));
+
 export const MusicCDs = ItemData.flatMap((item) => {
   const number = item.description?.match(/^音乐CD No\.(\d+)/)?.[1];
   if (!number) return [];
@@ -64,10 +71,8 @@ export const MusicCDs = ItemData.flatMap((item) => {
     DreamTreasure.filter((reward) => reward.type === 0 && reward.id === item.id).map(({ pool }) => pool),
   );
   const sources: CollectibleSource[] = [
-    ...glowingAreas[pack].map((area) => ({
-      kind: "发光挖掘点",
-      ...(typeof area === "number" ? town(area) : dreamLocation(area.slice(1))),
-    })),
+    ...glowingAreas[pack].map((area) => ({ kind: "发光挖掘点", ...town(area) })),
+    ...islandFinds(item.id),
     ...DreamIslands.filter(({ pools: islandPools }) => islandPools.some((pool) => pools.has(pool))).map(({ id }) => ({
       kind: "梦岛宝物",
       ...dreamLocation(id),
@@ -90,7 +95,7 @@ export const MusicCDs = ItemData.flatMap((item) => {
 
 export const DreamDolls = DreamIslands.flatMap((island) =>
   island.dolls.map((id) => {
-    const sources: CollectibleSource[] = [];
+    const sources: CollectibleSource[] = islandFinds(id);
     const find = dollFinds[id];
     if (find) {
       sources.push({ kind: id === 1506 ? "固定地点" : "发光挖掘点", ...town(find.town), detail: find.note });

@@ -6,6 +6,7 @@ import { FC } from "react";
 import { HabitatData, HabitatDataById, ItemDataById, PokemonDataById } from "@/data";
 import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
 import type { Building } from "@/data/building";
+import { dig, finds, flowers } from "@/data/field-rewards.json";
 import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
 import type { ItemInteractions } from "@/data/item-interaction";
@@ -25,6 +26,7 @@ import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
 import { HabitatLink } from "../habitat/HabitatLink";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
+import { GlowingFlowers } from "../site/FieldRefresh";
 import { percent } from "../site/GuideTable";
 
 const interactionColors: Record<string, string> = {
@@ -347,6 +349,20 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
       ),
     });
   }
+  const fossil = finds.find((row) => row.kind === "化石" && row.id === item.id);
+  if (fossil) {
+    descriptions.push({
+      key: "dig",
+      label: "发光地面",
+      children: (
+        <div className="tabular-nums">
+          <Link href={`/dream-islands/${dig.island}#发光地面`}>{dig.name}</Link>每次挖掘约为{" "}
+          {(fossil.normal * 100).toFixed(4)}%，指定收藏物品登记满 {dig.threshold} 种后约为{" "}
+          {(fossil.advanced * 100).toFixed(4)}%（全部开放、权重未衰减且成功取出）。
+        </div>
+      ),
+    });
+  }
   if (water.length) {
     descriptions.push({
       key: "water",
@@ -562,6 +578,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         processing={acquisition?.processing}
         printing={acquisition?.printing}
       />
+      {item.id === flowers.item && <GlowingFlowers />}
       {!!acquisition && (
         <ItemAcquisition
           id={item.id}

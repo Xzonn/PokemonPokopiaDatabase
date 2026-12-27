@@ -2,6 +2,7 @@ import { Table, type TableColumnsType, Tag } from "antd";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
+import { GlowingFlowers } from "@/components/site/FieldRefresh";
 import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { ActivityNames, type ActivityReward, ActivityRewards, OfferingEffects, StampRewards } from "@/data/activity";
 import { ItemDataById } from "@/data/item";
@@ -30,7 +31,8 @@ function ActivityPage() {
     <>
       <GuideIntro title="常驻玩法奖励">
         查看跳大绳与捉迷藏的道具奖励、每周集章可兑换的生活币，以及给苔卡比兽供奉食物的效果。
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Link href="#发光花朵">发光花朵与甜甜蜜</Link>
           <Link href="/water-rewards">查看水面闪光与海中漩涡的奖励和概率 →</Link>
         </div>
       </GuideIntro>
@@ -157,6 +159,7 @@ function ActivityPage() {
           />
         </div>
       </section>
+      <GlowingFlowers />
       <RelatedGuides paths={["/cooking", "/ditto-moves", "/challenges", "/event-list"]} />
     </>
   );

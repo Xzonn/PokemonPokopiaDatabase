@@ -5,7 +5,9 @@ import { HabitatLink } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonCell } from "@/components/pokemon/PokemonCell";
 import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
+import { Underground } from "@/components/site/Underground";
 import { AppraisalConditions, AppraisalGroups, FossilFinds, FossilLocations, getAppraisalOdds } from "@/data/appraisal";
+import { dig } from "@/data/field-rewards.json";
 import { HabitatData } from "@/data/habitat";
 import { ItemDataById } from "@/data/item";
 import { PokemonDataByName } from "@/data/pokemon";
@@ -181,6 +183,24 @@ const fossilDisplayColumns: TableColumnsType<(typeof fossilDisplays)[number]> = 
   },
 ];
 
+const islandColumns: typeof fossilColumns = [
+  ...fossilColumns,
+  {
+    title: "每次挖掘 · 普通抽取",
+    width: 155,
+    align: "right",
+    className: "tabular-nums",
+    render: (_, row) => `${(row.island!.normal * 100).toFixed(4)}%`,
+  },
+  {
+    title: `登记满 ${dig.threshold} 种后`,
+    width: 123,
+    align: "right",
+    className: "tabular-nums",
+    render: (_, row) => `${(row.island!.advanced * 100).toFixed(4)}%`,
+  },
+];
+
 function Fossils() {
   const [location, setLocation] = useState(12);
   const finds = FossilFinds.filter(({ locations }) => locations.includes(location));
@@ -198,7 +218,10 @@ function Fossils() {
         <div className="mx-auto max-w-5xl">
           <div className="space-y-3">
             <div className="text-sm text-gray-600">
-              打碎发光的地面可直接挖出化石。表中概率从挖出化石时开始计算，取决于地点。
+              打碎发光的地面可直接挖出化石。池内概率表示已挖到化石时得到指定部件的机会。
+              {location === dig.island && (
+                <Link href="#发光地面">每次挖掘的概率按全部候选开放、权重未衰减且成功取出计算。</Link>
+              )}
             </div>
             <Select
               aria-label="化石挖掘地点"
@@ -211,8 +234,8 @@ function Fossils() {
           <Table
             {...TableCommonProps}
             className="guide-data-table"
-            scroll={{ x: 350 }}
-            columns={fossilColumns}
+            scroll={{ x: location === dig.island ? 630 : 350 }}
+            columns={location === dig.island ? islandColumns : fossilColumns}
             dataSource={finds.map((entry) => ({ ...entry, probability: entry.weight / total }))}
             pagination={GuidePagination}
             rowKey="item"
@@ -259,6 +282,7 @@ function AppraisalsPage({ recipes }: RecipeProps) {
         把挖到的遗失物交给擅长<Link href="/specialties#鉴定">鉴定</Link>的宝可梦，或使用宝可梦中心的电脑鉴定。
         每次从对应奖池抽取一个结果，概率由当前满足条件的道具权重决定。
         <div className="mt-2 flex flex-wrap justify-center gap-x-4">
+          <Link href="#发光地面">发光地面</Link>
           <Link href="#化石挖掘">化石挖掘</Link>
           <Link href="#化石拼装">化石拼装</Link>
         </div>
@@ -298,6 +322,7 @@ function AppraisalsPage({ recipes }: RecipeProps) {
           query={keyword}
         />
       ))}
+      <Underground />
       <Fossils />
       <RelatedGuides paths={["/specialties", "/dream-islands", "/habitat-list", "/item-list"]} />
     </>

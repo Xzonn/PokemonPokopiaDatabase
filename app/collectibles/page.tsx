@@ -39,8 +39,8 @@ function Sources({ sources }: { sources: CollectibleSource[] }) {
               key={label + (detail ?? "")}
               className="text-gray-700"
             >
-              {href ? <Link href={href}>{label.replace(/的城镇$/, "")}</Link> : label}
-              {detail ? <span className="ml-1 text-xs text-gray-600">（{detail}）</span> : null}
+              {href ? <Link href={href}>{label}</Link> : label}
+              {detail ? <span className="ml-1 text-xs text-gray-600 tabular-nums">（{detail}）</span> : null}
               {items?.map(({ id, count }) => (
                 <span
                   key={id}
@@ -49,7 +49,7 @@ function Sources({ sources }: { sources: CollectibleSource[] }) {
                   <ItemLink
                     id={id}
                     name={ItemDataById[id].name}
-                    count={count}
+                    count={count > 1 ? count : undefined}
                   />
                 </span>
               ))}
@@ -190,6 +190,10 @@ function CollectiblesPage() {
           name="CD播放器"
         />{" "}
         播放乐曲。调查摆放好的玩偶，可以呼叫飘飘球前往梦岛。
+        <div className="mt-2">
+          <Link href="/dream-islands/9#发光地面">奇妙梦岛的挖掘概率</Link>
+          按全部候选开放、权重未衰减且成功取出计算，登记数量指指定收藏物品的种类数。
+        </div>
       </GuideIntro>
       <section>
         <h2 id="音乐CD">CD 乐曲一览</h2>
