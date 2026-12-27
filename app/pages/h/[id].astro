@@ -1,18 +1,31 @@
 ---
 import { HabitatData } from "@/data";
+import hintText from "@/data/habitat-pickup.txt?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
+import { parseTSV } from "@/utils/parser";
 
 import Layout from "../../Layout.astro";
 import HabitatPage from "../../h/[id]/page";
 
 export function getStaticPaths() {
+  const hints = Map.groupBy(
+    parseTSV(hintText, (row, key) => ({
+      key,
+      habitat: Number(row["栖息地"]),
+      name: row["地图"],
+      island: row["梦岛"],
+      chance: row["金色精灵球占比"],
+      location: row["位置"],
+    })),
+    (row) => row.habitat,
+  );
   return HabitatData.map((habitat) => ({
     params: { id: habitat.index.toString().padStart(3, "0") },
-    props: { habitat },
+    props: { habitat, pickups: hints.get(habitat.index) },
   }));
 }
 const { id } = Astro.params;
-const { habitat } = Astro.props;
+const { habitat, pickups } = Astro.props;
 const pathname = `/h/${id}`;
 const materials = habitat.detail
   .map((d, i) => `${d.alternative ? "或" : i ? "、" : ""}${d.name} × ${d.count}`)
@@ -27,6 +40,7 @@ const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息
 >
   <HabitatPage
     client:load
+    {pickups}
     {id}
     {pathname}
   />

@@ -18,6 +18,7 @@ import type { TrendItems } from "@/data/trend";
 import { Event, Item } from "@/types";
 import { DescriptionsCommonProps2, Link, TableCommonProps, getPokemonFullName } from "@/utils";
 
+import { type Acquisition, ItemAcquisition } from "./ItemAcquisition";
 import { ItemLink } from "./ItemLink";
 import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
 import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
@@ -140,6 +141,7 @@ function ItemAppraisalTable({ entries, source }: { entries: AppraisalEntry[]; so
 interface IProps {
   item: Item;
   related: {
+    acquisition?: Acquisition;
     donors: string[];
     exchanges: (Event["exchanges"][number] & { eventId: number; eventName: string })[];
     record?: (typeof HumanRecords)[number];
@@ -204,7 +206,22 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
   } = related;
   const books = RecipeBooks.filter((entry) => entry.products.some((product) => product.item === item.id));
   const descriptions = getDescriptions(item);
-  const { placement, interactions, hardness, moments, sources, water } = related;
+  const { placement, interactions, hardness, moments, sources, water, acquisition } = related;
+  const other = acquisition?.dry || acquisition?.copy;
+  if (other) {
+    descriptions.push({
+      key: "variant",
+      label: "同名树木",
+      children: (
+        <div>
+          {acquisition?.dry ? "需要已有的树木或照片才能复制。" : "由树木干燥产生，也可拍照复制。"}
+          <Link href={`/i/${other}`}>
+            查看{acquisition?.dry ? "干燥产生" : "需已有树木或照片"}的同名树木（{other}）
+          </Link>
+        </div>
+      ),
+    });
+  }
   if (placement) {
     descriptions.push({
       key: "placement",
@@ -441,7 +458,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
         />
       </section>
 
-      {!!sources && (
+      {!!sources?.length && (
         <section>
           <h2
             id="配方解锁方式"
@@ -527,7 +544,17 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           <HabitatTable data={availableHabitats} />
         </section>
       ) : null}
-      <ItemRecipes id={item.id} />
+      <ItemRecipes
+        id={item.id}
+        processing={acquisition?.processing}
+        printing={acquisition?.printing}
+      />
+      {!!acquisition && (
+        <ItemAcquisition
+          id={item.id}
+          data={acquisition}
+        />
+      )}
       {exchanges.length > 0 && (
         <section>
           <h2
@@ -557,7 +584,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                   <ItemLink
                     id={material}
                     name={ItemDataById[material].name}
-                    count={cost}
+                    count={cost > 1 ? cost : undefined}
                   />
                 ),
               },
@@ -567,7 +594,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                   <ItemLink
                     id={item}
                     name={ItemDataById[item].name}
-                    count={quantity}
+                    count={quantity > 1 ? quantity : undefined}
                   />
                 ),
               },

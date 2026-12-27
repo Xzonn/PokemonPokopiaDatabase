@@ -17,6 +17,7 @@ export const ItemData = parseTSV<Item>(raw, (dict) => {
     x: iconIndex % 20,
     y: Math.floor(iconIndex / 20),
     category: dict["分类"],
+    variant: dict["同名区分"],
     label: dict["标签"],
     obtains: dict["获得方式"] ? dict["获得方式"].split("|") : [],
     value: parseInt(dict["交易价值"] || "0", 10) || 0,

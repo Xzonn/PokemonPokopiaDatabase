@@ -6,7 +6,9 @@ import { ItemRecipes as recipes } from "@/data/item-recipe";
 import { RecipeBooks } from "@/data/recipe-book";
 import { TableCommonProps } from "@/utils/consts";
 
+import type { Acquisition } from "./ItemAcquisition";
 import { ItemLink } from "./ItemLink";
+import { percent } from "../site/GuideTable";
 import { SpecialityLink } from "../speciality/SpecialityLink";
 
 const methods = ["制作", "料理", "3D打印"];
@@ -46,10 +48,12 @@ export function RecipeMaterials({ materials, cooking }: Pick<(typeof recipes)[nu
         <ItemLink
           id={id}
           name={ItemDataById[id].name}
-          count={count}
+          count={count > 1 ? count : undefined}
         />
-      ) : (
+      ) : count > 1 ? (
         `任意追加食材 × ${count}`
+      ) : (
+        "任意追加食材"
       )}
     </Fragment>
   ));
@@ -70,9 +74,15 @@ export function RecipeMaterials({ materials, cooking }: Pick<(typeof recipes)[nu
   );
 }
 
-export function ItemRecipes({ id }: { id: number }) {
+export function ItemRecipes({
+  id,
+  processing,
+  printing,
+}: { id: number } & Pick<Acquisition, "processing" | "printing">) {
   const book = RecipeBooks.find((entry) => entry.id === id);
-  const sources = recipes.filter((recipe) => recipe.item === id).map((recipe, key) => ({ ...recipe, key }));
+  const sources = recipes
+    .filter((recipe) => recipe.item === id)
+    .map((recipe, key) => ({ ...recipe, key, process: recipe.recipe ? processing?.[recipe.recipe] : undefined }));
   const uses = recipes.filter((recipe) => recipe.materials.some((part) => part.id === id));
   const productsByMethod = methods.flatMap((method, index) => {
     const products = [...new Set(uses.filter((recipe) => recipe.method === index).map((recipe) => recipe.item))];
@@ -129,15 +139,48 @@ export function ItemRecipes({ id }: { id: number }) {
             rowKey="key"
             dataSource={sources}
             columns={[
-              { title: "制作方式", dataIndex: "method", width: 76, render: (method: number) => methods[method] },
-              { title: "产出数量", dataIndex: "quantity", align: "right", width: 76 },
               {
-                title: "所需材料",
-                render: (_, { materials, cooking }) => (
-                  <RecipeMaterials
-                    materials={materials}
-                    cooking={cooking}
-                  />
+                title: "制作方式",
+                width: "26%",
+                render: (_, row) =>
+                  row.process ? (
+                    <div className="grid justify-items-start gap-1">
+                      <Tag color="purple">加工</Tag>
+                      <SpecialityLink name={row.process.skill} />
+                    </div>
+                  ) : (
+                    methods[row.method]
+                  ),
+              },
+              { title: "产量", dataIndex: "quantity", align: "right", className: "tabular-nums", width: 55 },
+              {
+                title: processing || printing ? "所需材料与条件" : "所需材料",
+                render: (_, { materials, cooking, process, method }) => (
+                  <div className="space-y-1">
+                    <RecipeMaterials
+                      materials={materials}
+                      cooking={cooking}
+                    />
+                    {!!process && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 tabular-nums">
+                        {process.tools.length ? (
+                          process.tools.map(([tool, seconds]) => (
+                            <span key={tool}>
+                              <ItemLink
+                                id={tool}
+                                name={ItemDataById[tool].name}
+                              />{" "}
+                              {seconds} 秒
+                            </span>
+                          ))
+                        ) : (
+                          <span>耗时 {process.seconds} 秒</span>
+                        )}
+                        {process.chance < 1 && <Tag color="gold">{`${process.branch} ${percent(process.chance)}`}</Tag>}
+                      </div>
+                    )}
+                    {method === 2 && !!printing && <div className="text-sm text-gray-600">{printing}</div>}
+                  </div>
                 ),
               },
             ]}

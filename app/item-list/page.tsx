@@ -139,10 +139,20 @@ function ItemList() {
               {
                 title: "道具",
                 render: (_, item) => (
-                  <ItemLink
-                    name={item.name}
-                    id={item.id}
-                  />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <ItemLink
+                      name={item.name}
+                      id={item.id}
+                    />
+                    {!!item.variant && (
+                      <Tag
+                        className="m-0 whitespace-normal"
+                        color="purple"
+                      >
+                        {item.variant}
+                      </Tag>
+                    )}
+                  </div>
                 ),
               },
               {

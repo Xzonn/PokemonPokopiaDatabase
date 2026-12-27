@@ -8,6 +8,7 @@ export interface Item {
   x: number;
   y: number;
   category: string;
+  variant: string;
   label: string;
   obtains: string[];
   value: number;

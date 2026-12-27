@@ -32,6 +32,8 @@ const searchAll = (keyword: string) => {
   const items = ItemData.filter((item) => matchesName(item) || item.id === number || String(item.id).includes(keyword));
   if (Number.isFinite(number)) {
     items.sort((left, right) => Number(right.id === number) - Number(left.id === number));
+  } else {
+    items.sort((left, right) => Number(right.name === keyword) - Number(left.name === keyword));
   }
   const groups: { label: string; results: SearchResult[] }[] = [
     { label: "站内导航", results: navigation.slice(0, 4).map((data) => ({ type: "navigation", data })) },

@@ -1,4 +1,5 @@
 ---
+import type { Acquisition } from "@/components/item/ItemAcquisition";
 import { EventData, ItemData } from "@/data";
 import { AppraisalConditions, AppraisalResults } from "@/data/appraisal";
 import { BestMoments } from "@/data/best-moment";
@@ -6,6 +7,7 @@ import { Buildings } from "@/data/building";
 import { DreamIslands, DreamTreasure } from "@/data/dream-island";
 import { FriendshipGifts } from "@/data/friendship-gift";
 import { HumanRecords } from "@/data/human-record";
+import acquisitionText from "@/data/item-acquisition.json?raw";
 import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection";
 import { ItemInteractions } from "@/data/item-interaction";
 import { ItemHardness, ItemPlacements } from "@/data/item-placement";
@@ -21,10 +23,14 @@ import Layout from "../../Layout.astro";
 import ItemPage from "../../i/[id]/page";
 
 export function getStaticPaths() {
-  return ItemData.map((item) => ({ params: { id: item.id.toString() }, props: { name: item.name } }));
+  const acquisitions: Record<number, Acquisition> = JSON.parse(acquisitionText);
+  return ItemData.map((item) => ({
+    params: { id: item.id.toString() },
+    props: { name: item.name, acquisition: acquisitions[item.id] },
+  }));
 }
 const { id } = Astro.params;
-const { name } = Astro.props;
+const { name, acquisition } = Astro.props;
 const pathname = `/i/${id}`;
 const itemId = Number(id);
 const moments = BestMoments.filter((moment) => moment.materials.some((group) => group.items.includes(itemId))).map(
@@ -67,6 +73,11 @@ const exchanges = EventData.flatMap((event) =>
     .map((row) => ({ eventId: event.id, eventName: event.name, ...row })),
 );
 const record = HumanRecords.find((entry) => entry.item === itemId);
+if (record && acquisition?.places) {
+  acquisition.places = acquisition.places
+    .map((place) => ({ ...place, rows: place.rows.filter((row) => row.method !== "固定拾取") }))
+    .filter((place) => place.rows.length);
+}
 const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count, groups }) => ({
   type,
   count,
@@ -91,8 +102,17 @@ const pools = new Set(
   DreamTreasure.filter((reward) => reward.id === itemId && reward.type !== 2).map((reward) => reward.pool),
 );
 const islands = DreamIslands.flatMap((island) => {
-  const sources = island.materials.filter(({ items }) => items.includes(itemId)).map(({ label }) => label);
-  if (!record && island.pools.some((pool) => pools.has(pool))) sources.push("宝物");
+  const mapped = acquisition?.places?.find((place) => place.name === island.name);
+  const sources = island.materials
+    .filter(({ items, label }) => items.includes(itemId) && !(mapped && label.startsWith("建筑")))
+    .map(({ label }) => label);
+  if (
+    !record &&
+    !mapped?.rows.some((row) => row.method.endsWith("精灵球")) &&
+    island.pools.some((pool) => pools.has(pool))
+  ) {
+    sources.push("宝物");
+  }
   if (island.dolls.includes(itemId)) sources.push("前往梦岛的玩偶");
   return sources.length ? [{ id: island.id, name: island.name, sources }] : [];
 });
@@ -108,12 +128,19 @@ const islands = DreamIslands.flatMap((island) => {
     {id}
     {pathname}
     related={{
+      acquisition,
       moments,
       placement: ItemPlacements.get(itemId),
       building: Buildings.find(({ kits, product }) => kits.includes(itemId) || product === itemId),
       interactions: ItemInteractions.get(itemId),
       hardness: ItemHardness.get(itemId),
-      sources: RecipeSources.get(itemId),
+      sources: RecipeSources.get(itemId)?.filter(
+        (source) =>
+          source.method !== "物品掉落" ||
+          !acquisition?.places?.some(({ name, rows }) =>
+            rows.some(({ method }) => source.detail.startsWith(`${name} · ${method}`)),
+          ),
+      ),
       inspiration: InspirationRecipes.get(itemId),
       water,
       donors,
