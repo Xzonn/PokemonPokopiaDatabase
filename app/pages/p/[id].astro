@@ -8,6 +8,7 @@ import criesText from "@/data/pokemon-cry.txt?raw";
 import { PokemonGifts } from "@/data/pokemon-gift";
 import meetingText from "@/data/pokemon-meeting.txt?raw";
 import speechText from "@/data/pokemon-speech.txt?raw";
+import { PokemonTrades } from "@/data/pokemon-trade";
 import { DEFAULT_TITLE, getPokemonFullId, parseTSV } from "@/utils";
 
 import Layout from "../../Layout.astro";
@@ -58,6 +59,10 @@ const { pokemon, cries, meetings, speech, moments } = Astro.props;
 const pathname = `/p/${id}`;
 const gift = PokemonGifts.find((entry) => entry.pokemon === id);
 const gifts = FriendshipGifts.find((entry) => entry.pokemon === id);
+const exclusive = PokemonTrades.filter((row) => row.pokemon === id);
+const offers = PokemonTrades.filter(
+  (row) => row.pokemon === id || (!row.pokemon && exclusive.some((own) => own.item === row.item)),
+);
 const description = `“${pokemon.name}”是《宝可梦 Pokopia》中登场的宝可梦之一，它的栖息地${pokemon.habitats.length === 0 ? "不明" : `包括${pokemon.habitats.map((h) => HabitatDataById[h]?.name || h).join("、")}`}。`;
 const Commentary = POKEMON_COMMENTARY[id];
 ---
@@ -75,6 +80,7 @@ const Commentary = POKEMON_COMMENTARY[id];
     {meetings}
     {speech}
     {moments}
+    {offers}
     gift={gift?.item}
     rewards={gifts?.rewards}
   >

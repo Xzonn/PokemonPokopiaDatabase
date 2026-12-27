@@ -19,7 +19,7 @@ export function ShopProduct({ entry }: { entry: (typeof ShopStock)[number] }) {
   ) : (
     <ItemLink
       id={entry.id}
-      name={ItemDataById[entry.id].name}
+      name={entry.label ?? ItemDataById[entry.id].name}
       count={entry.count > 1 ? entry.count : undefined}
     />
   );

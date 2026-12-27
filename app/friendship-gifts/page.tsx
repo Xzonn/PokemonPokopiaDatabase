@@ -76,10 +76,11 @@ function RandomGifts() {
       </h2>
       <div className="mx-auto max-w-6xl">
         <div className="mb-3 text-sm leading-relaxed text-gray-600">
-          送礼累计值与友好度点数分开计算。累计值和时间都达到门槛后，能否收到礼物还取决于宝可梦的状态和是否有待领取的等级奖励。
+          送礼累计值与友好度点数分开计算。有待领取的友好度升级奖励时，优先领取升级奖励。
         </div>
         <Descriptions
           {...DescriptionsCommonProps2}
+          className="tabular-nums"
           items={[
             { key: "threshold", label: "累计值门槛", children: threshold },
             { key: "time", label: "时间门槛", children: `${minutes / 60} 小时（${minutes} 分钟）` },
@@ -87,6 +88,12 @@ function RandomGifts() {
             { key: "wish", label: "完成心愿", children: `+${wish}` },
             { key: "level", label: "友好度升级时", children: `设为 ${levelUp}` },
             { key: "reset", label: "送礼后", children: `重置为 ${afterGift}` },
+            { key: "cooldown", label: "共用冷却", children: `所有宝可梦共用 ${FriendshipRules.cooldown} 秒间隔` },
+            {
+              key: "state",
+              label: "送礼限制",
+              children: "该宝可梦的城镇心愿正在进行或角色处于受限状态时，暂停随机送礼。",
+            },
           ]}
         />
         <div className="mt-4 text-sm leading-relaxed text-gray-600">

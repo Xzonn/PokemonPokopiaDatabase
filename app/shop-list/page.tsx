@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { ShopProduct } from "@/components/habitat/HabitatLink";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
+import { ShopRules, useShopOdds } from "@/components/site/ShopOdds";
 import { ItemDataById } from "@/data/item";
 import { LocationData } from "@/data/location";
 import { ShopStock } from "@/data/shop";
@@ -16,6 +17,7 @@ function ShopList() {
   const [shop, setShop] = useState("全部地点");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const odds = useShopOdds();
   useEffect(() => {
     setQuery(new URLSearchParams(window.location.search).get("item") ?? "");
   }, []);
@@ -25,8 +27,8 @@ function ShopList() {
       (shop === "全部地点" || entry.shop === shop || (entry.shop === "普通区域商店" && shop !== "云岛商店")) &&
       (!keyword ||
         (/^\d+$/.test(keyword)
-          ? entry.id === Number(keyword)
-          : ItemDataById[entry.id].name.toLowerCase().includes(keyword) ||
+          ? entry.id === Number(keyword) || entry.book === Number(keyword)
+          : (entry.label ?? ItemDataById[entry.id].name).toLowerCase().includes(keyword) ||
             (entry.habitat && ItemDataById[entry.id].variant.includes(keyword)))),
   );
   return (
@@ -36,6 +38,8 @@ function ShopList() {
       </GuideIntro>
       <section>
         <div className="mx-auto max-w-6xl">
+          <ShopRules />
+          {odds.controls}
           <div className="mb-4 flex flex-wrap gap-2 rounded-xl border border-purple-100 bg-gray-50 p-3">
             <Select
               aria-label="商店地点"
@@ -66,13 +70,13 @@ function ShopList() {
           <Table<(typeof entries)[number]>
             {...TableCommonProps}
             className="guide-data-table"
-            scroll={{ ...TableCommonProps.scroll, x: 740 }}
+            scroll={{ ...TableCommonProps.scroll, x: 960 }}
             rowKey="key"
             dataSource={stock}
             columns={[
               {
-                title: "商品",
-                width: "24%",
+                title: "商品（每次购买）",
+                width: "20%",
                 render: (_, entry) => <ShopProduct entry={entry} />,
               },
               {
@@ -95,7 +99,9 @@ function ShopList() {
                 ],
                 onFilter: (value, entry) => Number(entry.random) === value,
               },
-              { title: "商店", dataIndex: "shop", width: "16%" },
+              { title: "商店", dataIndex: "shop", width: "14%" },
+              odds.limit,
+              odds.chance,
               { title: "出现条件", dataIndex: "condition" },
             ]}
             pagination={{ ...GuidePagination, current: page, onChange: setPage }}

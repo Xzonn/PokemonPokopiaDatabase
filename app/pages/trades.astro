@@ -1,4 +1,5 @@
 ---
+import { PokemonTrades } from "@/data/pokemon-trade";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../Layout.astro";
@@ -8,9 +9,10 @@ import Trades from "../trades/page";
 <Layout
   pathname="/trades"
   title={`宝可梦交换 - ${DEFAULT_TITLE}`}
-  description="查找奶仙啵啵的饰品商店商品，以及索财灵和赛富豪的交换道具和奖励概率。"
+  description="按宝可梦和道具查询交易价值与当日出现概率，查找奶仙啵啵的饰品、蜂女王的彩绘家具以及索财灵和赛富豪的交换奖励。"
 >
   <Trades
+    trades={PokemonTrades}
     pathname="/trades"
     client:load
   />

@@ -3,9 +3,12 @@ import { useState } from "react";
 
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonIconWithName } from "@/components/pokemon/PokemonIcon";
+import { PokemonLink } from "@/components/pokemon/PokemonLink";
+import { TradeTable } from "@/components/pokemon/TradeTable";
 import { GuideIntro, GuidePagination, RelatedGuides, percent } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { PokemonDataById } from "@/data/pokemon";
+import type { PokemonTrades } from "@/data/pokemon-trade";
 import { TradeItems } from "@/data/trade";
 import { TableCommonProps } from "@/utils/consts";
 
@@ -16,12 +19,7 @@ const deposits = TradeItems.filter((entry) => entry.type === 1);
 const gifts = TradeItems.filter((entry) => entry.type === 2);
 const groupIds = [...new Set(offers.flatMap(({ groups }) => groups.map(([id]) => id)))].sort((a, b) => a - b);
 const groupNames = new Map(groupIds.map((id, index) => [id, `组合 ${String.fromCharCode(65 + index)}`]));
-const groupTotals = new Map(
-  groupIds.map((id) => [
-    id,
-    offers.reduce((sum, { groups }) => sum + (groups.find(([group]) => group === id)?.[1] ?? 0), 0),
-  ]),
-);
+const furniture = TradeItems.filter((entry) => entry.type === 3);
 const giftTotal = gifts.reduce((sum, entry) => sum + entry.value, 0);
 const itemColumn = {
   title: "道具",
@@ -51,24 +49,44 @@ const giftColumns: TableColumnsType<(typeof gifts)[number]> = [
   },
 ];
 
-function TradesPage() {
+function TradesPage({ trades }: { trades: typeof PokemonTrades }) {
   const [offerQuery, setOfferQuery] = useState("");
   const [giftQuery, setGiftQuery] = useState("");
   const [group, setGroup] = useState<number>();
   const offerKeyword = offerQuery.trim().toLowerCase();
   const giftKeyword = giftQuery.trim().toLowerCase();
-  const groupWeight = (entry: (typeof offers)[number]) => entry.groups.find(([id]) => id === group)?.[1] ?? 0;
+  const groupChance = (entry: (typeof offers)[number]) => entry.groups.find(([id]) => id === group)?.[1] ?? 0;
   const offerColumns: TableColumnsType<(typeof offers)[number]> = [
-    { ...itemColumn, title: "商品", width: "33%" },
-    { title: "商品价值", width: 94, align: "right", dataIndex: "value", sorter: (a, b) => a.value - b.value },
+    { ...itemColumn, title: "商品", width: "24%" },
+    {
+      title: "商品价值",
+      width: 105,
+      align: "right",
+      className: "tabular-nums",
+      dataIndex: "value",
+      sorter: (a, b) => a.value - b.value,
+    },
+    {
+      title: "两轮入选",
+      align: "right",
+      width: 125,
+      className: "tabular-nums",
+      sorter: (a, b) => a.chance - b.chance,
+      render: (_, entry) => (
+        <>
+          <strong>{percent(entry.chance)}</strong>
+          {!!entry.single && <div className="text-xs text-gray-500">每色 {percent(entry.single)}</div>}
+        </>
+      ),
+    },
     {
       title: "组内概率",
-      width: 88,
+      width: 110,
       align: "right",
-      sorter: group === undefined ? undefined : (a, b) => groupWeight(a) - groupWeight(b),
+      sorter: group === undefined ? undefined : (a, b) => groupChance(a) - groupChance(b),
       render: (_, entry) => {
         if (group === undefined) return <span className="text-gray-500">按组合查看</span>;
-        return <strong className="tabular-nums">{percent(groupWeight(entry) / groupTotals.get(group)!)}</strong>;
+        return <strong className="tabular-nums">{percent(groupChance(entry))}</strong>;
       },
     },
     {
@@ -102,14 +120,15 @@ function TradesPage() {
         ItemDataById[entry.item].name.toLowerCase().includes(offerKeyword) &&
         (group === undefined || entry.groups.some(([id]) => id === group)),
     )
-    .sort((a, b) => groupWeight(b) - groupWeight(a));
+    .sort((a, b) => groupChance(b) - groupChance(a));
   const giftMatches = gifts.filter((entry) => ItemDataById[entry.item].name.toLowerCase().includes(giftKeyword));
 
   return (
     <>
       <GuideIntro title="宝可梦交换">
-        在奶仙啵啵的饰品商店可以交换饰品。向索财灵或赛富豪交付指定道具，可以随机获得一份礼物。
+        查询擅长交易的宝可梦每天提供的商品，也可以查看奶仙啵啵的饰品、蜂女王的彩绘家具和索财灵与赛富豪的随机奖励。
       </GuideIntro>
+      <TradeTable offers={trades} />
       <section>
         <div className="mx-auto max-w-6xl">
           <Card
@@ -131,7 +150,9 @@ function TradesPage() {
                   奶仙啵啵
                 </h2>
                 <div className="mt-1 text-sm text-gray-700">
-                  商品价值用于比较交换道具的价值。选择商品组合可查看各商品在组内抽取一次的概率，按该组合全部商品均符合出现条件计算。
+                  第一轮从组合 A～D 中等概率选出 3 组，第二轮从 E～I 中选出 3 组，每组抽一件，第二轮排除已经入选的道具。
+                  两轮入选率按全部候选开放计算，组内概率按单独抽取该组计算。云岛跳过功能开放检查。随机上色的商品入选后，含原色在内的
+                  19 种颜色等概率出现。
                 </div>
               </div>
             </div>
@@ -160,7 +181,7 @@ function TradesPage() {
             key={group ?? "all"}
             {...TableCommonProps}
             className="guide-data-table"
-            scroll={{ x: 485 }}
+            scroll={{ x: 740 }}
             rowKey={(entry) => `${entry.item}-${entry.count}`}
             columns={offerColumns}
             dataSource={offerMatches}
@@ -235,6 +256,52 @@ function TradesPage() {
             columns={giftColumns}
             dataSource={giftMatches}
             pagination={GuidePagination}
+          />
+        </div>
+      </section>
+      <section>
+        <h2
+          id="vespiquen"
+          className="scroll-mt-24"
+        >
+          蜂女王的彩绘家具
+        </h2>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 text-sm leading-relaxed text-gray-600 tabular-nums">
+            每天可向
+            <PokemonLink name="蜂女王" />
+            交付一次
+            <ItemLink
+              id={3994}
+              name={ItemDataById[3994].name}
+              count={3}
+            />
+            。从已开放的家具中不放回地抽取 4 件，再从已开放的花纹中等概率选择。全部开放时有 53
+            条家具记录，其中自然风储物柜占 2 条。每种花纹的概率为 1/130（约 0.77%）。
+          </div>
+          <Table<(typeof furniture)[number]>
+            {...TableCommonProps}
+            className="guide-data-table"
+            scroll={{ x: 500 }}
+            rowKey="item"
+            dataSource={furniture}
+            pagination={GuidePagination}
+            columns={[
+              itemColumn,
+              {
+                title: "所属内容",
+                render: (_, row) => (
+                  <Tag color={["green", "cyan", "purple"][row.value]}>{["本体", "冒泡泡", "乐陶陶"][row.value]}</Tag>
+                ),
+              },
+              { title: "单格概率", align: "right", className: "tabular-nums", render: (_, row) => percent(row.single) },
+              {
+                title: "四格至少一次",
+                align: "right",
+                className: "tabular-nums",
+                render: (_, row) => percent(row.chance),
+              },
+            ]}
           />
         </div>
       </section>

@@ -10,6 +10,7 @@ export const [FriendshipRules] = parseTSV(rules, (row) => ({
   levelUp: Number(row["升级时设为"]),
   afterGift: Number(row["送礼后设为"]),
   minutes: Number(row["间隔分钟"]),
+  cooldown: Number(row["共用冷却秒数"]),
 }));
 
 export const RandomGiftGroups = parseTSV(gifts, (row) => ({

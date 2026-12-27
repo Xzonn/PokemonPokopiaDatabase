@@ -253,8 +253,10 @@ function TrendRewardTable() {
     <section>
       <h2 id="靓照奖励">靓照奖励</h2>
       <div className="mx-auto max-w-5xl">
-        <div className="mb-3 text-sm text-gray-600">
-          每行概率按同一分档、同一风格的候选全部可获得时计算。个别饰品有额外的解锁要求。
+        <div className="mb-3 text-sm text-gray-600 tabular-nums">
+          按主题从高分档往下检查，跳过已领取的档位。美丽风格的 100 分档优先抽取未登记的饰品，全部登记后才从整组抽取。
+          拍照时符合十种预设潮流之一，奖励从 3 个翻倍到 6
+          个。云岛忽略出现条件。表中列出基础数量和同档同风格全部候选可选时的概率。
         </div>
         <div className="flex flex-wrap gap-2">
           <Select

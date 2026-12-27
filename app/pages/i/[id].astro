@@ -12,6 +12,7 @@ import { ItemCollectionBookById, ItemSearchBlocks } from "@/data/item-collection
 import { ItemInteractions } from "@/data/item-interaction";
 import { ItemHardness, ItemPlacements } from "@/data/item-placement";
 import { PokemonGifts } from "@/data/pokemon-gift";
+import { PokemonTrades } from "@/data/pokemon-trade";
 import { InspirationRecipes, RecipeSources } from "@/data/recipe-source";
 import { ShopStock } from "@/data/shop";
 import { TradeItems } from "@/data/trade";
@@ -79,7 +80,8 @@ if (record && acquisition?.places) {
     .map((place) => ({ ...place, rows: place.rows.filter((row) => row.method !== "固定拾取") }))
     .filter((place) => place.rows.length);
 }
-const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count, groups }) => ({
+const trades = TradeItems.filter((entry) => entry.item === itemId).map(({ type, count, groups, chance }) => ({
+  chance,
   type,
   count,
   conditions: [...new Set(groups.map(([, , condition]) => condition).filter(Boolean))],
@@ -90,8 +92,13 @@ const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
     .map(({ level, points, count }) => ({ pokemon, level, points, count })),
 );
 const stock = ShopStock.filter((entry) => entry.id === itemId).map(
-  ({ shop, random, price, count, condition, habitat }, key) => ({
+  ({ shop, random, price, count, condition, habitat, limit, base, pool, book, label }, key) => ({
     key,
+    book,
+    label,
+    limit,
+    base,
+    pool,
     habitat,
     shop,
     random,
@@ -149,6 +156,7 @@ const islands = DreamIslands.flatMap((island) => {
       exchanges,
       record,
       trades,
+      offers: PokemonTrades.filter((entry) => entry.item === itemId),
       gifts,
       stock,
       islands,

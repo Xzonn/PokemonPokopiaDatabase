@@ -11,6 +11,7 @@ import type { FriendshipGifts } from "@/data/friendship-gift";
 import type { HumanRecords } from "@/data/human-record";
 import type { ItemInteractions } from "@/data/item-interaction";
 import type { ItemHardness, ItemPlacements } from "@/data/item-placement";
+import type { PokemonTrades } from "@/data/pokemon-trade";
 import { RecipeBooks } from "@/data/recipe-book";
 import type { RecipeSources } from "@/data/recipe-source";
 import type { ShopStock } from "@/data/shop";
@@ -27,8 +28,10 @@ import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
 import { HabitatLink } from "../habitat/HabitatLink";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
+import { TradeTable } from "../pokemon/TradeTable";
 import { GlowingFlowers } from "../site/FieldRefresh";
 import { percent } from "../site/GuideTable";
+import { ShopRules, useShopOdds } from "../site/ShopOdds";
 
 const interactionColors: Record<string, string> = {
   佩戴部位: "purple",
@@ -149,7 +152,8 @@ interface IProps {
     donors: string[];
     exchanges: (Event["exchanges"][number] & { eventId: number; eventName: string })[];
     record?: (typeof HumanRecords)[number];
-    trades: (Pick<(typeof TradeItems)[number], "type" | "count"> & { conditions: string[] })[];
+    offers: typeof PokemonTrades;
+    trades: (Pick<(typeof TradeItems)[number], "type" | "count" | "chance"> & { conditions: string[] })[];
     moments: { id: number; name: string }[];
     placement?: ReturnType<typeof ItemPlacements.get>;
     interactions?: ReturnType<typeof ItemInteractions.get>;
@@ -204,6 +208,7 @@ export const ItemDescription: FC<IProps> = ({ item, related }) => {
 };
 
 export const ItemDetail: FC<IProps> = ({ item, related }) => {
+  const odds = useShopOdds();
   const availableHabitats = HabitatData.filter((h) => h.detail.some((d) => d.itemId === item.id));
   const activityRewards = ActivityRewards.filter((reward) => reward.item === item.id);
   const {
@@ -666,6 +671,12 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           </div>
         </section>
       ) : null}
+      {related.offers.length > 0 && (
+        <TradeTable
+          offers={related.offers}
+          item={item.id}
+        />
+      )}
       {trades.length > 0 && (
         <section>
           <h2
@@ -687,6 +698,8 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                 render: (_, { type }) =>
                   type === 0 ? (
                     <Link href="/trades#alcremie">奶仙啵啵</Link>
+                  ) : type === 3 ? (
+                    <Link href="/trades#vespiquen">蜂女王</Link>
                   ) : (
                     <Link href="/trades#gimmighoul">索财灵与赛富豪</Link>
                   ),
@@ -697,7 +710,8 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                 width: "30%",
                 render: (type: number, row) => (
                   <div>
-                    {["可换得", "可交付", "随机获得"][type]}
+                    {["可换得", "可交付", "随机获得", "彩绘家具"][type]}
+                    {!!row.chance && <div className="tabular-nums">入选 {percent(row.chance)}</div>}
                     {row.conditions.map((text) => (
                       <div
                         key={text}
@@ -709,7 +723,7 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
                   </div>
                 ),
               },
-              { title: "数量", dataIndex: "count", align: "right", width: 64 },
+              { title: "数量", dataIndex: "count", align: "right", width: 64, className: "tabular-nums" },
             ]}
           />
         </section>
@@ -750,24 +764,37 @@ export const ItemDetail: FC<IProps> = ({ item, related }) => {
           >
             商店
           </h2>
+          {stock.some((row) => row.random) && (
+            <>
+              <ShopRules />
+              {odds.controls}
+            </>
+          )}
           <Table<(typeof stock)[number]>
             {...TableCommonProps}
             className="guide-data-table"
             sticky={false}
-            scroll={{ x: "100%" }}
+            scroll={{ x: 790 }}
             pagination={false}
             rowKey="key"
             dataSource={stock}
             columns={[
-              { title: "商店", dataIndex: "shop", width: "21%" },
+              { title: "商店", dataIndex: "shop", width: "17%" },
               {
                 title: "销售方式",
                 dataIndex: "random",
-                width: "18%",
-                render: (random: boolean) => (random ? "每日随机商品" : "常驻商品"),
+                width: 120,
+                render: (random: boolean, row) => (
+                  <>
+                    {random ? "每日随机商品" : "常驻商品"}
+                    {!!row.label && <div className="text-sm text-gray-600">{row.label}</div>}
+                  </>
+                ),
               },
-              { title: "数量", dataIndex: "count", align: "right", width: "12%" },
-              { title: "生活币", dataIndex: "price", align: "right", width: "14%" },
+              { title: "每次购买", dataIndex: "count", align: "right", width: 88, className: "tabular-nums" },
+              odds.limit,
+              { title: "生活币", dataIndex: "price", align: "right", width: 80, className: "tabular-nums" },
+              odds.chance,
               { title: "出现条件", dataIndex: "condition" },
             ]}
           />

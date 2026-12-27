@@ -1,6 +1,6 @@
 "use client";
 
-import { Table, TableColumnsType } from "antd";
+import { Descriptions, Table, TableColumnsType, Tag } from "antd";
 
 import { ItemDataById, PokemonDataByName } from "@/data";
 import { Event } from "@/types";
@@ -49,8 +49,19 @@ export const EventTableColumns: TableColumnsType<Event> = [
   {
     title: "举办时间",
     dataIndex: "dates",
-    render: (dates: Event["dates"]) => (
-      <div className="flex flex-wrap gap-4 text-center">
+    render: (dates: Event["dates"], event) => (
+      <div className="flex flex-col items-center gap-2 text-center tabular-nums">
+        {dates.length ? (
+          <Tag color="green">正式公告</Tag>
+        ) : (
+          <>
+            <Tag color="purple">游戏配置</Tag>
+            <span>
+              {event.phases[0].start} 至 {event.phases[0].end}
+            </span>
+            <div className="text-sm text-gray-600">{event.phases[0].condition}，正式日期以官方公告为准。</div>
+          </>
+        )}
         {dates.map(([start, end], i) => (
           <div key={i}>
             {parseDate(start)}～{parseDate(end)}
@@ -90,6 +101,30 @@ export const EventTable = ({ data }: IEventTableProps) => (
       columnTitle: "奖励",
       expandedRowRender: (event) => (
         <div className="grid gap-2">
+          {event.phases.map(({ material, start, end, condition, source }) => (
+            <Descriptions
+              key={material}
+              size="small"
+              bordered
+              column={1}
+              className="tabular-nums"
+              items={[
+                { label: "游戏配置", children: `${start} 至 ${end}${condition ? `，${condition}` : ""}` },
+                {
+                  label: "兑换材料",
+                  children: (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ItemLink
+                        id={material}
+                        name={ItemDataById[material].name}
+                      />
+                      <span>{source}</span>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          ))}
           {!!event.acquisition && <div className="rounded-lg bg-purple-50 p-3">{event.acquisition}</div>}
           {event.party ? (
             <div className="rounded-lg border border-purple-100 bg-purple-50 p-3">
@@ -105,12 +140,12 @@ export const EventTable = ({ data }: IEventTableProps) => (
                   id={event.party.material}
                   name={ItemDataById[event.party.material].name}
                 />
-                即可准备派对料理。活动期间为信使鸟举办首次派对后，可以领取
+                即可准备派对料理。派对蛋糕完成时，若信使鸟参加了派对，可以领取
                 <ItemLink
                   id={event.party.reward}
                   name={ItemDataById[event.party.reward].name}
                 />
-                。
+                。前后两期合计只能领取一次。
               </div>
             </div>
           ) : null}
@@ -122,13 +157,13 @@ export const EventTable = ({ data }: IEventTableProps) => (
               <ItemLink
                 id={material}
                 name={ItemDataById[material].name}
-                count={cost}
+                count={cost > 1 ? cost : undefined}
               />
               {" → "}
               <ItemLink
                 id={item}
                 name={ItemDataById[item].name}
-                count={quantity}
+                count={quantity > 1 ? quantity : undefined}
               />
             </div>
           ))}

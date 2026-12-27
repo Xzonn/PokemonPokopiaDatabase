@@ -6,6 +6,7 @@ import { FC, Fragment } from "react";
 import { EventData, HabitatDataById, ItemDataById } from "@/data";
 import { DittoMovesByTeacher } from "@/data/ditto-move";
 import type { FriendshipGifts } from "@/data/friendship-gift";
+import type { PokemonTrades } from "@/data/pokemon-trade";
 import { Pokemon } from "@/types";
 import {
   DescriptionsCommonProps2,
@@ -20,6 +21,7 @@ import {
 } from "@/utils";
 
 import { FriendshipReward } from "./FriendshipReward";
+import { TradeTable } from "./TradeTable";
 import { EventTable } from "../event/EventTable";
 import { HabitatCell, HabitatLink } from "../habitat";
 import { ItemLink } from "../item/ItemLink";
@@ -143,6 +145,7 @@ interface IProps {
   speech?: { self: string; other: string; wishes: { name: string; text: string }[] };
   moments: { id: number; name: string }[];
   gift?: number;
+  offers: typeof PokemonTrades;
   rewards?: (typeof FriendshipGifts)[number]["rewards"];
 }
 
@@ -155,7 +158,7 @@ function scrollToDetailAnchor(anchor: HTMLElement | null) {
   });
 }
 
-export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meetings, speech, moments }) => {
+export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meetings, speech, moments, offers }) => {
   const knownHabitats = pokemon.habitats;
   const fullName = getPokemonFullName(pokemon);
   const locations = [
@@ -248,7 +251,7 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
       ),
     });
   }
-  if (isAlcremie || id === "205" || id === "206") {
+  if (isAlcremie || id === "205" || id === "206" || id === "058") {
     descriptions.push({
       key: "trade",
       label: (
@@ -260,11 +263,14 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
           交换
         </span>
       ),
-      children: (
-        <Link href={isAlcremie ? "/trades#alcremie" : "/trades#gimmighoul"}>
-          {isAlcremie ? "查看可交换的饰品" : "查看可交付的道具与随机奖励"}
-        </Link>
-      ),
+      children:
+        id === "058" ? (
+          <Link href="/trades#vespiquen">查看甜甜蜜与彩绘家具交换</Link>
+        ) : (
+          <Link href={isAlcremie ? "/trades#alcremie" : "/trades#gimmighoul"}>
+            {isAlcremie ? "查看可交换的饰品" : "查看可交付的道具与随机奖励"}
+          </Link>
+        ),
     });
   }
 
@@ -349,6 +355,12 @@ export const PokemonDetail: FC<IProps> = ({ pokemon, cries, gift, rewards, meeti
         />
       </section>
 
+      {offers.length > 0 && (
+        <TradeTable
+          offers={offers}
+          pokemon={id}
+        />
+      )}
       {relatedEvents.length > 0 && (
         <section>
           <h2
