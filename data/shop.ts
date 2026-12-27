@@ -12,8 +12,8 @@ export const ShopGroups = parseTSV(raw, (row) => ({
     : [],
   extra: row["附加条件"],
   stock: row["商品"].split("|").map((entry) => {
-    const [id, count, price] = entry.split(",").map(Number);
-    return { id, count, price, shop: row["商店"], condition: row["出现条件"], random: row["随机"] === "1" };
+    const [id, count, price, habitat] = entry.split(",").map(Number);
+    return { id, count, price, habitat, shop: row["商店"], condition: row["出现条件"], random: row["随机"] === "1" };
   }),
 }));
 

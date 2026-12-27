@@ -1,10 +1,29 @@
 import { FC, Fragment } from "react";
 
-import { HabitatDataById } from "@/data";
+import { HabitatDataById, ItemDataById } from "@/data";
+import type { ShopStock } from "@/data/shop";
 import { Link } from "@/utils";
 
 import { HabitatIcon } from "./HabitatIcon";
 import { ItemLink } from "../item/ItemLink";
+
+export function ShopProduct({ entry }: { entry: (typeof ShopStock)[number] }) {
+  return entry.habitat ? (
+    <div className="flex flex-wrap items-center gap-2">
+      <HabitatLink
+        id={entry.habitat}
+        showDetail={false}
+      />
+      <Link href={`/i/${entry.id}`}>提示道具</Link>
+    </div>
+  ) : (
+    <ItemLink
+      id={entry.id}
+      name={ItemDataById[entry.id].name}
+      count={entry.count > 1 ? entry.count : undefined}
+    />
+  );
+}
 
 interface IProps {
   id: number;

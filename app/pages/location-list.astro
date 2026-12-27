@@ -3,14 +3,17 @@ import { Tag } from "antd";
 
 import { GuideIntro, RelatedGuides } from "@/components/site/GuideTable";
 import { HabitatData, LocationData, LocationDataByName } from "@/data";
+import ballText from "@/data/map-poke-balls.json?raw";
 import wishText from "@/data/wish.txt?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
 import { parseTSV } from "@/utils/parser";
 
 import Layout from "../Layout.astro";
+import { type BallGroup, ThemedMapPokeBalls } from "../MapPokeBalls";
 import { ThemedHabitatTable } from "../habitat-list/page";
 
 const locations = [...LocationData.map((location) => location.name), "云岛", "全部"];
+const towns: Record<string, BallGroup[]> = JSON.parse(ballText).towns;
 const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
 ---
 
@@ -19,7 +22,9 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
   title={`城镇与云岛 - ${DEFAULT_TITLE}`}
   description="按城镇和云岛查询《宝可梦 Pokopia》中的栖息地、布置材料和可能出现的宝可梦，并查看对应的城镇心愿。"
 >
-  <GuideIntro title="城镇与云岛">按地点查看栖息地与可能出现的宝可梦，也可以从城镇跳转到对应的心愿。</GuideIntro>
+  <GuideIntro title="城镇与云岛">
+    按地点查看栖息地、可能出现的宝可梦与精灵球拾取坐标，也可以从城镇跳转到对应的心愿。
+  </GuideIntro>
   {locations.map((location) => {
     const town = LocationDataByName[location];
     const habitats = HabitatData.flatMap((habitat) => {
@@ -40,6 +45,15 @@ const wishTowns = new Set(parseTSV(wishText, (row) => Number(row["城镇"])));
             </a>
           )}
         </div>
+        {!!towns[location]?.length && (
+          <div class="mx-auto mb-4 max-w-6xl">
+            <ThemedMapPokeBalls
+              client:load
+              pathname="/location-list"
+              balls={towns[location]}
+            />
+          </div>
+        )}
         {habitats.length ? (
           <div class="location-habitats guide-data-table">
             <ThemedHabitatTable

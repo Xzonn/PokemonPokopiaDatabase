@@ -10,6 +10,7 @@ import type { DreamIslands } from "@/data/dream-island";
 import { ItemDataById } from "@/data/item";
 import { TableCommonProps } from "@/utils/consts";
 
+import { type BallGroup, MapPokeBalls } from "../MapPokeBalls";
 import { withPageTheme } from "../layout";
 
 const treasuresByPool = Map.groupBy(DreamTreasure, ({ pool }) => pool);
@@ -28,12 +29,17 @@ const probabilityColumn = (total: number) => ({
 
 function DreamIslandDetail({
   island: { name, dolls, rarePokemon, materials, pools },
+  balls,
 }: {
   island: (typeof DreamIslands)[number];
+  balls: BallGroup[];
 }) {
-  const treasureGroups = pools.map((pool) => ({ pool, rows: treasuresByPool.get(pool)! }));
+  const ballPools = new Set(balls.map((ball) => ball.pool));
+  const treasureGroups = pools
+    .filter((pool) => !ballPools.has(pool))
+    .map((pool) => ({ pool, rows: treasuresByPool.get(pool)! }));
   const groups = [
-    ...new Set(treasureGroups.flatMap(({ rows }) => rows.filter(({ type }) => type === 2).map(({ id }) => id))),
+    ...new Set(balls.flatMap(({ rows }) => rows.filter(({ type }) => type === "栖息地提示").map(({ id }) => id))),
   ];
   const hintLabels = new Map(groups.map((group, index) => [group, `提示组合 ${index + 1}`]));
   const [openHints, setOpenHints] = useState<string[]>([]);
@@ -121,9 +127,21 @@ function DreamIslandDetail({
           </section>
         ))}
       <section>
+        <h2 id="精灵球">精灵球</h2>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 text-center text-sm text-gray-600">
+            坐标以所在模板为准。概率按当前奖池全部候选开放时计算。抽到栖息地提示组合后，再从组合内抽取一种提示。
+          </div>
+          <MapPokeBalls
+            balls={balls}
+            hintLabels={hintLabels}
+          />
+        </div>
+      </section>
+      <section>
         <div className="guide-heading">
           <h2 id="宝物">宝物</h2>
-          <Tag color="purple">{pools.length} 组</Tag>
+          <Tag color="purple">{treasureGroups.length} 组</Tag>
         </div>
         <div className="mx-auto max-w-6xl">
           <div className="mb-3 text-center text-sm text-gray-600">概率按同组所列候选均可出现时的一次抽取计算。</div>

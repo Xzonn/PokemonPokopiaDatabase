@@ -24,9 +24,10 @@ import ItemPage from "../../i/[id]/page";
 
 export function getStaticPaths() {
   const acquisitions: Record<number, Acquisition> = JSON.parse(acquisitionText);
+  const hints = new Set(ShopStock.filter((entry) => entry.habitat).map((entry) => entry.id));
   return ItemData.map((item) => ({
     params: { id: item.id.toString() },
-    props: { name: item.name, acquisition: acquisitions[item.id] },
+    props: { name: hints.has(item.id) ? item.variant : item.name, acquisition: acquisitions[item.id] },
   }));
 }
 const { id } = Astro.params;
@@ -89,8 +90,9 @@ const gifts = FriendshipGifts.flatMap(({ pokemon, rewards }) =>
     .map(({ level, points, count }) => ({ pokemon, level, points, count })),
 );
 const stock = ShopStock.filter((entry) => entry.id === itemId).map(
-  ({ shop, random, price, count, condition }, key) => ({
+  ({ shop, random, price, count, condition, habitat }, key) => ({
     key,
+    habitat,
     shop,
     random,
     price,

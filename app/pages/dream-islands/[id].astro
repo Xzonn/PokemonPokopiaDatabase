@@ -1,15 +1,21 @@
 ---
 import { DreamIslands } from "@/data/dream-island";
 import { ItemDataById } from "@/data/item";
+import ballText from "@/data/map-poke-balls.json?raw";
 import { DEFAULT_TITLE } from "@/utils/consts";
 
 import Layout from "../../Layout.astro";
+import type { BallGroup } from "../../MapPokeBalls";
 import DreamIslandDetail from "../../dream-islands/Rewards";
 
 export function getStaticPaths() {
-  return DreamIslands.filter((island) => island.id).map((island) => ({ params: { id: island.id }, props: { island } }));
+  const islands: Record<string, BallGroup[]> = JSON.parse(ballText).islands;
+  return DreamIslands.filter((island) => island.id).map((island) => ({
+    params: { id: island.id },
+    props: { island, balls: islands[island.id] },
+  }));
 }
-const { island } = Astro.props;
+const { island, balls } = Astro.props;
 const pathname = `/dream-islands/${island.id}`;
 const dolls = island.dolls.map((id) => ItemDataById[id].name).join("、");
 const materials = island.materials[0].items.map((id) => ItemDataById[id].name).join("、");
@@ -23,6 +29,7 @@ const materials = island.materials[0].items.map((id) => ItemDataById[id].name).j
   <DreamIslandDetail
     {pathname}
     {island}
+    {balls}
     client:load
   />
 </Layout>

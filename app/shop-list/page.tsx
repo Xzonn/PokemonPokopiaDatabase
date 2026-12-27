@@ -1,7 +1,7 @@
 import { Input, Select, Table, Tag } from "antd";
 import { useEffect, useState } from "react";
 
-import { ItemLink } from "@/components/item";
+import { ShopProduct } from "@/components/habitat/HabitatLink";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
 import { ItemDataById } from "@/data/item";
 import { LocationData } from "@/data/location";
@@ -26,7 +26,8 @@ function ShopList() {
       (!keyword ||
         (/^\d+$/.test(keyword)
           ? entry.id === Number(keyword)
-          : ItemDataById[entry.id].name.toLowerCase().includes(keyword))),
+          : ItemDataById[entry.id].name.toLowerCase().includes(keyword) ||
+            (entry.habitat && ItemDataById[entry.id].variant.includes(keyword)))),
   );
   return (
     <>
@@ -72,13 +73,7 @@ function ShopList() {
               {
                 title: "商品",
                 width: "24%",
-                render: (_, entry) => (
-                  <ItemLink
-                    id={entry.id}
-                    name={ItemDataById[entry.id].name}
-                    count={entry.count > 1 ? entry.count : undefined}
-                  />
-                ),
+                render: (_, entry) => <ShopProduct entry={entry} />,
               },
               {
                 title: "生活币",

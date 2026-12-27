@@ -3,7 +3,7 @@
 import { Descriptions, DescriptionsProps, Table, Tag } from "antd";
 import { FC } from "react";
 
-import { HabitatData, ItemDataById, PokemonDataById } from "@/data";
+import { HabitatData, HabitatDataById, ItemDataById, PokemonDataById } from "@/data";
 import { ActivityNames, type ActivityReward, ActivityRewards } from "@/data/activity";
 import type { Building } from "@/data/building";
 import type { FriendshipGifts } from "@/data/friendship-gift";
@@ -22,6 +22,7 @@ import { type Acquisition, ItemAcquisition } from "./ItemAcquisition";
 import { ItemLink } from "./ItemLink";
 import { ItemRecipes, RecipeMethod } from "./ItemRecipes";
 import { RecordSources, RecordUnlocks } from "./RecordUnlocks";
+import { HabitatLink } from "../habitat/HabitatLink";
 import { HabitatTable } from "../habitat/HabitatTable";
 import { PokemonLink } from "../pokemon/PokemonLink";
 import { percent } from "../site/GuideTable";
@@ -168,6 +169,18 @@ interface IProps {
 }
 
 export const ItemDescription: FC<IProps> = ({ item, related }) => {
+  const habitat = related.stock[0]?.habitat;
+  if (habitat) {
+    return (
+      <div className="description">
+        <HabitatLink
+          id={habitat}
+          showDetail={false}
+        />
+        <div>{HabitatDataById[habitat].description}</div>
+      </div>
+    );
+  }
   if (item.description) return <div className="description">{item.description}</div>;
   if (related.record?.text) {
     return (

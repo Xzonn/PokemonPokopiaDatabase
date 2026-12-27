@@ -1,6 +1,7 @@
 import { Button, Grid, Input, Select, Table, type TableColumnsType, Tag } from "antd";
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { ShopProduct } from "@/components/habitat/HabitatLink";
 import { ItemLink } from "@/components/item/ItemLink";
 import { PokemonLink } from "@/components/pokemon/PokemonLink";
 import { GuideIntro, GuidePagination, RelatedGuides } from "@/components/site/GuideTable";
@@ -34,11 +35,7 @@ function shopColumns(wide: boolean): TableColumnsType<ShopEntry> {
       title: wide ? "商品" : "商品与条件",
       render: (_, entry) => (
         <div className="space-y-1">
-          <ItemLink
-            id={entry.id}
-            name={ItemDataById[entry.id].name}
-            count={entry.count > 1 ? entry.count : undefined}
-          />
+          <ShopProduct entry={entry} />
           {!wide ? (
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-gray-600">
               <SaleType random={entry.random} />
@@ -262,7 +259,9 @@ function Ranks() {
     const item = ItemDataById[id];
     return (
       (!random || daily === (random === "daily")) &&
-      [item.name, item.japanese, item.english, condition].some((value) => value.toLowerCase().includes(keyword))
+      [item.name, item.variant, item.japanese, item.english, condition].some((value) =>
+        value.toLowerCase().includes(keyword),
+      )
     );
   });
 

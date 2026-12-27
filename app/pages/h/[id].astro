@@ -1,6 +1,7 @@
 ---
 import { HabitatData } from "@/data";
 import hintText from "@/data/habitat-pickup.txt?raw";
+import { ShopStock } from "@/data/shop";
 import { DEFAULT_TITLE } from "@/utils/consts";
 import { parseTSV } from "@/utils/parser";
 
@@ -14,21 +15,27 @@ export function getStaticPaths() {
       habitat: Number(row["栖息地"]),
       name: row["地图"],
       island: row["梦岛"],
-      chance: row["金色精灵球占比"],
+      chance: row["金色精灵球概率"],
+      groups: row["提示组"] ? row["提示组"].split("|") : [],
+      pokemon: row["宝可梦"],
       location: row["位置"],
     })),
     (row) => row.habitat,
   );
+  const shops = Map.groupBy(
+    ShopStock.filter((entry) => entry.habitat),
+    (entry) => entry.habitat,
+  );
   return HabitatData.map((habitat) => ({
     params: { id: habitat.index.toString().padStart(3, "0") },
-    props: { habitat, pickups: hints.get(habitat.index) },
+    props: { habitat, pickups: hints.get(habitat.index), shops: shops.get(habitat.index) },
   }));
 }
 const { id } = Astro.params;
-const { habitat, pickups } = Astro.props;
+const { habitat, pickups, shops } = Astro.props;
 const pathname = `/h/${id}`;
 const materials = habitat.detail
-  .map((d, i) => `${d.alternative ? "或" : i ? "、" : ""}${d.name} × ${d.count}`)
+  .map((d, i) => `${d.alternative ? "或" : i ? "、" : ""}${d.name}${d.count > 1 ? ` × ${d.count}` : ""}`)
   .join("");
 const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息地之一，它由${materials} 组成。${habitat.pokemon.map((p) => p.form.split("-")[0]).join("、")}可能会在这里出现。`;
 ---
@@ -41,6 +48,7 @@ const description = `“${habitat.name}”是《宝可梦 Pokopia》中的栖息
   <HabitatPage
     client:load
     {pickups}
+    {shops}
     {id}
     {pathname}
   />
